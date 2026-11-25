@@ -83,7 +83,10 @@ uv run --with clickhouse-connect python lakehouse/scripts/paritas_fase2.py
 
 Mart Gold P1 (`gold.mart_tenaga_kerja`, `mart_sertifikasi_sdm`, …) memakai
 perintah yang sama dengan `transform/marts_p1.py`; `paritas_fase2.py` menjaga
-angkanya 1:1 terhadap sumber yang dibaca sebelum Fase 2.
+angkanya 1:1 terhadap sumber yang dibaca sebelum Fase 2. Empat mart terakhir
+(`mart_kuliner`, `mart_event_mice`, `mart_atlas_spasial`,
+`mart_gci_gpci_readiness`) dibangun sebagai satu SELECT atau prosedural
+(`BANGUN_KHUSUS`, alasan tertulis di `marts_p1.py`).
 
 ## Operasional base (backup, quality, maintenance, alert)
 

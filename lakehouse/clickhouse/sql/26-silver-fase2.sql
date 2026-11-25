@@ -53,3 +53,72 @@ SELECT
     is_available, room_types_json, checkin, checkout, adults,
     scraped_at, source
 FROM lake.`bronze_file.booking_hotel_2026_09_15`;
+
+-- Kuliner (2.1.3): gabungan restoran GCI + direktori. Generator Silver membuang
+-- `id` (kunci internal), padahal id dipakai sebagai kunci dedup `nameKey`,
+-- `/v1/spasial/titik/{id}`, dan tautan peta. View ini mengembalikannya apa
+-- adanya; pengetikan angka dilakukan mart Gold.
+CREATE OR REPLACE VIEW silver.ent_gci_venue_kurasi AS
+SELECT id, name, cuisine, area, address, city, hotel, tier, rating, reviewcount,
+       ratingsource, placeid, pricelevel, pricesource, needsverify
+FROM lake.`bronze_file.gci_venue_kurasi`;
+
+CREATE OR REPLACE VIEW silver.ent_gci_venue_osm AS
+SELECT id, name, cuisine, area, address, city, hotel, tier, lat, lng, osmid
+FROM lake.`bronze_file.gci_venue_osm`;
+
+CREATE OR REPLACE VIEW silver.ent_gci_venue_rating AS
+SELECT id, found, placeid, rating, reviewcount, source
+FROM lake.`bronze_file.gci_venue_rating`;
+
+CREATE OR REPLACE VIEW silver.ent_gci_venue_alamat AS
+SELECT id, address, found
+FROM lake.`bronze_file.gci_venue_alamat`;
+
+CREATE OR REPLACE VIEW silver.ent_gci_venue_harga AS
+SELECT id, pricelevel, source, found
+FROM lake.`bronze_file.gci_venue_harga`;
+
+CREATE OR REPLACE VIEW silver.ent_gci_resto_hotel AS
+SELECT id, name, source
+FROM lake.`bronze_file.gci_resto_hotel`;
+
+CREATE OR REPLACE VIEW silver.ent_restoran_kurasi AS
+SELECT id, name, cuisine, category, area, city, address, pricerange, pricenote,
+       rating, reviewcount, ratingsource, highlights, description, sources,
+       source, lat, lng
+FROM lake.`bronze_file.restoran_kurasi`;
+
+CREATE OR REPLACE VIEW silver.ent_restoran_osm AS
+SELECT id, name, cuisine, category, area, city, address, lat, lng, osmid,
+       phone, website
+FROM lake.`bronze_file.restoran_osm`;
+
+-- Event, MICE & seni (2.1.4). `date` tetap teks apa adanya: halaman
+-- mengurutkan tanggal best-effort dari string ("2025-05-01 s/d 2025-05-03").
+CREATE OR REPLACE VIEW silver.ent_event_pertunjukan AS
+SELECT id, name, date, venue, organizer, type, visitors, note, category, source
+FROM lake.`bronze_file.event_pertunjukan`;
+
+CREATE OR REPLACE VIEW silver.ent_seni_venue AS
+SELECT venue, wilayah, address, lat, lon, events, artists, eventcount, gold
+FROM lake.`bronze_file.seni_venue`;
+
+CREATE OR REPLACE VIEW silver.ent_artis_tampil_jakarta AS
+SELECT artist, years, venue, source
+FROM lake.`bronze_file.artis_tampil_jakarta`;
+
+CREATE OR REPLACE VIEW silver.ent_artis_top_global_chart AS
+SELECT artis, tahun, chart, peringkat, negara_asal, sumber
+FROM lake.`bronze_sec.artis_top_global_chart`;
+
+-- Atlas & spasial (2.1.6): lapisan titik statis yang dulu dibundel TS.
+CREATE OR REPLACE VIEW silver.ent_golf AS
+SELECT id, name, kind, area, city, address, lat, lng, description, established,
+       highlights, holes, membership, par, sources, website, designer
+FROM lake.`bronze_file.golf`;
+
+CREATE OR REPLACE VIEW silver.ent_souvenir AS
+SELECT id, name, category, product, relevance, status, address, city, district,
+       lat, lng, coordsource, rating, reviews, note, url, phone
+FROM lake.`bronze_file.souvenir`;

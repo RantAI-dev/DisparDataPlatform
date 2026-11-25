@@ -10,6 +10,7 @@ Tidak butuh ClickHouse: yang diuji adalah kontrak berkasnya —
 
 from __future__ import annotations
 
+import importlib
 import sys
 from pathlib import Path
 
@@ -25,7 +26,7 @@ from lakehouse.transform import marts_p1
 DILARANG = ("bronze", "lake.", "serving.", "_staging.", "silver_sdi.")
 
 
-@pytest.mark.parametrize("nama", marts_p1.URUTAN)
+@pytest.mark.parametrize("nama", [n for n in marts_p1.URUTAN if n in marts_p1.MART])
 def test_select_hanya_membaca_sumber_yang_diizinkan(nama):
     select = marts_p1.MART[nama]["select"]
     khusus = marts_p1.SUMBER_KHUSUS.get(nama, "")
@@ -36,7 +37,7 @@ def test_select_hanya_membaca_sumber_yang_diizinkan(nama):
     assert "silver." in select or khusus, f"{nama} tidak membaca Silver sama sekali"
 
 
-@pytest.mark.parametrize("nama", marts_p1.URUTAN)
+@pytest.mark.parametrize("nama", [n for n in marts_p1.URUTAN if n in marts_p1.MART])
 def test_definisi_lengkap(nama):
     d = marts_p1.MART[nama]
     assert set(d) == {"kolom", "order_by", "select"}
@@ -48,7 +49,7 @@ def test_definisi_lengkap(nama):
         assert kata not in d["select"].upper(), f"{nama} memuat {kata}"
 
 
-@pytest.mark.parametrize("nama", marts_p1.URUTAN)
+@pytest.mark.parametrize("nama", [n for n in marts_p1.URUTAN if n in marts_p1.MART])
 def test_kolom_ddl_terbaca(nama):
     """Setiap baris DDL harus berbentuk `nama Tipe[,]` dan tipenya dikenal."""
     for baris in marts_p1.MART[nama]["kolom"].strip().splitlines():
@@ -63,7 +64,8 @@ def test_kolom_ddl_terbaca(nama):
 
 
 def test_urutan_sama_dengan_daftar_mart():
-    assert set(marts_p1.URUTAN) == set(marts_p1.MART)
+    assert set(marts_p1.URUTAN) == set(marts_p1.MART) | set(marts_p1.BANGUN_KHUSUS)
+    assert not (set(marts_p1.MART) & set(marts_p1.BANGUN_KHUSUS))
     assert len(marts_p1.URUTAN) == len(set(marts_p1.URUTAN))
 
 
@@ -71,6 +73,24 @@ def test_sumber_khusus_punya_alasan():
     for nama, alasan in marts_p1.SUMBER_KHUSUS.items():
         assert nama in marts_p1.MART, nama
         assert len(alasan.strip()) > 20, f"{nama}: alasan terlalu pendek"
+
+
+def test_mart_prosedural_punya_alasan_dan_modul():
+    assert set(marts_p1.BANGUN_KHUSUS) == set(marts_p1._MODUL_KHUSUS)
+    for nama, alasan in marts_p1.BANGUN_KHUSUS.items():
+        assert len(alasan.strip()) > 20, nama
+        modul = importlib.import_module(f"lakehouse.transform.{marts_p1._MODUL_KHUSUS[nama]}")
+        assert callable(modul.bangun)
+
+
+@pytest.mark.parametrize("nama", list(marts_p1.BANGUN_KHUSUS))
+def test_sumber_mart_prosedural(nama):
+    """Mart prosedural hanya membaca Silver & metadata katalog (bukan baris Bronze)."""
+    modul = importlib.import_module(f"lakehouse.transform.{marts_p1._MODUL_KHUSUS[nama]}")
+    teks = Path(modul.__file__).read_text(encoding="utf-8")
+    assert "bronze_file." not in teks
+    assert "serving." not in teks
+    assert "silver." in teks
 
 
 def test_nama_tak_dikenal_ditolak():

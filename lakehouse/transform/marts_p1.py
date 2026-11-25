@@ -27,7 +27,7 @@ except ImportError:  # dimuat sebagai berkas lepas (uji / skrip manual)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from mart import bangun_dan_tukar  # type: ignore[no-redef]
 
-__all__ = ["MART", "SUMBER_KHUSUS", "URUTAN", "bangun", "bangun_semua"]
+__all__ = ["BANGUN_KHUSUS", "MART", "SUMBER_KHUSUS", "URUTAN", "bangun", "bangun_semua"]
 
 # Mart P1 boleh membaca Silver (`silver.*`) dan, bila Silver tidak punya kolom
 # yang diwajibkan kontrak konsumen, tabel tertentu di daftar ini. Setiap entri
@@ -421,11 +421,279 @@ FROM (
     SETTINGS max_threads = 1
 )""",
     },
+    # ── 2.1.3 Kuliner ───────────────────────────────────────────────────────
+    # Satu mart untuk delapan tabel sumber halaman restoran. Bentuknya baris
+    # panjang (`cakupan` + kolom gabungan) karena konsumennya masih menjalankan
+    # dedup/filter yang sama seperti saat membaca Bronze; yang dipindah ke Gold
+    # hanyalah sumber barisnya (Zero hardcode TS, bukan ubah perilaku).
+    #   gci_kurasi/gci_osm/gci_rating/gci_alamat/gci_harga/gci_resto_hotel
+    #       → `/gci/pariwisata/restoran-gci` & `/v1/atlas/restoran-gci`
+    #   direktori_kurasi/direktori_osm
+    #       → `/gci/pariwisata/direktori-restoran` & `/v1/atlas/direktori-restoran`
+    # `urut` = urutan berkas sumber (dipakai dedup & `localeCompare` yang stabil).
+    "mart_kuliner": {
+        "kolom": """
+    cakupan      String,
+    urut         UInt32,
+    id           String,
+    name         String,
+    cuisine      String,
+    category     String,
+    area         String,
+    city         String,
+    address      Nullable(String),
+    hotel        Nullable(String),
+    tier         String,
+    source       Nullable(String),
+    rating       Nullable(Float64),
+    review_count Nullable(Float64),
+    rating_source Nullable(String),
+    place_id     Nullable(String),
+    price_level  Nullable(String),
+    price_source Nullable(String),
+    needs_verify Nullable(String),
+    found        Nullable(String),
+    lat          Nullable(Float64),
+    lng          Nullable(Float64),
+    osm_id       Nullable(String),
+    price_range  Nullable(String),
+    price_note   Nullable(String),
+    highlights   Nullable(String),
+    description  Nullable(String),
+    sources      Nullable(String),
+    phone        Nullable(String),
+    website      Nullable(String)""",
+        "order_by": "cakupan, urut",
+        "select": """
+SELECT
+    'gci_kurasi' AS cakupan, _urut AS urut, id, name,
+    coalesce(cuisine, '') AS cuisine, '' AS category, coalesce(area, '') AS area,
+    coalesce(city, '') AS city, address, hotel, coalesce(tier, '') AS tier,
+    CAST(NULL, 'Nullable(String)') AS source,
+    toFloat64OrNull(toString(rating))             AS rating,
+    toFloat64OrNull(toString(reviewcount))        AS review_count,
+    ratingsource AS rating_source, placeid AS place_id, pricelevel AS price_level,
+    pricesource AS price_source, needsverify AS needs_verify,
+    CAST(NULL, 'Nullable(String)') AS found,
+    CAST(NULL, 'Nullable(Float64)') AS lat, CAST(NULL, 'Nullable(Float64)') AS lng,
+    CAST(NULL, 'Nullable(String)') AS osm_id,
+    CAST(NULL, 'Nullable(String)') AS price_range, CAST(NULL, 'Nullable(String)') AS price_note,
+    CAST(NULL, 'Nullable(String)') AS highlights, CAST(NULL, 'Nullable(String)') AS description,
+    CAST(NULL, 'Nullable(String)') AS sources, CAST(NULL, 'Nullable(String)') AS phone,
+    CAST(NULL, 'Nullable(String)') AS website
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_gci_venue_kurasi SETTINGS max_threads = 1)
+
+UNION ALL
+SELECT
+    'gci_osm' AS cakupan, _urut, id, name, coalesce(cuisine, ''), '', coalesce(area, ''),
+    coalesce(city, ''), address, hotel, coalesce(tier, ''), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(Float64)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'),
+    toFloat64OrNull(toString(lat)), toFloat64OrNull(toString(lng)), osmid,
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)')
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_gci_venue_osm SETTINGS max_threads = 1)
+
+UNION ALL
+SELECT
+    'gci_rating' AS cakupan, _urut, id, '' AS name, '', '', '', '',
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), '', source,
+    toFloat64OrNull(toString(rating))             AS rating,
+    toFloat64OrNull(toString(reviewcount))        AS review_count,
+    CAST(NULL, 'Nullable(String)'), placeid, CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), found,
+    CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)')
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_gci_venue_rating SETTINGS max_threads = 1)
+
+UNION ALL
+SELECT
+    'gci_alamat' AS cakupan, _urut, id, '', '', '', '', '',
+    address, CAST(NULL, 'Nullable(String)'), '', CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(Float64)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), found,
+    CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)')
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_gci_venue_alamat SETTINGS max_threads = 1)
+
+UNION ALL
+SELECT
+    'gci_harga' AS cakupan, _urut, id, '', '', '', '', '',
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), '', source,
+    CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(Float64)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    pricelevel, CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), found,
+    CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)')
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_gci_venue_harga SETTINGS max_threads = 1)
+
+UNION ALL
+SELECT
+    'gci_resto_hotel' AS cakupan, _urut, id, coalesce(name, ''), '', '', '', '',
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), '', source,
+    CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(Float64)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)')
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_gci_resto_hotel SETTINGS max_threads = 1)
+
+UNION ALL
+SELECT
+    'direktori_kurasi' AS cakupan, _urut, id, name,
+    coalesce(cuisine, ''), coalesce(category, ''), coalesce(area, ''), coalesce(city, ''),
+    address, CAST(NULL, 'Nullable(String)'), '', source,
+    toFloat64OrNull(toString(rating)), toFloat64OrNull(toString(reviewcount)),
+    ratingsource, CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    toFloat64OrNull(toString(lat)), toFloat64OrNull(toString(lng)), CAST(NULL, 'Nullable(String)') AS osm_id,
+    pricerange, pricenote, highlights, description, sources,
+    CAST(NULL, 'Nullable(String)') AS phone, CAST(NULL, 'Nullable(String)') AS website
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_restoran_kurasi SETTINGS max_threads = 1)
+UNION ALL
+SELECT
+    'direktori_osm' AS cakupan, _urut, id, name,
+    coalesce(cuisine, ''), coalesce(category, ''), coalesce(area, ''), coalesce(city, ''),
+    address, CAST(NULL, 'Nullable(String)'), '', CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(Float64)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'),
+    toFloat64OrNull(toString(lat)), toFloat64OrNull(toString(lng)), osmid,
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'), phone, website
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_restoran_osm SETTINGS max_threads = 1)""",
+    },
+    # ── 2.1.4 Event, MICE & Seni ────────────────────────────────────────────
+    # Empat cakupan dengan granularitas berbeda, disatukan karena satu domain
+    # tayang dan dipakai bersama oleh `/v1/atlas/pertunjukan`, halaman
+    # `/gci/pariwisata/pertunjukan-budaya`, `/gci/pariwisata/seni-pertunjukan`,
+    # dan indikator GCI seni:
+    #   pertunjukan  — satu baris per acara (GCI Events 2025–2026)
+    #   seni_venue   — satu baris per venue (events/artists JSON)
+    #   artis_tampil — daftar artis yang terbukti tampil di Jakarta
+    #   artis_chart  — Billboard/Spotify top-10 per tahun
+    "mart_event_mice": {
+        "kolom": """
+    cakupan     String,
+    urut        UInt32,
+    id          String,
+    nama        String,
+    kategori    String,
+    tanggal     String,
+    venue       String,
+    kota        String,
+    alamat      String,
+    penyelenggara String,
+    jenis       String,
+    pengunjung  String,
+    catatan     String,
+    sumber      String,
+    tahun       String,
+    lat         Nullable(Float64),
+    lon         Nullable(Float64),
+    events      Nullable(String),
+    artists     Nullable(String),
+    event_count Nullable(UInt32),
+    gold        Nullable(String),
+    negara      Nullable(String),
+    peringkat   Nullable(UInt16),
+    chart       Nullable(String),
+    years       Nullable(String)""",
+        "order_by": "cakupan, urut",
+        "select": """
+SELECT
+    'pertunjukan' AS cakupan, _urut AS urut, id AS id, coalesce(name, '') AS nama,
+    coalesce(category, '') AS kategori, coalesce(date, '') AS tanggal,
+    coalesce(venue, '') AS venue, '' AS kota, '' AS alamat,
+    coalesce(organizer, '') AS penyelenggara, coalesce(type, '') AS jenis,
+    coalesce(visitors, '') AS pengunjung, coalesce(note, '') AS catatan,
+    coalesce(source, '') AS sumber, '' AS tahun,
+    CAST(NULL, 'Nullable(Float64)') AS lat, CAST(NULL, 'Nullable(Float64)') AS lon,
+    CAST(NULL, 'Nullable(String)') AS events, CAST(NULL, 'Nullable(String)') AS artists,
+    CAST(NULL, 'Nullable(UInt32)') AS event_count, CAST(NULL, 'Nullable(String)') AS gold,
+    CAST(NULL, 'Nullable(String)') AS negara, CAST(NULL, 'Nullable(UInt16)') AS peringkat,
+    CAST(NULL, 'Nullable(String)') AS chart, CAST(NULL, 'Nullable(String)') AS years
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_event_pertunjukan SETTINGS max_threads = 1)
+
+UNION ALL
+SELECT
+    'seni_venue' AS cakupan, _urut, '' AS id, coalesce(venue, '') AS nama, '' AS kategori,
+    '' AS tanggal, coalesce(venue, '') AS venue, coalesce(wilayah, '') AS kota,
+    coalesce(address, '') AS alamat, '' AS penyelenggara, '' AS jenis, '' AS pengunjung,
+    '' AS catatan, '' AS sumber, '' AS tahun,
+    toFloat64OrNull(toString(lat)), toFloat64OrNull(toString(lon)),
+    events, artists, toUInt32OrNull(toString(eventcount)), gold,
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(UInt16)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)')
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_seni_venue SETTINGS max_threads = 1)
+
+UNION ALL
+SELECT
+    'artis_tampil' AS cakupan, _urut, '' AS id, coalesce(artist, '') AS nama, '' AS kategori,
+    '' AS tanggal, coalesce(venue, '') AS venue, '' AS kota, coalesce(venue, '') AS alamat,
+    '' AS penyelenggara, '' AS jenis, '' AS pengunjung, '' AS catatan,
+    coalesce(source, '') AS sumber, '' AS tahun,
+    CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(Float64)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(UInt32)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(UInt16)'),
+    CAST(NULL, 'Nullable(String)'), years
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_artis_tampil_jakarta SETTINGS max_threads = 1)
+
+UNION ALL
+SELECT
+    'artis_chart' AS cakupan, _urut, '' AS id, coalesce(artis, '') AS nama, '' AS kategori,
+    '' AS tanggal, '' AS venue, '' AS kota, '' AS alamat,
+    '' AS penyelenggara, '' AS jenis, '' AS pengunjung, '' AS catatan,
+    coalesce(sumber, '') AS sumber,
+    if(tahun IS NULL, '', toString(toUInt16(tahun))) AS tahun,
+    CAST(NULL, 'Nullable(Float64)'), CAST(NULL, 'Nullable(Float64)'),
+    CAST(NULL, 'Nullable(String)'), CAST(NULL, 'Nullable(String)'),
+    CAST(NULL, 'Nullable(UInt32)'), CAST(NULL, 'Nullable(String)'),
+    coalesce(negara_asal, '') AS negara,
+    toUInt16OrNull(toString(peringkat)) AS peringkat,
+    coalesce(chart, '') AS chart, CAST(NULL, 'Nullable(String)')
+FROM (SELECT *, rowNumberInAllBlocks() AS _urut FROM silver.ent_artis_top_global_chart SETTINGS max_threads = 1)""",
+    },
 }
 
 # Mart yang wajib membaca sumber di luar Silver, beserta alasannya. Kosong =
 # seluruh SELECT cukup dari `silver.*`. (Fase 2.1.1 dst. mengisi ini bila perlu.)
 SUMBER_KHUSUS: dict[str, str] = {}
+
+# Mart yang tidak bisa dinyatakan sebagai satu SELECT dan dibangun prosedural
+# oleh modul Python (alasan wajib tertulis di sini):
+#   mart_gci_gpci_readiness — pemilihan kolom ukuran mengikuti metadata kolom
+#       (`/jumlah|total|.../`, ambang 90% numerik) dan membaca tabel Silver yang
+#       namanya baru diketahui saat jalan; hasilnya JSON bersarang (dataset,
+#       nilai terbaru, tren) persis seperti respons app.
+#   mart_atlas_spasial — `kecamatan` pra-hitung butuh point-in-polygon atas
+#       GeoJSON, yang bukan tabel ClickHouse.
+BANGUN_KHUSUS: dict[str, str] = {
+    "mart_gci_gpci_readiness": "kesiapan indikator butuh pemilihan kolom dinamis per dataset",
+    "mart_atlas_spasial": "kecamatan pra-hitung dari GeoJSON (bukan tabel ClickHouse)",
+}
+
+# Nama modul pembangun untuk mart prosedural (diimpor saat dipakai).
+_MODUL_KHUSUS = {
+    "mart_gci_gpci_readiness": "kesiapan",
+    "mart_atlas_spasial": "atlas_spasial",
+}
 
 URUTAN: tuple[str, ...] = (
     "mart_tenaga_kerja",
@@ -436,11 +704,17 @@ URUTAN: tuple[str, ...] = (
     "mart_gmti_kecamatan",
     "mart_gmti_tipologi",
     "mart_gmti_capaian",
+    "mart_kuliner",
+    "mart_event_mice",
+    "mart_atlas_spasial",
+    "mart_gci_gpci_readiness",
 )
 
 
 def definisi(nama: str) -> dict[str, str]:
     """Definisi satu mart; KeyError dengan pesan jelas bila nama tak dikenal."""
+    if nama in BANGUN_KHUSUS:
+        raise KeyError(f"mart prosedural tidak punya definisi SELECT: {nama!r}")
     if nama not in MART:
         raise KeyError(f"mart tidak dikenal: {nama!r} (pilihan: {', '.join(URUTAN)})")
     return MART[nama]
@@ -465,6 +739,14 @@ def klien():
 
 def bangun(ch, nama: str) -> str:
     """Bangun satu mart di `_staging` lalu publikasikan ke `gold`. Kembalikan mode tukar."""
+    if nama in BANGUN_KHUSUS:
+        import importlib
+
+        if __package__:
+            modul = importlib.import_module(f".{_MODUL_KHUSUS[nama]}", __package__)
+        else:  # dijalankan sebagai berkas lepas (skrip manual)
+            modul = importlib.import_module(_MODUL_KHUSUS[nama])
+        return modul.bangun(ch)
     d = definisi(nama)
     return bangun_dan_tukar(ch, nama, kolom=d["kolom"], select=d["select"], order_by=d["order_by"])
 
