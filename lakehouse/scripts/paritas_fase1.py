@@ -219,15 +219,25 @@ PEMERIKSAAN: list[tuple[str, str, str, str, tuple[int, ...]]] = [
 ]
 
 
-def _ts_stat(path: str) -> str | None:
-    """Isi berkas TS statis: working tree → HEAD → origin/main."""
+def _ts_stat(path: str, wajib: str | None = None) -> str | None:
+    """Isi berkas TS statis: working tree → HEAD → origin/main.
+
+    `wajib` = nama ekspor yang harus ada di isi berkas. Dipakai untuk berkas yang
+    sebagian isinya sudah dihapus di HEAD (mis. konstanta `TARGET_WISMAN`):
+    pembandingnya diambil dari revisi terakhir yang masih memuatnya.
+    """
+    kandidat: list[str | None] = []
     lokal = ROOT / path
     if lokal.is_file():
-        return lokal.read_text(encoding="utf-8")
+        kandidat.append(lokal.read_text(encoding="utf-8"))
     for ref in ("HEAD", "origin/main"):
         r = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:{path}"], capture_output=True, text=True)
-        if r.returncode == 0 and r.stdout:
-            return r.stdout
+        kandidat.append(r.stdout if r.returncode == 0 else None)
+    for teks in kandidat:
+        if not teks:
+            continue
+        if wajib is None or f"export const {wajib}" in teks:
+            return teks
     return None
 
 
@@ -250,7 +260,7 @@ def paritas_ts(ch, detail: bool) -> list[dict]:
     harus sama persis dengan angka yang tampil hari ini.
     """
     hasil = []
-    teks = _ts_stat(TS_PDRB)
+    teks = _ts_stat(TS_PDRB, wajib="PDRB_MAKRO")
     if teks is None:
         hasil.append({"nama": "pdrb-ekraf.ts statis", "sumber": "berkas tidak ditemukan", "baris_lama": 0,
                       "baris_baru": 0, "selisih": -1, "contoh": ["tidak dapat membaca berkas TS"]})
@@ -305,7 +315,7 @@ def paritas_ts(ch, detail: bool) -> list[dict]:
         hasil.append(bandingkan("TARGET_KONTRIBUSI_RPJMD (TS) vs mart", TS_PDRB, kiri, kanan, (0, 1), detail))
 
     # TARGET_WISMAN (hardcode di data.ts) → gold.mart_target_rpjmd
-    teks_data = _ts_stat(TS_DATA)
+    teks_data = _ts_stat(TS_DATA, wajib="TARGET_WISMAN")
     target_wisman = _json_dari_ts(teks_data, "TARGET_WISMAN") if teks_data else None
     if target_wisman is None:
         hasil.append({"nama": "TARGET_WISMAN (TS)", "sumber": TS_DATA, "baris_lama": 0, "baris_baru": 0,
