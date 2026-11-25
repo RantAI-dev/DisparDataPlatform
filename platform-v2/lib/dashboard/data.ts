@@ -2,21 +2,17 @@ import { q } from "@/lib/ch/client";
 import { titleCase } from "@/lib/pariwisata/parse";
 
 /**
- * Data Dashboard Statistik (menu /dashboard) — dibaca langsung dari Silver.
- * Semua agregasi kecil dilakukan di ClickHouse; UInt64/Float dikonversi ke Number.
+ * Data Dashboard Statistik (menu /dashboard).
+ *
+ * Sejak Fase 1 Medallion (2026-11-25) seluruh fungsi di berkas ini membaca
+ * `gold.mart_*` — bukan lagi `serving.*` / view `silver` mentah. Mart dibangun
+ * pipeline (Dagster aset `gold_p0`) dan angkanya dijaga 1:1 oleh
+ * `lakehouse/scripts/paritas_fase1.py`.
+ *
+ * Semua agregasi kecil tetap di ClickHouse; UInt64/Float dikonversi ke Number.
  */
 
 export type Point = { label: string; value: number };
-
-/** Target RPJMD 2025–2029 (Tabel III.2) indikator 2.1.c "Jumlah Tamu Mancanegara". */
-export const TARGET_WISMAN: Record<string, number> = {
-  "2025": 1286092,
-  "2026": 1289257,
-  "2027": 1594162,
-  "2028": 1848874,
-  "2029": 2105833,
-  "2030": 2332494,
-};
 
 const safe = async <T>(p: Promise<T[]>, label: string): Promise<T[]> => {
   try {
@@ -26,6 +22,24 @@ const safe = async <T>(p: Promise<T[]>, label: string): Promise<T[]> => {
     return [];
   }
 };
+
+/**
+ * Target RPJMD 2025–2029 (Tabel III.2) indikator 2.1.c "Jumlah Tamu
+ * Mancanegara" — kini dibaca dari `gold.mart_target_rpjmd`, bukan konstanta.
+ * Tahun target yang belum punya realisasi (2027–2030) tetap tersedia di sana.
+ */
+export async function getTargetWisman(): Promise<Record<string, number>> {
+  const rows = await safe(
+    q<{ tahun: string; target: string }>(
+      `SELECT tahun, toString(target) AS target
+       FROM gold.mart_target_rpjmd
+       WHERE indikator = 'wisman'
+       ORDER BY tahun`,
+    ),
+    "gold.mart_target_rpjmd wisman",
+  );
+  return Object.fromEntries(rows.map((r) => [r.tahun, Number(r.target)]));
+}
 
 export type WismanData = {
   /** Deret bulanan: periode "YYYY-MM". */
@@ -44,31 +58,31 @@ export async function getWisman(): Promise<WismanData> {
                 toString(w.tahun) AS tahun,
                 toString(w.bulan_no) AS bulan,
                 toString(sum(w.jumlah)) AS jumlah
-         FROM serving.mart_wisman w
+         FROM gold.mart_wisman w
          WHERE w.tahun >= 2024
          GROUP BY periode, tahun, bulan ORDER BY periode`,
       ),
-      "serving.mart_wisman bulanan",
+      "gold.mart_wisman bulanan",
     ),
     safe(
       q<{ periode: string; negara: string; jumlah: string }>(
         `SELECT concat(toString(w.tahun), '-', leftPad(toString(w.bulan_no), 2, '0')) AS periode, w.negara AS negara,
                 toString(sum(w.jumlah)) AS jumlah
-         FROM serving.mart_wisman w
+         FROM gold.mart_wisman w
          WHERE w.tahun >= 2024
          GROUP BY periode, negara ORDER BY periode`,
       ),
-      "serving.mart_wisman negara",
+      "gold.mart_wisman negara",
     ),
     safe(
       q<{ tahun: string; semester: string; pintu: string; jumlah: string }>(
-        `SELECT toString(toYear(periode_data)) AS tahun, toString(semester) AS semester,
+        `SELECT toString(tahun) AS tahun, toString(semester) AS semester,
                 pintu_masuk AS pintu, toString(sum(jumlah)) AS jumlah
-         FROM silver.jumlah_wisatawan
-         WHERE periode_data IS NOT NULL AND toYear(periode_data) >= 2024
+         FROM gold.mart_wisman_pintu
+         WHERE granularitas = 'semesteran' AND tahun >= 2024
          GROUP BY tahun, semester, pintu ORDER BY tahun, semester`,
       ),
-      "silver.jumlah_wisatawan",
+      "gold.mart_wisman_pintu semesteran",
     ),
   ]);
   return {
@@ -131,12 +145,11 @@ export type WisnusRow = { periode: string; tahun: string; bulan: number; kota: s
 export async function getWisnusKotaTujuan(): Promise<WisnusRow[]> {
   const rows = await safe(
     q<{ periode: string; kota: string; jumlah: string }>(
-      `SELECT formatDateTime(periode, '%Y-%m') AS periode, kota_tujuan AS kota, toString(sum(jumlah_perjalanan)) AS jumlah
-       FROM silver.wisnus_perjalanan_per_kota_tujuan
-       WHERE periode IS NOT NULL AND kota_tujuan IS NOT NULL
+      `SELECT periode, kota, toString(sum(jumlah)) AS jumlah
+       FROM gold.mart_wisnus
        GROUP BY periode, kota ORDER BY periode, kota`,
     ),
-    "silver.wisnus_perjalanan_per_kota_tujuan",
+    "gold.mart_wisnus",
   );
   return rows.map((r) => ({
     periode: r.periode,
@@ -162,20 +175,19 @@ export async function getKunjunganDestinasi(): Promise<DestinasiRow[]> {
   const rows = await safe(
     q<{ periode: string; destinasi: string; jenis: string; jumlah: string | null }>(
       // sum() mengabaikan NULL dan memberi 0; NULL dipertahankan bila tak satu pun nilai dilaporkan.
-      `SELECT formatDateTime(periode_data, '%Y-%m') AS periode, obyek_wisata AS destinasi, jenis_wisatawan AS jenis,
-              if(count(jumlah_kunjungan) = 0, NULL, toString(sum(jumlah_kunjungan))) AS jumlah
-       FROM silver.jumlah_kunjungan_wisatawan_ke_obyek_wisata_menurut_lokasi_di_provinsi_dki_jakarta
-       WHERE periode_data IS NOT NULL AND obyek_wisata IS NOT NULL AND jenis_wisatawan IS NOT NULL
+      `SELECT periode, destinasi, jenis,
+              if(count(jumlah) = 0, NULL, toString(sum(jumlah))) AS jumlah
+       FROM gold.mart_kunjungan_dtw
        GROUP BY periode, destinasi, jenis ORDER BY periode, destinasi`,
     ),
-    "silver.jumlah_kunjungan_wisatawan_ke_obyek_wisata",
+    "gold.mart_kunjungan_dtw",
   );
   return rows.map((r) => ({
     periode: r.periode,
     tahun: r.periode.slice(0, 4),
     bulan: Number(r.periode.slice(5, 7)),
     destinasi: titleCase(r.destinasi),
-    jenis: /MANCANEGARA/i.test(r.jenis) ? "Wisman" : "Wisnus",
+    jenis: r.jenis === "Wisman" ? "Wisman" : "Wisnus",
     jumlah: r.jumlah == null ? null : Number(r.jumlah),
   }));
 }
@@ -186,14 +198,103 @@ export type PintuBulananRow = { periode: string; pintu: string; jumlah: number }
 export async function getPintuBulanan(): Promise<PintuBulananRow[]> {
   const rows = await safe(
     q<{ periode: string; pintu: string; jumlah: string }>(
-      `SELECT formatDateTime(periode, '%Y-%m') AS periode, pintu_masuk AS pintu, toString(sum(jumlah_kunjungan)) AS jumlah
-       FROM silver.wisman_per_pintu_masuk_bulanan_bps
-       WHERE periode IS NOT NULL
+      `SELECT concat(toString(tahun), '-', leftPad(toString(bulan_no), 2, '0')) AS periode,
+              pintu_masuk AS pintu, toString(sum(jumlah)) AS jumlah
+       FROM gold.mart_wisman_pintu
+       WHERE granularitas = 'bulanan'
        GROUP BY periode, pintu ORDER BY periode`,
     ),
-    "silver.wisman_per_pintu_masuk_bulanan_bps",
+    "gold.mart_wisman_pintu bulanan",
   );
   return rows.map((r) => ({ periode: r.periode, pintu: r.pintu, jumlah: Number(r.jumlah) }));
+}
+
+// ── PDRB Ekonomi Kreatif ────────────────────────────────────────────────────
+
+export type PdrbEkrafData = {
+  /** Periode makro berurutan: "2017" … "2024", "S1 2025". */
+  periode: string[];
+  adhbEkraf: number[];
+  adhbDki: number[];
+  kontribusi: number[];
+  adhkEkraf: number[];
+  tumbuhEkraf: number[];
+  tumbuhNonEkraf: number[];
+  tumbuhDki: number[];
+  /** Periode yang tersedia untuk rincian subsektor. */
+  subPeriode: string[];
+  /** Subsektor × periode; `adhb`/`adhk`/`tumbuh` sejajar dengan `subPeriode`. */
+  subsektor: { nama: string; adhb: number[]; adhk: number[]; tumbuh: number[] }[];
+  /** Target kontribusi RPJMD 2025–2029 (persen). */
+  target: Record<string, number>;
+};
+
+const angka = (v: string | null): number => (v == null ? 0 : Number(v));
+
+/**
+ * PDRB Ekonomi Kreatif DKI — dulu array statis `lib/dashboard/pdrb-ekraf.ts`,
+ * kini satu query ke `gold.mart_pdrb_ekraf` (cakupan makro/subsektor) +
+ * `gold.mart_target_rpjmd`. Sumber angka: BPS × Disparekraf (sama seperti dulu).
+ */
+export async function getPdrbEkraf(): Promise<PdrbEkrafData> {
+  const [makro, sub, target] = await Promise.all([
+    safe(
+      q<Record<string, string | null>>(
+        `SELECT periode, toString(adhb) AS adhb, toString(adhb_dki) AS adhb_dki,
+                toString(kontribusi) AS kontribusi, toString(adhk) AS adhk,
+                toString(tumbuh) AS tumbuh, toString(tumbuh_non_ekraf) AS tumbuh_non_ekraf,
+                toString(tumbuh_dki) AS tumbuh_dki
+         FROM gold.mart_pdrb_ekraf
+         WHERE cakupan = 'makro'
+         ORDER BY periode`,
+      ),
+      "gold.mart_pdrb_ekraf makro",
+    ),
+    safe(
+      q<Record<string, string | null>>(
+        `SELECT periode, subsektor, toString(adhb) AS adhb, toString(adhk) AS adhk,
+                toString(tumbuh) AS tumbuh
+         FROM gold.mart_pdrb_ekraf
+         WHERE cakupan = 'subsektor'
+         ORDER BY periode, urut`,
+      ),
+      "gold.mart_pdrb_ekraf subsektor",
+    ),
+    safe(
+      q<{ tahun: string; target: string }>(
+        `SELECT tahun, toString(target) AS target
+         FROM gold.mart_target_rpjmd
+         WHERE indikator = 'kontribusi_ekraf'
+         ORDER BY tahun`,
+      ),
+      "gold.mart_target_rpjmd kontribusi",
+    ),
+  ]);
+
+  const subPeriode = Array.from(new Set(sub.map((r) => String(r.periode))));
+  const perSubsektor = new Map<string, { adhb: number[]; adhk: number[]; tumbuh: number[] }>();
+  for (const nama of new Set(sub.map((r) => String(r.subsektor)))) {
+    perSubsektor.set(nama, {
+      adhb: subPeriode.map((p) => angka(sub.find((r) => r.periode === p && r.subsektor === nama)?.adhb ?? null)),
+      adhk: subPeriode.map((p) => angka(sub.find((r) => r.periode === p && r.subsektor === nama)?.adhk ?? null)),
+      tumbuh: subPeriode.map((p) => angka(sub.find((r) => r.periode === p && r.subsektor === nama)?.tumbuh ?? null)),
+    });
+  }
+  const urutanNama = [...new Set(sub.map((r) => String(r.subsektor)))];
+
+  return {
+    periode: makro.map((r) => String(r.periode)),
+    adhbEkraf: makro.map((r) => angka(r.adhb)),
+    adhbDki: makro.map((r) => angka(r.adhb_dki)),
+    kontribusi: makro.map((r) => angka(r.kontribusi)),
+    adhkEkraf: makro.map((r) => angka(r.adhk)),
+    tumbuhEkraf: makro.map((r) => angka(r.tumbuh)),
+    tumbuhNonEkraf: makro.map((r) => angka(r.tumbuh_non_ekraf)),
+    tumbuhDki: makro.map((r) => angka(r.tumbuh_dki)),
+    subPeriode,
+    subsektor: urutanNama.map((nama) => ({ nama, ...perSubsektor.get(nama)! })),
+    target: Object.fromEntries(target.map((r) => [r.tahun, Number(r.target)])),
+  };
 }
 
 export type TkEkraf = {

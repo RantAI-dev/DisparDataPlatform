@@ -1,4 +1,4 @@
-import { getKunjunganDestinasi, getLamaMenginap, getPintuBulanan, getWisman, TARGET_WISMAN } from "@/lib/dashboard/data";
+import { getKunjunganDestinasi, getLamaMenginap, getPintuBulanan, getTargetWisman, getWisman } from "@/lib/dashboard/data";
 import { DestinasiStat } from "@/components/dashboard/DestinasiStat";
 import { WismanStat } from "@/components/dashboard/WismanStat";
 import { SectionHead, SourceNote } from "@/components/dashboard/Kit";
@@ -7,11 +7,12 @@ import { SectionHead, SourceNote } from "@/components/dashboard/Kit";
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const [data, los, pintuBulanan, destinasi] = await Promise.all([
+  const [data, los, pintuBulanan, destinasi, target] = await Promise.all([
     getWisman(),
     getLamaMenginap(),
     getPintuBulanan(),
     getKunjunganDestinasi(),
+    getTargetWisman(),
   ]);
   return (
     <>
@@ -19,7 +20,7 @@ export default async function Page() {
         <div className="apple-fine uppercase tracking-wider text-ink-muted-48">Kinerja Pariwisata</div>
         <h2 className="text-[22px] font-bold tracking-tight text-ink">Wisatawan Mancanegara (2024–2026)</h2>
       </div>
-      <WismanStat data={data} los={los} target={TARGET_WISMAN} pintuBulanan={pintuBulanan} />
+      <WismanStat data={data} los={los} target={target} pintuBulanan={pintuBulanan} />
       <SectionHead
         title="Kunjungan ke Destinasi Wisata"
         desc="Jumlah kunjungan wisatawan mancanegara ke obyek wisata di DKI Jakarta, per bulan (Dinas Pariwisata dan Ekonomi Kreatif)."

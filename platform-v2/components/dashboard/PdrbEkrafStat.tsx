@@ -7,7 +7,7 @@ import { VerticalBars } from "@/components/charts/VerticalBars";
 import { GroupedLines } from "@/components/charts/GroupedLines";
 import { BarBreakdown } from "@/components/charts/BarBreakdown";
 import { Donut } from "@/components/charts/Donut";
-import { PDRB_MAKRO as M, PDRB_SUBSEKTOR, PDRB_SUB_PERIODE, TARGET_KONTRIBUSI_RPJMD as T } from "@/lib/dashboard/pdrb-ekraf";
+import type { PdrbEkrafData } from "@/lib/dashboard/data";
 import { warnaSubsektor } from "@/lib/dashboard/subsektor-colors";
 import { ModeToggle, SectionHead, idNum } from "./Kit";
 
@@ -21,7 +21,12 @@ const PENDEK: Record<string, string> = {
   "Desain Komunikasi Visual": "DKV",
 };
 
-export function PdrbEkrafStat() {
+/** PDRB Ekraf: seluruh angka datang dari props server (`gold.mart_pdrb_ekraf`). */
+export function PdrbEkrafStat({ data }: { data: PdrbEkrafData }) {
+  const M = data;
+  const PDRB_SUBSEKTOR = data.subsektor;
+  const PDRB_SUB_PERIODE = data.subPeriode;
+  const T = data.target;
   const periode: string[] = [...M.periode];
   const iLast = periode.length - 1;
   const iFull = periode.indexOf("2024");
