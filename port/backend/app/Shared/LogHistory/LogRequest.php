@@ -13,10 +13,15 @@ use Throwable;
  * Menulis LOG_HISTORY setelah respons terkirim (`terminate`), sehingga kegagalan log tidak
  * pernah menggagalkan request (SPEC §4.5). Dipasang global dan hanya mencatat /api/*, supaya
  * request ke alamat yang tidak ada (404) dan metode yang ditolak (405) ikut tercatat.
+ *
+ * Request non-GET /api/v1 juga dikirim ke History Service pusat lewat HistoryService.
  */
 final class LogRequest
 {
-    public function __construct(private readonly LogContext $konteks) {}
+    public function __construct(
+        private readonly LogContext $konteks,
+        private readonly HistoryService $history,
+    ) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -28,15 +33,21 @@ final class LogRequest
 
     public function terminate(Request $request, Response $response): void
     {
-        if (! config('loghistory.aktif') || ! $request->is('api/*') || self::dikecualikan($request)) {
+        if (! $request->is('api/*') || self::dikecualikan($request)) {
             return;
         }
 
-        try {
-            LogHistory::create($this->baris($request, $response));
-        } catch (Throwable $e) {
-            Log::warning('log_history gagal ditulis', ['request_id' => $this->konteks->requestId(), 'error' => $e->getMessage()]);
+        // LOG_HISTORY Oracle dan History Service pusat berdiri sendiri: kegagalan salah satunya
+        // tidak boleh menggagalkan yang lain maupun respons.
+        if (config('loghistory.aktif')) {
+            try {
+                LogHistory::create($this->baris($request, $response));
+            } catch (Throwable $e) {
+                Log::warning('log_history gagal ditulis', ['request_id' => $this->konteks->requestId(), 'error' => $e->getMessage()]);
+            }
         }
+
+        $this->history->kirim($request, $response);
     }
 
     /**

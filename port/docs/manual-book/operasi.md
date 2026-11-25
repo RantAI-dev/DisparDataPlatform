@@ -29,6 +29,8 @@ deploy (lihat [`deploy/README.md`](../../deploy/README.md)); untuk pengembangan 
 | `PORTAL_JAM_SINKRON` | jam sinkron harian, WIB (`HH:MM`) | `11:00` |
 | `PORTAL_VERSI` | versi yang dilaporkan `sistem/kesehatan` | `dev` |
 | `LOG_HISTORY_AKTIF`, `LOG_HISTORY_RETENSI_HARI` | log history | `true`, 180 |
+| `BASE_URL_HISTORY_SRV` | URL History Service pusat; kosong = pengiriman nonaktif | — |
+| `HISTORY_MODULE_ID` | `module_id` portal di History Service (bilangan bulat) | — |
 
 ### Nuxt
 
@@ -37,6 +39,26 @@ deploy (lihat [`deploy/README.md`](../../deploy/README.md)); untuk pengembangan 
 | `NUXT_LARAVEL_URL` | alamat Laravel dari sisi server Nuxt |
 | `NUXT_FRONTEND_TOKEN` | token akun `frontend` ability `read`; hanya di server |
 | `NUXT_PUBLIC_API_BASE_URL` | alamat publik API Laravel yang **ditampilkan** di halaman `/docs` (contoh cURL). Bukan rahasia; tidak dipakai untuk memanggil API |
+
+## Log History ke History Service pusat
+
+Selain `LOG_HISTORY` Oracle, portal mengirim catatan **request non-GET di `/api/v1`** ke History
+Service pusat Disparekraf (standar "Log History middleware"). Request GET tetap tercatat di Oracle
+dan tidak dikirim.
+
+- Pengiriman berjalan di fase `terminate` (setelah respons terkirim), timeout 5 detik, tanpa
+  ulang. Kegagalan hanya menulis `Log::warning` ke berkas log; respons pengguna tidak berubah.
+- Fitur nonaktif selama `BASE_URL_HISTORY_SRV` kosong.
+- Payload memakai field standar: `module_id`, `menu_code`, `user_id` (selalu `0`), `username`
+  (nama akun layanan Sanctum, mis. `admin`), `method`, `router_endpoint`, `ip_address`,
+  `user_agent`, `data` (body tanpa `password`, `password_confirmation`, `token`, `api_token`,
+  `_token`), `data_before` (selalu `null`), `response_code`, `error_message`, `response_data`,
+  dan `execution_time` (milidetik).
+- `menu_code` dipetakan di `backend/config/history.php`: per nama rute, lalu per `modul` rute,
+  lalu `default_code`.
+
+**Menunggu dari Dinas:** `module_id` final, daftar `menu_code` resmi, dan URL History Service.
+Sampai ketiganya diterima, biarkan `BASE_URL_HISTORY_SRV` kosong di server.
 
 ## Cron / scheduler
 
