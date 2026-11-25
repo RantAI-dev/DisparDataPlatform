@@ -81,8 +81,16 @@ final class HistoryService
             'response_code' => $status,
             'error_message' => $status >= 400 ? $this->pesanError($isi) : null,
             'response_data' => $isi['data'] ?? null,
-            'execution_time' => round((microtime(true) - (float) $request->attributes->get('log_mulai', microtime(true))) * 1000, 2),
+            'execution_time' => $this->durasiMs($request),
         ];
+    }
+
+    private function durasiMs(Request $request): float
+    {
+        $selesai = (float) $request->attributes->get('log_selesai', microtime(true));
+        $mulai = (float) $request->attributes->get('log_mulai', $selesai);
+
+        return round(($selesai - $mulai) * 1000, 2);
     }
 
     /** menu_code dari nama rute, lalu atribut `modul`, lalu `default_code`. */

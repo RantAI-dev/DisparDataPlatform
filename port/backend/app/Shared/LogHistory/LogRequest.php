@@ -28,7 +28,11 @@ final class LogRequest
         // Disimpan di request, bukan properti: Laravel membuat instance baru untuk terminate().
         $request->attributes->set('log_mulai', microtime(true));
 
-        return $next($request);
+        $response = $next($request);
+        // Waktu proses request saja, tanpa waktu menulis log di terminate().
+        $request->attributes->set('log_selesai', microtime(true));
+
+        return $response;
     }
 
     public function terminate(Request $request, Response $response): void
