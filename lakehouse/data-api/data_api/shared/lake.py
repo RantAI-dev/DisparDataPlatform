@@ -1,5 +1,5 @@
-"""Metadata dan baris dataset lake yang dipakai lebih dari satu fitur (dataset, indikator, atlas,
-GMTI, spasial).
+"""Metadata lake dan baris dataset/gold yang dipakai lebih dari satu fitur (dataset, indikator,
+atlas, GMTI, spasial).
 
 Port fungsi `platform-v2/lib/ch/store.ts` (`tableFor`, `silverAda`, `columns`, `columnKeys`,
 `tiers`, `rowsForRaw`). Daftar tabel Silver di-cache 10 menit (bukan sampai restart, E §4.4).
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import queries
+from . import gold, queries
 from .konteks import Konteks
 
 TTL_DAFTAR_TABEL = 600
@@ -42,8 +42,16 @@ def tier_dataset(k: Konteks, slugs: list[str]) -> dict[str, str]:
     return {r["slug"]: r["tier"] for r in queries.tier_dataset(k, slugs)}
 
 
+def baris_gold(k: Konteks, tabel: str) -> list[dict[str, Any]]:
+    """Seluruh baris mart Gold dengan bentuk kolom lama (urutan sumber, lihat `shared/gold.py`)."""
+    return k.cache.ambil(("gold", tabel), k.konf.cache_ttl_default, lambda: gold.baris(k, tabel))
+
+
 def baris_bronze(k: Konteks, tabel: str) -> list[dict[str, Any]]:
-    """Seluruh baris `lake.bronze_file.<tabel>` (di-cache), dalam urutan berkas sumbernya (urutan pindai Iceberg)."""
+    """SISA Fase 2: fitur yang martnya belum dibangun (atlas, spasial, hotel-scraped).
+
+    Akan dihapus pada commit terakhir Fase 2 bersamaan dengan migrasi fitur-fitur itu.
+    """
     return k.cache.ambil(("bronze_file", tabel), k.konf.cache_ttl_default, lambda: queries.baris_bronze_file(k, tabel))
 
 

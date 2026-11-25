@@ -124,6 +124,156 @@ FROM (
 WHERE bidang IS NOT NULL
 GROUP BY tahun, bidang""",
     },
+    # ── 2.1.5 GMTI (Ramah Muslim) ───────────────────────────────────────────
+    # Empat mart, bukan satu, karena granularitasnya memang berbeda dan dipakai
+    # berbeda oleh `/v1/gmti/*` serta `/v1/spasial`:
+    #   mart_gmti           — satu baris per fasilitas (ibadah SIMAS + tempat halal)
+    #   mart_gmti_kecamatan — agregat per kecamatan (masjid/mushalla/total)
+    #   mart_gmti_tipologi  — agregat per tipologi bangunan ibadah
+    #   mart_gmti_capaian   — daftar penghargaan/indeks (bukan fasilitas)
+    # Kolom `urut` (bukan angka bisnis) menjaga urutan baris sumber: konsumen
+    # menampilkan daftar apa adanya, dan `award` mengambil entri GMTI pertama.
+    # Sumber `capaian` adalah `silver.gmti_capaian` (turunan
+    # `bronze_file.gmti_capaian`), BUKAN `bronze_sec.capaian_pariwisata_ramah_muslim`
+    # yang teksnya berbeda — kontrak REST mengunci teks yang tayang (keputusan
+    # pemilik). Sama untuk angka: mart dibangun dari sumber yang sekarang dipakai
+    # API supaya paritas 0.
+    "mart_gmti": {
+        "kolom": """
+    kategori   String,
+    urut       UInt32,
+    id         String,
+    nama       String,
+    pilar      Nullable(String),
+    jenis      Nullable(String),
+    tipologi   Nullable(String),
+    kota       Nullable(String),
+    kecamatan  Nullable(String),
+    alamat     Nullable(String),
+    lat        Nullable(Float64),
+    lon        Nullable(Float64),
+    dataset    Nullable(String),
+    href       Nullable(String),
+    sertifikat Nullable(String),
+    catatan    Nullable(String)""",
+        "order_by": "kategori, urut",
+        "select": """
+SELECT
+    'ibadah'                                                   AS kategori,
+    _urut                                                      AS urut,
+    id                                                         AS id,
+    name                                                       AS nama,
+    CAST(NULL, 'Nullable(String)')                             AS pilar,
+    jenis                                                      AS jenis,
+    tipologi                                                   AS tipologi,
+    kota                                                       AS kota,
+    kecamatan                                                  AS kecamatan,
+    address                                                    AS alamat,
+    toFloat64OrNull(lat)                                       AS lat,
+    toFloat64OrNull(lon)                                       AS lon,
+    'SIMAS Kemenag'                                            AS dataset,
+    CAST(NULL, 'Nullable(String)')                             AS href,
+    CAST(NULL, 'Nullable(String)')                             AS sertifikat,
+    CAST(NULL, 'Nullable(String)')                             AS catatan
+FROM (
+    SELECT *, rowNumberInAllBlocks() AS _urut
+    FROM silver.ent_gmti_ibadah
+    SETTINGS max_threads = 1
+)
+
+UNION ALL
+
+SELECT
+    'tempat'                                                   AS kategori,
+    _urut                                                      AS urut,
+    id                                                         AS id,
+    name                                                       AS nama,
+    pillar                                                     AS pilar,
+    kind                                                       AS jenis,
+    CAST(NULL, 'Nullable(String)')                             AS tipologi,
+    city                                                       AS kota,
+    district                                                   AS kecamatan,
+    address                                                    AS alamat,
+    lat                                                        AS lat,
+    lon                                                        AS lon,
+    dataset                                                    AS dataset,
+    href                                                       AS href,
+    cert                                                       AS sertifikat,
+    note                                                       AS catatan
+FROM (
+    SELECT *, rowNumberInAllBlocks() AS _urut
+    FROM silver.ent_gmti_tempat
+    SETTINGS max_threads = 1
+)""",
+    },
+    "mart_gmti_kecamatan": {
+        "kolom": """
+    kecamatan String,
+    kota      String,
+    geo_key   String,
+    masjid    UInt32,
+    mushalla  UInt32,
+    total     UInt32,
+    urut      UInt32""",
+        "order_by": "urut",
+        "select": """
+SELECT
+    coalesce(kecamatan, '')         AS kecamatan,
+    coalesce(kota, '')              AS kota,
+    coalesce(geokey, '')            AS geo_key,
+    toUInt32(coalesce(masjid, 0))   AS masjid,
+    toUInt32(coalesce(mushalla, 0)) AS mushalla,
+    toUInt32(coalesce(total, 0))    AS total,
+    _urut                           AS urut
+FROM (
+    SELECT *, rowNumberInAllBlocks() AS _urut
+    FROM silver.gmti_kecamatan
+    SETTINGS max_threads = 1
+)""",
+    },
+    "mart_gmti_tipologi": {
+        "kolom": """
+    tipologi String,
+    jenis    String,
+    jumlah   UInt32,
+    urut     UInt32""",
+        "order_by": "urut",
+        "select": """
+SELECT
+    coalesce(tipologi, '')        AS tipologi,
+    coalesce(jenis, '')           AS jenis,
+    toUInt32(coalesce(count, 0))  AS jumlah,
+    _urut                         AS urut
+FROM (
+    SELECT *, rowNumberInAllBlocks() AS _urut
+    FROM silver.gmti_tipologi
+    SETTINGS max_threads = 1
+)""",
+    },
+    "mart_gmti_capaian": {
+        "kolom": """
+    nama      String,
+    pemberi   Nullable(String),
+    tahun     Nullable(String),
+    tingkat   Nullable(String),
+    deskripsi Nullable(String),
+    urut      UInt32""",
+        "order_by": "urut",
+        "select": """
+SELECT
+    nama                                                       AS nama,
+    pemberi                                                    AS pemberi,
+    if(tahun IS NULL, CAST(NULL, 'Nullable(String)'),
+       toString(toUInt16(tahun)))                              AS tahun,
+    tingkat                                                    AS tingkat,
+    deskripsi                                                  AS deskripsi,
+    _urut                                                      AS urut
+FROM (
+    SELECT *, rowNumberInAllBlocks() AS _urut
+    FROM silver.gmti_capaian
+    SETTINGS max_threads = 1
+)""",
+    },
 }
 
 # Mart yang wajib membaca sumber di luar Silver, beserta alasannya. Kosong =
@@ -133,6 +283,10 @@ SUMBER_KHUSUS: dict[str, str] = {}
 URUTAN: tuple[str, ...] = (
     "mart_tenaga_kerja",
     "mart_sertifikasi_sdm",
+    "mart_gmti",
+    "mart_gmti_kecamatan",
+    "mart_gmti_tipologi",
+    "mart_gmti_capaian",
 )
 
 

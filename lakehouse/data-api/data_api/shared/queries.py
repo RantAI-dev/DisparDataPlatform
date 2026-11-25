@@ -65,6 +65,28 @@ def baris_bronze_file(k: Konteks, tabel: str) -> list[dict[str, Any]]:
     return [buang_audit(r) for r in k.q(f"SELECT * FROM {bronze_file(tabel)}")]
 
 
+def baris_mart(
+    tabel: str,
+    kolom: tuple[tuple[str, str], ...],
+    saring: str = "",
+    urut: str = "urut",
+) -> str:
+    """SELECT baris mart Gold dalam bentuk kolom lama (`shared/gold.MART`).
+
+    `tabel`, nama kolom, dan `urut` berasal dari konstanta kode (bukan input
+    pengguna) dan tetap divalidasi `ident`. `saring` juga konstanta kode.
+    """
+    pilih = ", ".join(f"{ident(asal)}" if asal == nama else f"{ident(asal)} AS {ident(nama)}" for asal, nama in kolom)
+    where = f" WHERE {saring}" if saring else ""
+    return f"SELECT {pilih} FROM gold.{ident(tabel)}{where} ORDER BY {ident(urut)}"
+
+
+def jumlah_mart(tabel: str, saring: str = "") -> str:
+    """`count()` sebuah mart Gold (bentuk kolom sama dengan `jumlah_bronze_file`)."""
+    where = f" WHERE {saring}" if saring else ""
+    return f"SELECT toString(count()) AS c FROM gold.{ident(tabel)}{where}"
+
+
 def buang_audit(r: dict[str, Any]) -> dict[str, Any]:
     return {c: v for c, v in r.items() if c not in AUDIT}
 

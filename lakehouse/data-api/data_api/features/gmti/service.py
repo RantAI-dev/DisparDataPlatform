@@ -1,4 +1,8 @@
-"""Data `/gmti` (KONTRAK §2.5): ringkasan dan daftar tempat berhalaman dengan filter di server."""
+"""Data `/gmti` (KONTRAK §2.5): ringkasan dan daftar tempat berhalaman dengan filter di server.
+
+Sumber: `gold.mart_gmti*` (Fase 2 Medallion). Nama tabel lama dipertahankan sebagai
+kunci `shared/gold.MART` supaya `logika.py` (port platform-v2) tidak berubah.
+"""
 
 from __future__ import annotations
 
@@ -16,11 +20,11 @@ def ringkasan(k: Konteks) -> dict:
     def buat() -> dict:
         return angka_js(
             logika.ringkasan(
-                lake.baris_bronze(k, "gmti_ibadah"),
-                lake.baris_bronze(k, "gmti_tempat"),
-                lake.baris_bronze(k, "gmti_kecamatan"),
-                lake.baris_bronze(k, "gmti_tipologi"),
-                lake.baris_bronze(k, "gmti_capaian"),
+                lake.baris_gold(k, "gmti_ibadah"),
+                lake.baris_gold(k, "gmti_tempat"),
+                lake.baris_gold(k, "gmti_kecamatan"),
+                lake.baris_gold(k, "gmti_tipologi"),
+                lake.baris_gold(k, "gmti_capaian"),
             )
         )
 
@@ -29,7 +33,7 @@ def ringkasan(k: Konteks) -> dict:
 
 def _pool(k: Konteks, pilar: str) -> list[dict]:
     def buat() -> list[dict]:
-        daftar = logika.pool(pilar, lake.baris_bronze(k, "gmti_ibadah"), lake.baris_bronze(k, "gmti_tempat"))
+        daftar = logika.pool(pilar, lake.baris_gold(k, "gmti_ibadah"), lake.baris_gold(k, "gmti_tempat"))
         return angka_js([{**p, "maps_url": logika.maps_url(p)} for p in daftar])
 
     return k.cache.ambil(("gmti", "pool", pilar), k.konf.cache_ttl_default, buat)

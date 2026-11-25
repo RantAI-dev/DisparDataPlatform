@@ -95,10 +95,16 @@ _SPASI_JS = "\t\n\v\f\r " + "".join(
 _HOTEL_BINTANG = re.compile(r"\s*\(★[0-9]\)\s*\Z")  # `\Z`: `$` JS tanpa flag m tidak cocok sebelum "\n" akhir
 
 
-def _angka(s: str | None) -> int | float | None:
-    """String angka Bronze → angka; bilangan bulat tetap `int` seperti saat JSON sumbernya dibaca."""
+def _angka(s: str | int | float | None) -> int | float | None:
+    """Angka Bronze/Silver → angka; bilangan bulat tetap `int` seperti saat JSON sumbernya dibaca.
+
+    Menerima juga `int`/`float` (baris Gold sudah bertipe), supaya modul port
+    platform-v2 bisa dipakai untuk kedua lapis tanpa mengubah perilaku JS.
+    """
     if s is None:
         return None
+    if isinstance(s, (int, float)):
+        return int(s) if float(s).is_integer() else float(s)
     return int(s) if re.fullmatch(r"-?[0-9]+", s) else float(s)
 
 

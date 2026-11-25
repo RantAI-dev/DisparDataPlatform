@@ -82,6 +82,48 @@ PEMERIKSAAN: list[tuple[str, str, str, str, tuple[int, ...]]] = [
         """SELECT tahun, bidang, toString(jumlah) FROM gold.mart_sertifikasi_sdm""",
         (0, 2),
     ),
+    # 2.1.5 GMTI — `/v1/gmti/*` & `/v1/spasial` dulu membaca `lake.bronze_file.gmti_*`.
+    (
+        "mart_gmti/ibadah",
+        "lake.bronze_file.gmti_ibadah (GMTI + titik spasial ibadah)",
+        """SELECT id, name, jenis, tipologi, kota, kecamatan, address, lat, lon
+           FROM lake.`bronze_file.gmti_ibadah`""",
+        """SELECT id, nama, jenis, tipologi, kota, kecamatan, alamat, lat, lon
+           FROM gold.mart_gmti WHERE kategori = 'ibadah'""",
+        (7, 8),
+    ),
+    (
+        "mart_gmti/tempat",
+        "lake.bronze_file.gmti_tempat (GMTI pilar halal + titik spasial)",
+        """SELECT id, name, pillar, kind, dataset, href, address, city, district, lat, lon, cert, note
+           FROM lake.`bronze_file.gmti_tempat`""",
+        """SELECT id, nama, pilar, jenis, dataset, href, alamat, kota, kecamatan, lat, lon, sertifikat, catatan
+           FROM gold.mart_gmti WHERE kategori = 'tempat'""",
+        (9, 10),
+    ),
+    (
+        "mart_gmti_kecamatan",
+        "lake.bronze_file.gmti_kecamatan (ringkasan per kecamatan)",
+        """SELECT kecamatan, kota, geokey, toString(masjid), toString(mushalla), toString(total)
+           FROM lake.`bronze_file.gmti_kecamatan`""",
+        """SELECT kecamatan, kota, geo_key, toString(masjid), toString(mushalla), toString(total)
+           FROM gold.mart_gmti_kecamatan""",
+        (3, 4, 5),
+    ),
+    (
+        "mart_gmti_tipologi",
+        "lake.bronze_file.gmti_tipologi (ringkasan tipologi)",
+        """SELECT tipologi, jenis, toString(count) FROM lake.`bronze_file.gmti_tipologi`""",
+        """SELECT tipologi, jenis, toString(jumlah) FROM gold.mart_gmti_tipologi""",
+        (2,),
+    ),
+    (
+        "mart_gmti_capaian",
+        "lake.bronze_file.gmti_capaian (teks capaian yang dikunci kontrak)",
+        """SELECT nama, pemberi, tahun, tingkat, deskripsi FROM lake.`bronze_file.gmti_capaian`""",
+        """SELECT nama, pemberi, tahun, tingkat, deskripsi FROM gold.mart_gmti_capaian""",
+        (),
+    ),
 ]
 
 

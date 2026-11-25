@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
-from . import atlas_gabungan, lake, queries
+from . import atlas_gabungan, gold, lake, queries
 from .konteks import Konteks
 
 TOML_SEKUNDER = Path(__file__).with_name("katalog_sekunder.toml")
@@ -36,7 +36,8 @@ class EntriSekunder:
     sumber: str
     href: str
     external: bool
-    # `bronze_file:<tabel>` / `gabungan:<nama>`; kosong = dataset_sync.total slug di href
+    # `gold:<tabel>` / `bronze_file:<tabel>` / `gabungan:<nama>`; kosong =
+    # dataset_sync.total slug di href. `gold:` menandai mart Gold Fase 2.
     hitung: str = ""
     # asal data spesifik untuk tag Sumber Data di tabel; kosong = label kategori `sumber`
     sumber_detail: str = ""
@@ -102,6 +103,8 @@ def baris_entri(k: Konteks, e: EntriSekunder) -> int:
         return total_sync(k).get(e.slug_lake, 0)
     jenis, _, nama = e.hitung.partition(":")
     kunci = ("hitungan", e.hitung)
+    if jenis == "gold":
+        return k.cache.ambil(kunci, k.konf.cache_ttl_default, lambda: gold.jumlah(k, nama))
     if jenis == "bronze_file":
         return k.cache.ambil(kunci, k.konf.cache_ttl_default, lambda: queries.jumlah_bronze_file(k, nama))
     if jenis == "gabungan":

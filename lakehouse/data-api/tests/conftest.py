@@ -95,6 +95,11 @@ BRONZE_FILE = {
     "souvenir": 67,
     "hotel_registri": 120,
 }
+# Jumlah baris mart Gold untuk uji katalog (`hitung = "gold:…"`).
+GOLD = {
+    ("mart_gmti", "kategori = 'ibadah'"): 8331,
+    ("mart_gmti", "kategori = 'tempat'"): 1105,
+}
 INDIKATOR = [
     {
         "framework": fw,
@@ -166,6 +171,8 @@ class ChPalsu:
             return [{"name": "mart_event"}, {"name": "mart_lain"}]
         if m := re.match(r"DESCRIBE TABLE silver\.`(\w+)`", sql):
             return [{"name": c, "type": t} for c, t in SKEMA[m[1]].items()]
+        if m := re.match(r"SELECT toString\(count\(\)\) AS c FROM gold\.(\w+)(?: WHERE (.+))?$", sql):
+            return [{"c": str(GOLD.get((m[1], m[2] or ""), 0))}]
         if m := re.search(r"FROM lake\.`bronze_file\.(\w+)`", sql):
             if "count()" in sql:
                 return [{"c": str(BRONZE_FILE[m[1]])}]
