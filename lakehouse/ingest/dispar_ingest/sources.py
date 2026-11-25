@@ -1,7 +1,8 @@
 """Registri sumber data mentah: pemuat dan validator.
 
 Registri ada di `lakehouse/sources.toml` dan dibaca dengan `tomllib` (stdlib, tanpa
-dependensi baru). Modul ini belum dipakai kode ingest; plan 02 yang menyambungkannya.
+dependensi baru). Setiap `[[sumber]]` wajib punya `domain` yang salah satu dari
+11 domain baku (Sheet `02_Domain_Map` di docs/medallion-blueprint-dispar.xlsx).
 
 Root repo:
   `load(root)` memakai `root` yang diberikan. Kalau None, pakai env `DATA_ROOT`.
@@ -23,6 +24,25 @@ JENIS_VALID = frozenset({"sdi", "berkas", "sekunder"})
 KELAS_REFRESH_VALID = frozenset({"terjadwal", "saat_berubah", "snapshot"})
 NAMESPACE_VALID = frozenset({"bronze_sdi", "bronze_file", "bronze_sec"})
 
+# 11 domain bisnis baku dari Sheet `02_Domain_Map`
+# (docs/medallion-blueprint-dispar.xlsx). Label dipakai apa adanya supaya
+# mart katalog & filter UI tidak perlu tabel terjemahan. Urutan sengaja tetap:
+# nomor di depan label menjadi kunci urut.
+DOMAIN_BAKU: tuple[str, ...] = (
+    "01. Wisman (Mancanegara)",
+    "02. Wisnus (Nusantara)",
+    "03. DTW & Daya Tarik Wisata",
+    "04. Akomodasi & Perhotelan",
+    "05. Kuliner & F&B",
+    "06. Event, MICE & Seni Pertunjukan",
+    "07. Ekonomi Kreatif & PDRB",
+    "08. SDM & Tenaga Kerja",
+    "09. Wisata Ramah Muslim (GMTI)",
+    "10. Indeks Global (GCI/GPCI) & Atlas",
+    "11. Industri, Asosiasi & Tata Kelola",
+)
+DOMAIN_VALID = frozenset(DOMAIN_BAKU)
+
 _ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 _TABEL_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 _TANGGAL_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -31,6 +51,7 @@ _KUNCI_SUMBER = frozenset(
     {
         "id",
         "jenis",
+        "domain",
         "kelas_refresh",
         "namespace",
         "asal",
@@ -50,6 +71,7 @@ class Sumber:
 
     id: str
     jenis: str
+    domain: str
     kelas_refresh: str
     namespace: str
     asal: str
@@ -202,6 +224,7 @@ def _parse_sumber(d: dict[str, Any], nomor: int) -> Sumber:
     id_ = _wajib(d, "id", prefix)
     prefix = f"[[sumber]] ke-{nomor} (id={id_!r})"
     jenis = _wajib(d, "jenis", prefix)
+    domain = _wajib(d, "domain", prefix)
     kelas = _wajib(d, "kelas_refresh", prefix)
     namespace = _wajib(d, "namespace", prefix)
     asal = _wajib(d, "asal", prefix)
@@ -209,6 +232,11 @@ def _parse_sumber(d: dict[str, Any], nomor: int) -> Sumber:
     if jenis not in JENIS_VALID:
         raise RegistryError(
             f"{prefix}: `jenis` {jenis!r} di luar {sorted(JENIS_VALID)}"
+        )
+    if domain not in DOMAIN_VALID:
+        raise RegistryError(
+            f"{prefix}: `domain` {domain!r} di luar 11 domain baku "
+            f"({'; '.join(DOMAIN_BAKU)})"
         )
     if kelas not in KELAS_REFRESH_VALID:
         raise RegistryError(
@@ -230,6 +258,7 @@ def _parse_sumber(d: dict[str, Any], nomor: int) -> Sumber:
     return Sumber(
         id=id_,
         jenis=jenis,
+        domain=domain,
         kelas_refresh=kelas,
         namespace=namespace,
         asal=asal,
@@ -388,6 +417,8 @@ def semua_path(registry: Registry) -> list[str]:
 
 __all__ = [
     "Abaikan",
+    "DOMAIN_BAKU",
+    "DOMAIN_VALID",
     "JENIS_VALID",
     "KELAS_REFRESH_VALID",
     "NAMESPACE_VALID",

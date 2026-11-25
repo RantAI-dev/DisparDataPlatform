@@ -18,7 +18,14 @@ import pytest
 from dispar_ingest.files import discover
 from dispar_ingest.lake import safe_name
 from dispar_ingest.secondary_ingest import _load
-from dispar_ingest.sources import Registry, RegistryError, load, semua_path
+from dispar_ingest.sources import (
+    DOMAIN_BAKU,
+    DOMAIN_VALID,
+    Registry,
+    RegistryError,
+    load,
+    semua_path,
+)
 
 # tests/test_sources.py -> tests -> ingest -> lakehouse -> root repo
 REPO = Path(__file__).resolve().parents[3]
@@ -56,6 +63,7 @@ def _sumber(**kw) -> str:
     base = {
         "id": "uji-berkas",
         "jenis": "berkas",
+        "domain": "11. Industri, Asosiasi & Tata Kelola",
         "path": "data/a.tsv",
         "namespace": "bronze_file",
         "tabel": "uji_berkas",
@@ -83,15 +91,18 @@ def test_registri_repo_termuat(registri: Registry):
     # +2 sekunder hotel/hiburan per kota Disparekraf (katalog) = 110 entri
     # +3 sekunder fasilitasi HKI ekraf 2026 TW I-III, +1 sebaran pelaku ekraf (EKRAF Hub) = 114 entri
     # 3 TW HKI 2026 digabung dengan SDI 2023-2025 jadi satu dataset fasilitasi-hki-ekraf-2023-2026 = 112 entri
-    assert len(registri.sumber) == 112
+    # Fase 0 Medallion (2026-11-25): 27 entri ganda/pecahan/turunan pindah ke
+    # [[abaikan]] (28 tabel; wellness-jakarta menulis bronze_file + bronze_sec).
+    # 112 entri - 27 = 85 entri [[sumber]].
+    assert len(registri.sumber) == 85
 
 
 def test_jumlah_sesuai_bronze_hidup(registri: Registry):
-    """Kriteria Plan 04: 1 SDI + 63 bronze_file + 35 bronze_sec.
+    """Kriteria Plan 04 setelah dedup Fase 0: 1 SDI + 43 bronze_file + 41 bronze_sec.
     - bronze_sdi: 1 entri registri (181 tabel live)
-    - bronze_file: 62 entri registri berkas + 1 dari tabel_lain (wellness_jakarta) = 63
-      (18 tabel live Plan 01 + 17 berkas raw Plan 03 + 28 berkas Plan 04)
-    - bronze_sec: 35 entri registri sekunder (28 tabel live + michelin-keys-indonesia + venue/kegiatan MICE + 4 SDI lintas OPD)
+    - bronze_file: 43 entri berkas (26 entri ganda/pecahan/turunan pindah ke [[abaikan]],
+      termasuk 1 tabel_lain dari wellness-jakarta yang ikut hilang)
+    - bronze_sec: 41 entri sekunder (wellness-jakarta pindah ke [[abaikan]])
     """
     by_ns: dict[str, int] = {}
     for s in registri.sumber:
@@ -99,21 +110,34 @@ def test_jumlah_sesuai_bronze_hidup(registri: Registry):
         for ns, _ in s.tabel_lain:
             by_ns[ns] = by_ns.get(ns, 0) + 1
     assert by_ns["bronze_sdi"] == 1, "bentuk registri (bukan lake): jumlah SDI"
-    # Batch 2a Plan 03-05: 67 entri berkas + 1 dari tabel_lain = 68
-    assert by_ns["bronze_file"] == 70, "bentuk registri: jumlah bronze_file"
-    assert by_ns["bronze_sec"] == 42, "bentuk registri (bukan lake): jumlah bronze_sec"
+    assert by_ns["bronze_file"] == 43, "bentuk registri: jumlah bronze_file"
+    assert by_ns["bronze_sec"] == 41, "bentuk registri (bukan lake): jumlah bronze_sec"
 
 
 def test_sumber_data_statis(registri: Registry):
-    """Kriteria 2 Plan 04: semua 28 berkas data statis terdaftar dengan pembangun yang benar."""
+    """Kriteria 2 Plan 04 setelah dedup Fase 0: 26 berkas statis tersisa.
+
+    atlas-souvenir dan gmti-capaian pindah ke [[abaikan]] karena duplikat;
+    kanoniknya berkas sekunder/atlas lain.
+    """
     statis = [s for s in registri.sumber if s.pembangun == "scripts/ekspor_data_statis.ts"]
-    assert len(statis) == 28, f"Harus ada 28 berkas statis/ref/crawl, ditemukan {len(statis)}"
+    assert len(statis) == 26, f"Harus ada 26 berkas statis/ref/crawl, ditemukan {len(statis)}"
     for s in statis:
         assert s.jenis == "berkas"
         assert s.namespace == "bronze_file"
         assert s.kelas_refresh == "snapshot"
         assert s.tanggal_ambil is not None
         assert (REPO / s.path).is_file(), f"Berkas tidak ada di disk: {s.path}"
+
+
+def test_domain_setiap_sumber_sah(registri: Registry):
+    """Setiap [[sumber]] wajib punya domain, dan domainnya salah satu dari 11 baku."""
+    salah = [(s.id, s.domain) for s in registri.sumber if s.domain not in DOMAIN_VALID]
+    assert salah == [], f"domain di luar daftar baku: {salah}"
+    dipakai = {s.domain for s in registri.sumber}
+    assert dipakai == set(DOMAIN_BAKU), (
+        f"11 domain baku harus terpakai semua; belum dipakai: {sorted(set(DOMAIN_BAKU) - dipakai)}"
+    )
 
 
 def test_tidak_ada_abaikan_belum_dinilai(registri: Registry):
@@ -173,17 +197,46 @@ def test_tabel_sekunder_sama_safe_name_slug(registri: Registry):
     assert salah == [], "\n".join(salah)
 
 
-def test_wellness_dan_water_mengakui_tabel_bronze_file_yang_korup(registri: Registry):
-    """Kedua berkas ini juga menulis bronze_file.* (lewat files.read_json yang memilih
-    `columns`). tabel_lain mencatat itu supaya inventaris Bronze lengkap."""
-    by_id = {s.id: s for s in registri.sumber}
-    assert ("bronze_file", "wellness_jakarta") in by_id["wellness-jakarta"].tabel_lain
-    assert (
-        by_id["water-attractions-jakarta-berkas"].tabel == "water_attractions_jakarta"
+def test_tabel_ganda_pindah_ke_abaikan(registri: Registry):
+    """Fase 0 Medallion: 28 tabel ganda/pecahan/turunan tidak lagi di [[sumber]].
+
+    Rincian plan: 11 DEDUP + 15 pecahan tahunan satudata ekraf + 2 turunan
+    GCI/GPCI = 28 tabel. `wellness-jakarta` adalah satu entri yang menulis dua
+    tabel (bronze_file + bronze_sec), jadi jumlah entri yang pindah = 27.
+    """
+    sumber_path = {s.path for s in registri.sumber if s.path}
+    abaikan = {a.path for a in registri.abaikan}
+
+    satudata = sorted(
+        p for p in abaikan if "/satudata-ekraf/" in p and p.endswith(".csv")
     )
-    assert (
-        by_id["water-attractions-jakarta-sekunder"].tabel == "water_attractions_jakarta"
-    )
+    assert len(satudata) == 15, f"pecahan satudata ekraf harus 15, dapat {len(satudata)}"
+
+    arsip = {
+        "data/gci-gpci-pariwisata-DATA-ADA.tsv",
+        "data/gci-gpci-pariwisata-DATA-GAADA.tsv",
+    }
+    dedup = {
+        "data/atlas/atlas-souvenir.tsv",
+        "data/mom-artis.json",
+        "data/mom-tripadvisor.json",
+        "data/water-attractions-jakarta.json",
+        "data/202607 Jumlah Pengunjung Event.xlsx",
+        "data/202607 Jumlah Pengunjung Event - GEOCODED.xlsx",
+        "data/statis/souvenir.json",
+        "data/statis/gmti-capaian.json",
+        "data/gci-gpci-pariwisata-sheet.tsv",
+        "data/sekunder/wellness-jakarta.json",
+    }
+    assert len(dedup) == 10
+
+    for p in set(satudata) | arsip | dedup:
+        assert p in abaikan, f"{p} belum masuk [[abaikan]]"
+        assert p not in sumber_path, f"{p} masih dipakai [[sumber]]"
+
+    assert not any(
+        ("bronze_file", "wellness_jakarta") in s.tabel_lain for s in registri.sumber
+    ), "wellness-jakarta tidak boleh lagi mengklaim bronze_file.wellness_jakarta"
 
 
 def test_pembangun_hanya_yang_skripnya_ada(registri: Registry):
@@ -360,6 +413,7 @@ def test_tanggal_ambil_datetime_ditolak(tmp_path):
     """
     toml = (
         '[[sumber]]\nid = "uji-berkas"\njenis = "berkas"\n'
+        'domain = "11. Industri, Asosiasi & Tata Kelola"\n'
         'kelas_refresh = "snapshot"\nnamespace = "bronze_file"\n'
         'tabel = "uji_berkas"\ntanggal_ambil = 2026-08-13T10:00:00\n'
         'asal = "uji"\npath = "data/a.tsv"\n'
@@ -371,10 +425,24 @@ def test_tanggal_ambil_datetime_ditolak(tmp_path):
 # ── Penolakan: field wajib dan asing ────────────────────────────────────────
 
 
-@pytest.mark.parametrize("kunci", ["asal", "kelas_refresh", "namespace"])
+@pytest.mark.parametrize("kunci", ["asal", "domain", "kelas_refresh", "namespace"])
 def test_field_wajib_hilang_ditolak(tmp_path, kunci):
     with pytest.raises(RegistryError, match=f"`{kunci}` wajib ada"):
         _muat(tmp_path, _sumber(**{kunci: None}))
+
+
+@pytest.mark.parametrize(
+    "domain",
+    ["", "1. Wisman", "wisman", "12. Domain Lain", "11. industri, asosiasi & tata kelola"],
+)
+def test_domain_di_luar_11_baku_ditolak(tmp_path, domain):
+    with pytest.raises(RegistryError, match="domain"):
+        _muat(tmp_path, _sumber(domain=domain))
+
+
+def test_domain_baku_diterima(tmp_path):
+    reg = _muat(tmp_path, _sumber(domain=DOMAIN_BAKU[0]))
+    assert reg.sumber[0].domain == "01. Wisman (Mancanegara)"
 
 
 def test_asal_kosong_ditolak(tmp_path):
@@ -390,7 +458,9 @@ def test_field_tidak_dikenal_ditolak(tmp_path):
 
 def test_sdi_tidak_boleh_punya_path(tmp_path):
     toml = (
-        '[[sumber]]\nid = "sdi"\njenis = "sdi"\nkelas_refresh = "terjadwal"\n'
+        '[[sumber]]\nid = "sdi"\njenis = "sdi"\n'
+        'domain = "11. Industri, Asosiasi & Tata Kelola"\n'
+        'kelas_refresh = "terjadwal"\n'
         'namespace = "bronze_sdi"\nasal = "uji"\npath = "data/a.tsv"\n'
     )
     with pytest.raises(RegistryError, match="tidak berlaku"):

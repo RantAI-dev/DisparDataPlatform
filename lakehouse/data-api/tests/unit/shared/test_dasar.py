@@ -39,6 +39,25 @@ def test_nama_klien():
             nama_klien(salah, token)
 
 
+def test_token_terpisah_portal_dinas_dan_dagster():
+    """Format `nama:hash` menerima dua klien sekaligus (Fase 0 medallion).
+
+    Nama `portal-dinas` dipakai Laravel Dinas; `dagster` tetap satu-satunya yang
+    boleh flush cache. Format lama (satu nama) tetap sah.
+    """
+    konf = muat(
+        {
+            "DATA_API_TOKENS": (
+                f"portal-dinas:{hash_token('portal')},dagster:{hash_token('pipeline')}"
+            )
+        }
+    )
+    assert set(konf.token) == {"portal-dinas", "dagster"}
+    assert nama_klien("Bearer portal", konf.token) == "portal-dinas"
+    assert nama_klien("Bearer pipeline", konf.token) == "dagster"
+    assert set(muat({"DATA_API_TOKENS": TOKENS}).token) == {"portal"}
+
+
 @pytest.mark.parametrize(
     ("page", "size", "hasil"),
     [

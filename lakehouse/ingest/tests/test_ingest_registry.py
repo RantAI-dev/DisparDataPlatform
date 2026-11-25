@@ -86,6 +86,7 @@ def test_ingest_files_skip_and_reingest(tmp_path: Path, temp_catalog: Any):
 [[sumber]]
 id = "berkas-1"
 jenis = "berkas"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/f1.tsv"
 namespace = "bronze_file"
 tabel = "f1"
@@ -97,6 +98,7 @@ pembangun = ""
 [[sumber]]
 id = "berkas-2"
 jenis = "berkas"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/f2.tsv"
 namespace = "bronze_file"
 tabel = "f2"
@@ -175,6 +177,7 @@ def test_ingest_secondary_skip_and_reingest(tmp_path: Path, temp_catalog: Any):
 [[sumber]]
 id = "sec-1"
 jenis = "sekunder"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/sekunder/sec1.json"
 namespace = "bronze_sec"
 tabel = "sec_1"
@@ -186,6 +189,7 @@ pembangun = ""
 [[sumber]]
 id = "sec-2"
 jenis = "sekunder"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/sekunder/sec2.json"
 namespace = "bronze_sec"
 tabel = "sec_2"
@@ -242,6 +246,7 @@ def test_ingest_secondary_berkas_hilang_raises_and_no_meta_written(
 [[sumber]]
 id = "sec-1"
 jenis = "sekunder"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/sekunder/sec1.json"
 namespace = "bronze_sec"
 tabel = "sec_1"
@@ -253,6 +258,7 @@ pembangun = ""
 [[sumber]]
 id = "sec-2"
 jenis = "sekunder"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/sekunder/sec2.json"
 namespace = "bronze_sec"
 tabel = "sec_2"
@@ -294,6 +300,7 @@ def test_ingest_secondary_corrupt_json_raises_and_no_write(
 [[sumber]]
 id = "sec-1"
 jenis = "sekunder"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/sekunder/sec1.json"
 namespace = "bronze_sec"
 tabel = "sec_1"
@@ -305,6 +312,7 @@ pembangun = ""
 [[sumber]]
 id = "sec-2"
 jenis = "sekunder"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/sekunder/sec2.json"
 namespace = "bronze_sec"
 tabel = "sec_2"

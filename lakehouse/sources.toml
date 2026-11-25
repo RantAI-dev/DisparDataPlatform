@@ -11,6 +11,9 @@
 # Aturan singkat (lihat tests/test_sources.py untuk versi lengkap):
 #   - id             kebab-case, unik di semua [[sumber]]
 #   - jenis          "sdi" | "berkas" | "sekunder"
+#   - domain         salah satu dari 11 domain baku (lihat DOMAIN_BAKU di
+#                    dispar_ingest/sources.py; urutan & label sama dengan Sheet
+#                    02_Domain_Map pada docs/medallion-blueprint-dispar.xlsx)
 #   - kelas_refresh  "terjadwal" | "saat_berubah" | "snapshot"
 #   - namespace      "bronze_sdi" | "bronze_file" | "bronze_sec"
 #   - asal           frasa yang bisa ditelusuri, atau "belum diketahui"
@@ -28,6 +31,7 @@
 [[sumber]]
 id = "sdi"
 jenis = "sdi"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 kelas_refresh = "terjadwal"
 namespace = "bronze_sdi"
 asal = "Satu Data Jakarta, unit Disparekraf"
@@ -37,6 +41,7 @@ asal = "Satu Data Jakarta, unit Disparekraf"
 [[sumber]]
 id = "atlas-nightlife"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/atlas/atlas-nightlife.tsv"
 namespace = "bronze_file"
 tabel = "atlas_nightlife"
@@ -48,6 +53,7 @@ pembangun = ""
 [[sumber]]
 id = "atlas-pertunjukan"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/atlas/atlas-pertunjukan.tsv"
 namespace = "bronze_file"
 tabel = "atlas_pertunjukan"
@@ -59,6 +65,7 @@ pembangun = ""
 [[sumber]]
 id = "atlas-restoran"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/atlas/atlas-restoran.tsv"
 namespace = "bronze_file"
 tabel = "atlas_restoran"
@@ -68,19 +75,9 @@ asal = "Rating dari Google (kolom Sumber Rating di berkas)"
 pembangun = ""
 
 [[sumber]]
-id = "atlas-souvenir"
-jenis = "berkas"
-path = "data/atlas/atlas-souvenir.tsv"
-namespace = "bronze_file"
-tabel = "atlas_souvenir"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-08-13"
-asal = "TripAdvisor (kolom URL TripAdvisor di berkas)"
-pembangun = ""
-
-[[sumber]]
 id = "data-dinas-pariwisata"
 jenis = "berkas"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/Data Dinas Pariwisata.xlsx"
 namespace = "bronze_file"
 tabel = "data_dinas_pariwisata"
@@ -92,6 +89,7 @@ pembangun = ""
 [[sumber]]
 id = "gci-gpci-compliance-sheet"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/gci-gpci-compliance-sheet.tsv"
 namespace = "bronze_file"
 tabel = "gci_gpci_compliance_sheet"
@@ -103,6 +101,7 @@ pembangun = ""
 [[sumber]]
 id = "gci-gpci-indicators"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/gci-gpci-indicators.json"
 namespace = "bronze_file"
 tabel = "gci_gpci_indicators"
@@ -111,41 +110,9 @@ asal = "Salinan platform-v2/data/gci-gpci-indicators.json (daftar indikator yang
 pembangun = "scripts/salin_daftar_indikator.py"
 
 [[sumber]]
-id = "gci-gpci-pariwisata-data-ada"
-jenis = "berkas"
-path = "data/gci-gpci-pariwisata-DATA-ADA.tsv"
-namespace = "bronze_file"
-tabel = "gci_gpci_pariwisata_data_ada"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-08-19"
-asal = "belum diketahui"
-pembangun = ""
-
-[[sumber]]
-id = "gci-gpci-pariwisata-data-gaada"
-jenis = "berkas"
-path = "data/gci-gpci-pariwisata-DATA-GAADA.tsv"
-namespace = "bronze_file"
-tabel = "gci_gpci_pariwisata_data_gaada"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-08-19"
-asal = "belum diketahui"
-pembangun = ""
-
-[[sumber]]
-id = "gci-gpci-pariwisata-sheet"
-jenis = "berkas"
-path = "data/gci-gpci-pariwisata-sheet.tsv"
-namespace = "bronze_file"
-tabel = "gci_gpci_pariwisata_sheet"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-08-19"
-asal = "belum diketahui"
-pembangun = ""
-
-[[sumber]]
 id = "halal-crawl"
 jenis = "berkas"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/halal-crawl.json"
 namespace = "bronze_file"
 tabel = "halal_crawl"
@@ -157,6 +124,7 @@ pembangun = ""
 [[sumber]]
 id = "kontak-pengelola-31-dtw"
 jenis = "berkas"
+domain = "03. DTW & Daya Tarik Wisata"
 path = "data/kontak-pengelola-31-dtw.tsv"
 namespace = "bronze_file"
 tabel = "kontak_pengelola_31_dtw"
@@ -168,6 +136,7 @@ pembangun = ""
 [[sumber]]
 id = "kunjungan-31-dtw-juli-2026-sumber-mentah"
 jenis = "berkas"
+domain = "03. DTW & Daya Tarik Wisata"
 path = "data/kunjungan-31-dtw-juli-2026-SUMBER-MENTAH.tsv"
 namespace = "bronze_file"
 tabel = "kunjungan_31_dtw_juli_2026_sumber_mentah"
@@ -177,30 +146,9 @@ asal = "belum diketahui"
 pembangun = ""
 
 [[sumber]]
-id = "mom-artis"
-jenis = "berkas"
-path = "data/mom-artis.json"
-namespace = "bronze_file"
-tabel = "mom_artis"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-07-22"
-asal = "Billboard (kolom sumber per baris di berkas)"
-pembangun = ""
-
-[[sumber]]
-id = "mom-tripadvisor"
-jenis = "berkas"
-path = "data/mom-tripadvisor.json"
-namespace = "bronze_file"
-tabel = "mom_tripadvisor"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-07-22"
-asal = "TripAdvisor (kolom url_tripadvisor di berkas)"
-pembangun = ""
-
-[[sumber]]
 id = "ragunan-harian-juli-2026"
 jenis = "berkas"
+domain = "03. DTW & Daya Tarik Wisata"
 path = "data/ragunan-harian-juli-2026.tsv"
 namespace = "bronze_file"
 tabel = "ragunan_harian_juli_2026"
@@ -210,54 +158,17 @@ asal = "belum diketahui"
 pembangun = ""
 
 # Catatan: files.read_json memilih list pertama — untuk {slug,title,description,
-# columns,rows} itu `columns`, bukan `rows`. Jadi bronze_file.wellness_jakarta
-# dan bronze_file.water_attractions_jakarta berisi definisi kolom, bukan data.
-# Silver.wellness_jakarta dan silver.water_attractions_jakarta membaca
-# bronze_sec.* (lihat tabel_lain di bawah). Tabel bronze_file ini tidak dipakai
-# niari aplikasi; dicatat supaya jejak hilang sumber info tak hilang.
-# Bentrokan basename: run_bronze.ingest_files menurunkan nama tabel dari basename
-# berkas saja, jadi `data/water-attractions-jakarta.json` dan
-# `data/sekunder/water-attractions-jakarta.json` keduanya menunjuk
-# `bronze_file.water_attractions_jakarta` — registri di sini hanya atribusikan ke
-# yang pertama. Plan 02 (ingest berbasis registri) JANGAN scanning folder; harus
-# mengikuti entri [[sumber]] satu per satu supaya tabel_lain tercatat benar.
-
-[[sumber]]
-id = "water-attractions-jakarta-berkas"
-jenis = "berkas"
-path = "data/water-attractions-jakarta.json"
-namespace = "bronze_file"
-tabel = "water_attractions_jakarta"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-18"
-asal = "Silver.data_destinasi_pariwisata (SDI) + join silver.potensi_DTW, lihat scripts/build_water_attractions.py"
-pembangun = "scripts/build_water_attractions.py"
-
-[[sumber]]
-id = "jumlah-pengunjung-event-202607"
-jenis = "berkas"
-path = "data/202607 Jumlah Pengunjung Event.xlsx"
-namespace = "bronze_file"
-tabel = "jumlah_pengunjung_event_202607"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-08-19"
-asal = "Disparekraf DKI Jakarta (data mentah event Juli 2026)"
-pembangun = ""
-
-[[sumber]]
-id = "jumlah-pengunjung-event-geocoded-202607"
-jenis = "berkas"
-path = "data/202607 Jumlah Pengunjung Event - GEOCODED.xlsx"
-namespace = "bronze_file"
-tabel = "jumlah_pengunjung_event_geocoded_202607"
-kelas_refresh = "saat_berubah"
-tanggal_ambil = "2026-08-19"
-asal = "Disparekraf DKI Jakarta, diperkaya geocoding (scripts/geocode_events.py)"
-pembangun = "scripts/merge_final.py"
+# columns,rows} itu `columns`, bukan `rows`. Karena itu data/water-attractions-
+# jakarta.json dan data/sekunder/wellness-jakarta.json tidak lagi dipakai sebagai
+# sumber: keduanya berisi definisi kolom, bukan baris. Kanoniknya masing-masing
+# bronze_sec.water_attractions_jakarta dan bronze_sec.usaha_wellness_jakarta
+# (lihat [[abaikan]] di bagian bawah). Plan 02 (ingest berbasis registri) JANGAN
+# scanning folder; ikuti entri [[sumber]] satu per satu supaya tabel_lain benar.
 
 [[sumber]]
 id = "disparekraf-hotel-per-kota"
 jenis = "berkas"
+domain = "04. Akomodasi & Perhotelan"
 path = "data/sumber/disparekraf/hotel-per-kota.tsv"
 namespace = "bronze_file"
 tabel = "disparekraf_hotel_per_kota"
@@ -269,6 +180,7 @@ pembangun = "scripts/pisah_hotel_hiburan.py"
 [[sumber]]
 id = "disparekraf-hiburan-per-kota"
 jenis = "berkas"
+domain = "06. Event, MICE & Seni Pertunjukan"
 path = "data/sumber/disparekraf/hiburan-per-kota.tsv"
 namespace = "bronze_file"
 tabel = "disparekraf_hiburan_per_kota"
@@ -276,176 +188,10 @@ kelas_refresh = "saat_berubah"
 tanggal_ambil = "2026-10-29"
 asal = "Disparekraf DKI Jakarta, pendataan usaha hiburan per kota (sheet Hiburan di 'Data Hotel dan Hiburan (per kota).xlsx'); dipublikasikan atas permintaan Disparekraf, termasuk kontak"
 pembangun = "scripts/pisah_hotel_hiburan.py"
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-subsektor-2020"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_17o8miba9bfiyx1_tenaga_kerja_subsektor_tahun_2020_ihMOJ549ok.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_subsektor_tahun_2020"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-subsektor-2021"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_17o8miba9bfiyx1_tenaga_kerja_subsektor_tahun_2021_DKKaT53njJ.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_subsektor_tahun_2021"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-subsektor-2022"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_17o8miba9bfiyx1_tenaga_kerja_subsektor_tahun_2022_974dtWy8B6.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_subsektor_tahun_2022"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-subsektor-2023"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_17o8miba9bfiyx1_tenaga_kerja_subsektor_tahun_2023_65WJLWL3Qu.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_subsektor_tahun_2023"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-subsektor-2024"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_17o8miba9bfiyx1_tenaga_kerja_subsektor_tahun_2024_8Es0nPmIx4.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_subsektor_tahun_2024"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-provinsi-2020"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_8w13umewjrtrk1q_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_provinsi_2020"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-provinsi-2021"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_8w13umewjrtrk1q_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_2.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_provinsi_2021"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-provinsi-2022"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_8w13umewjrtrk1q_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_3.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_provinsi_2022"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-provinsi-2023"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_8w13umewjrtrk1q_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_4.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_provinsi_2023"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-provinsi-2024"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_8w13umewjrtrk1q_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_5.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_provinsi_2024"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-provinsi-jenis-kelamin-2020"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_hxi9b9y1vq2rf2p_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_dan_Jenis_Kelamin.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_provinsi_jenis_kelamin_2020"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-provinsi-jenis-kelamin-2021"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_hxi9b9y1vq2rf2p_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_dan_Jenis_Kelamin_2.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_provinsi_jenis_kelamin_2021"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-provinsi-jenis-kelamin-2022"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_hxi9b9y1vq2rf2p_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_dan_Jenis_Kelamin_3.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_provinsi_jenis_kelamin_2022"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-provinsi-jenis-kelamin-2023"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_hxi9b9y1vq2rf2p_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_dan_Jenis_Kelamin_4.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_provinsi_jenis_kelamin_2023"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-[[sumber]]
-id = "satudata-ekraf-tenaga-kerja-provinsi-jenis-kelamin-2024"
-jenis = "berkas"
-path = "data/sumber/satudata-ekraf/dl_hxi9b9y1vq2rf2p_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_dan_Jenis_Kelamin_5.csv"
-namespace = "bronze_file"
-tabel = "satudata_ekraf_tenaga_kerja_provinsi_jenis_kelamin_2024"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-28"
-asal = "Satu Data Ekraf (Kemenekraf, Sakernas BPS), https://satudata.ekraf.go.id"
-pembangun = ""
-
-
 [[sumber]]
 id = "restoran-kurasi"
 jenis = "berkas"
+domain = "05. Kuliner & F&B"
 path = "data/statis/restoran-kurasi.json"
 namespace = "bronze_file"
 tabel = "restoran_kurasi"
@@ -457,6 +203,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "restoran-osm"
 jenis = "berkas"
+domain = "05. Kuliner & F&B"
 path = "data/statis/restoran-osm.json"
 namespace = "bronze_file"
 tabel = "restoran_osm"
@@ -468,6 +215,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "gci-venue-kurasi"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/statis/gci-venue-kurasi.json"
 namespace = "bronze_file"
 tabel = "gci_venue_kurasi"
@@ -479,6 +227,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "gci-venue-osm"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/statis/gci-venue-osm.json"
 namespace = "bronze_file"
 tabel = "gci_venue_osm"
@@ -490,6 +239,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "gci-venue-rating"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/statis/gci-venue-rating.json"
 namespace = "bronze_file"
 tabel = "gci_venue_rating"
@@ -501,6 +251,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "gci-venue-alamat"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/statis/gci-venue-alamat.json"
 namespace = "bronze_file"
 tabel = "gci_venue_alamat"
@@ -512,6 +263,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "gci-venue-harga"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/statis/gci-venue-harga.json"
 namespace = "bronze_file"
 tabel = "gci_venue_harga"
@@ -523,6 +275,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "gci-resto-hotel"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/statis/gci-resto-hotel.json"
 namespace = "bronze_file"
 tabel = "gci_resto_hotel"
@@ -534,6 +287,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "event-pertunjukan"
 jenis = "berkas"
+domain = "06. Event, MICE & Seni Pertunjukan"
 path = "data/statis/event-pertunjukan.json"
 namespace = "bronze_file"
 tabel = "event_pertunjukan"
@@ -545,6 +299,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "golf"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/statis/golf.json"
 namespace = "bronze_file"
 tabel = "golf"
@@ -554,19 +309,9 @@ asal = "OpenStreetMap Overpass API (golf course DKI) + panduan golf publik"
 pembangun = "scripts/ekspor_data_statis.ts"
 
 [[sumber]]
-id = "souvenir"
-jenis = "berkas"
-path = "data/statis/souvenir.json"
-namespace = "bronze_file"
-tabel = "souvenir"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-08-13"
-asal = "Crawl TripAdvisor geo g294229 (Jakarta), kategori shopping/souvenir + verifikasi terbuka"
-pembangun = "scripts/ekspor_data_statis.ts"
-
-[[sumber]]
 id = "hotel-registri"
 jenis = "berkas"
+domain = "04. Akomodasi & Perhotelan"
 path = "data/statis/hotel-registri.json"
 namespace = "bronze_file"
 tabel = "hotel_registri"
@@ -578,6 +323,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "hotel-tpk"
 jenis = "berkas"
+domain = "04. Akomodasi & Perhotelan"
 path = "data/statis/hotel-tpk.json"
 namespace = "bronze_file"
 tabel = "hotel_tpk"
@@ -589,6 +335,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "hotel-los"
 jenis = "berkas"
+domain = "04. Akomodasi & Perhotelan"
 path = "data/statis/hotel-los.json"
 namespace = "bronze_file"
 tabel = "hotel_los"
@@ -600,6 +347,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "gmti-tempat"
 jenis = "berkas"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/statis/gmti-tempat.json"
 namespace = "bronze_file"
 tabel = "gmti_tempat"
@@ -611,6 +359,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "gmti-kecamatan"
 jenis = "berkas"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/statis/gmti-kecamatan.json"
 namespace = "bronze_file"
 tabel = "gmti_kecamatan"
@@ -622,6 +371,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "gmti-tipologi"
 jenis = "berkas"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/statis/gmti-tipologi.json"
 namespace = "bronze_file"
 tabel = "gmti_tipologi"
@@ -631,19 +381,9 @@ asal = "Agregasi tempat ibadah per tipologi DKI Jakarta (SIMAS Kemenag), scripts
 pembangun = "scripts/ekspor_data_statis.ts"
 
 [[sumber]]
-id = "gmti-capaian"
-jenis = "berkas"
-path = "data/statis/gmti-capaian.json"
-namespace = "bronze_file"
-tabel = "gmti_capaian"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-01"
-asal = "Catatan capaian GMTI / wisata halal internasional Indonesia & Jakarta, scripts/build-gmti.ts"
-pembangun = "scripts/ekspor_data_statis.ts"
-
-[[sumber]]
 id = "gmti-ibadah"
 jenis = "berkas"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/statis/gmti-ibadah.json"
 namespace = "bronze_file"
 tabel = "gmti_ibadah"
@@ -655,6 +395,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "seni-venue"
 jenis = "berkas"
+domain = "06. Event, MICE & Seni Pertunjukan"
 path = "data/statis/seni-venue.json"
 namespace = "bronze_file"
 tabel = "seni_venue"
@@ -666,6 +407,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "artis-tampil-jakarta"
 jenis = "berkas"
+domain = "06. Event, MICE & Seni Pertunjukan"
 path = "data/statis/artis-tampil-jakarta.json"
 namespace = "bronze_file"
 tabel = "artis_tampil_jakarta"
@@ -677,6 +419,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "pdrb-ekraf-makro"
 jenis = "berkas"
+domain = "07. Ekonomi Kreatif & PDRB"
 path = "data/statis/pdrb-ekraf-makro.json"
 namespace = "bronze_file"
 tabel = "pdrb_ekraf_makro"
@@ -688,6 +431,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "pdrb-ekraf-subsektor"
 jenis = "berkas"
+domain = "07. Ekonomi Kreatif & PDRB"
 path = "data/statis/pdrb-ekraf-subsektor.json"
 namespace = "bronze_file"
 tabel = "pdrb_ekraf_subsektor"
@@ -699,6 +443,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "gci-gpci-benchmark"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/statis/gci-gpci-benchmark.json"
 namespace = "bronze_file"
 tabel = "gci_gpci_benchmark"
@@ -710,6 +455,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "target-wisman"
 jenis = "berkas"
+domain = "01. Wisman (Mancanegara)"
 path = "data/referensi/target-wisman.json"
 namespace = "bronze_file"
 tabel = "target_wisman"
@@ -721,6 +467,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "target-kontribusi-ekraf-rpjmd"
 jenis = "berkas"
+domain = "07. Ekonomi Kreatif & PDRB"
 path = "data/referensi/target-kontribusi-ekraf-rpjmd.json"
 namespace = "bronze_file"
 tabel = "target_kontribusi_ekraf_rpjmd"
@@ -732,6 +479,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "gci-kearney-resmi"
 jenis = "berkas"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/referensi/gci-kearney-resmi.json"
 namespace = "bronze_file"
 tabel = "gci_kearney_resmi"
@@ -743,6 +491,7 @@ pembangun = "scripts/ekspor_data_statis.ts"
 [[sumber]]
 id = "ref-wilayah-kemendagri"
 jenis = "berkas"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/referensi/wilayah-kemendagri.csv"
 namespace = "bronze_file"
 tabel = "ref_wilayah_kemendagri"
@@ -753,6 +502,7 @@ pembangun = "scripts/build_referensi_wilayah.py"
 [[sumber]]
 id = "ref-wilayah-alias"
 jenis = "berkas"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/referensi/wilayah-alias.csv"
 namespace = "bronze_file"
 tabel = "ref_wilayah_alias"
@@ -763,6 +513,7 @@ pembangun = "scripts/build_referensi_wilayah.py"
 [[sumber]]
 id = "ref-negara-iso3166"
 jenis = "berkas"
+domain = "01. Wisman (Mancanegara)"
 path = "data/referensi/negara-iso3166.csv"
 namespace = "bronze_file"
 tabel = "ref_negara_iso3166"
@@ -773,6 +524,7 @@ pembangun = "scripts/build_referensi_negara.py"
 [[sumber]]
 id = "ref-negara-alias"
 jenis = "berkas"
+domain = "01. Wisman (Mancanegara)"
 path = "data/referensi/negara-alias.csv"
 namespace = "bronze_file"
 tabel = "ref_negara_alias"
@@ -783,6 +535,7 @@ pembangun = "scripts/build_referensi_negara.py"
 [[sumber]]
 id = "ref-pintu-masuk"
 jenis = "berkas"
+domain = "01. Wisman (Mancanegara)"
 path = "data/referensi/pintu-masuk.csv"
 namespace = "bronze_file"
 tabel = "ref_pintu_masuk"
@@ -793,6 +546,7 @@ pembangun = "scripts/build_referensi_pintu_masuk.py"
 [[sumber]]
 id = "booking-hotel-2026-09-15"
 jenis = "berkas"
+domain = "04. Akomodasi & Perhotelan"
 path = "data/crawl/booking-hotel-2026-09-15.json"
 namespace = "bronze_file"
 tabel = "booking_hotel_2026_09_15"
@@ -801,26 +555,12 @@ tanggal_ambil = "2026-09-15"
 asal = "Scrape booking.com POC (15 Sep 2026)"
 pembangun = "scripts/ekspor_data_statis.ts"
 
-[[sumber]]
-id = "wellness-jakarta"
-jenis = "sekunder"
-path = "data/sekunder/wellness-jakarta.json"
-namespace = "bronze_sec"
-tabel = "wellness_jakarta"
-kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-18"
-asal = "Nominatim/OSM (forward-search) + filter kategori"
-pembangun = ""
-# Berkas yang sama juga menulis bronze_file.wellness_jakarta (korup; lihat
-# catatan di water-attractions-jakarta-berkas). tabel_lain mengakui tabel
-# itu supaya inventaris Bronze lengkap dan test bisa mencek drift.
-tabel_lain = ["bronze_file.wellness_jakarta"]
-
 # ── bronze_sec (dataset sekunder; JSON {slug,title,description,columns,rows}) ──
 
 [[sumber]]
 id = "artis-top-global-chart"
 jenis = "sekunder"
+domain = "06. Event, MICE & Seni Pertunjukan"
 path = "data/sekunder/artis-top-global-chart.json"
 namespace = "bronze_sec"
 tabel = "artis_top_global_chart"
@@ -832,6 +572,7 @@ pembangun = ""
 [[sumber]]
 id = "asosiasi-organisasi-badan-eo-ekraf-jakarta"
 jenis = "sekunder"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/sekunder/asosiasi-organisasi-badan-eo-ekraf-jakarta.json"
 namespace = "bronze_sec"
 tabel = "asosiasi_organisasi_badan_eo_ekraf_jakarta"
@@ -843,6 +584,7 @@ pembangun = "scripts/build_asosiasi_ekraf.py"
 [[sumber]]
 id = "asosiasi-organisasi-badan-eo-pariwisata-jakarta"
 jenis = "sekunder"
+domain = "11. Industri, Asosiasi & Tata Kelola"
 path = "data/sekunder/asosiasi-organisasi-badan-eo-pariwisata-jakarta.json"
 namespace = "bronze_sec"
 tabel = "asosiasi_organisasi_badan_eo_pariwisata_jakarta"
@@ -854,6 +596,7 @@ pembangun = "scripts/build_asosiasi_pariwisata.py"
 [[sumber]]
 id = "bandara-ramah-muslim-jakarta"
 jenis = "sekunder"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/sekunder/bandara-ramah-muslim-jakarta.json"
 namespace = "bronze_sec"
 tabel = "bandara_ramah_muslim_jakarta"
@@ -865,6 +608,7 @@ pembangun = ""
 [[sumber]]
 id = "capaian-pariwisata-ramah-muslim"
 jenis = "sekunder"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/sekunder/capaian-pariwisata-ramah-muslim.json"
 namespace = "bronze_sec"
 tabel = "capaian_pariwisata_ramah_muslim"
@@ -876,6 +620,7 @@ pembangun = ""
 [[sumber]]
 id = "desa-wisata-jakarta"
 jenis = "sekunder"
+domain = "03. DTW & Daya Tarik Wisata"
 path = "data/sekunder/desa-wisata-jakarta.json"
 namespace = "bronze_sec"
 tabel = "desa_wisata_jakarta"
@@ -887,6 +632,7 @@ pembangun = "scripts/build_desa_wisata.py"
 [[sumber]]
 id = "event-visitors-2026"
 jenis = "sekunder"
+domain = "06. Event, MICE & Seni Pertunjukan"
 path = "data/sekunder/event-visitors-2026.json"
 namespace = "bronze_sec"
 tabel = "jumlah_pengunjung_event_2026"
@@ -898,6 +644,7 @@ pembangun = ""
 [[sumber]]
 id = "halal-hotel-ramah-muslim"
 jenis = "sekunder"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/sekunder/halal-hotel-ramah-muslim.json"
 namespace = "bronze_sec"
 tabel = "hotel_ramah_muslim_jakarta"
@@ -909,6 +656,7 @@ pembangun = ""
 [[sumber]]
 id = "halal-inovasi-ramah-muslim"
 jenis = "sekunder"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/sekunder/halal-inovasi-ramah-muslim.json"
 namespace = "bronze_sec"
 tabel = "inovasi_wisata_ramah_muslim_jakarta"
@@ -920,6 +668,7 @@ pembangun = ""
 [[sumber]]
 id = "halal-mall-fasilitas-halal"
 jenis = "sekunder"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/sekunder/halal-mall-fasilitas-halal.json"
 namespace = "bronze_sec"
 tabel = "mall_ramah_muslim_jakarta"
@@ -931,6 +680,7 @@ pembangun = ""
 [[sumber]]
 id = "halal-produk-kreatif-halal"
 jenis = "sekunder"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/sekunder/halal-produk-kreatif-halal.json"
 namespace = "bronze_sec"
 tabel = "produk_kreatif_makanan_halal_jakarta"
@@ -942,6 +692,7 @@ pembangun = ""
 [[sumber]]
 id = "halal-restoran-halal"
 jenis = "sekunder"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/sekunder/halal-restoran-halal.json"
 namespace = "bronze_sec"
 tabel = "restoran_halal_jakarta"
@@ -953,6 +704,7 @@ pembangun = ""
 [[sumber]]
 id = "halal-rph-halal"
 jenis = "sekunder"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/sekunder/halal-rph-halal.json"
 namespace = "bronze_sec"
 tabel = "rph_halal_jakarta"
@@ -964,6 +716,7 @@ pembangun = ""
 [[sumber]]
 id = "hotel-kamar-jakarta"
 jenis = "sekunder"
+domain = "04. Akomodasi & Perhotelan"
 path = "data/sekunder/hotel-kamar-jakarta.json"
 namespace = "bronze_sec"
 tabel = "hotel_kamar_jakarta"
@@ -975,6 +728,7 @@ pembangun = "scripts/hotel_kamar/build.py"
 [[sumber]]
 id = "hotel-transit-jakarta"
 jenis = "sekunder"
+domain = "04. Akomodasi & Perhotelan"
 path = "data/sekunder/hotel-transit-jakarta.json"
 namespace = "bronze_sec"
 tabel = "hotel_transit_jakarta"
@@ -986,6 +740,7 @@ pembangun = "scripts/build_hotel_transit.py"
 [[sumber]]
 id = "hotel-per-kota-jakarta"
 jenis = "sekunder"
+domain = "04. Akomodasi & Perhotelan"
 path = "data/sekunder/hotel-per-kota-jakarta.json"
 namespace = "bronze_sec"
 tabel = "hotel_per_kota_jakarta"
@@ -997,6 +752,7 @@ pembangun = "scripts/pisah_hotel_hiburan.py"
 [[sumber]]
 id = "hiburan-per-kota-jakarta"
 jenis = "sekunder"
+domain = "06. Event, MICE & Seni Pertunjukan"
 path = "data/sekunder/hiburan-per-kota-jakarta.json"
 namespace = "bronze_sec"
 tabel = "hiburan_per_kota_jakarta"
@@ -1008,6 +764,7 @@ pembangun = "scripts/pisah_hotel_hiburan.py"
 [[sumber]]
 id = "fasilitasi-hki-ekraf-2023-2026"
 jenis = "sekunder"
+domain = "07. Ekonomi Kreatif & PDRB"
 path = "data/sekunder/fasilitasi-hki-ekraf-2023-2026.json"
 namespace = "bronze_sec"
 tabel = "fasilitasi_hki_ekraf_2023_2026"
@@ -1019,6 +776,7 @@ pembangun = "scripts/fasilitasi_hki_ekraf.py"
 [[sumber]]
 id = "sebaran-pelaku-ekraf-jakarta"
 jenis = "sekunder"
+domain = "07. Ekonomi Kreatif & PDRB"
 path = "data/sekunder/sebaran-pelaku-ekraf-jakarta.json"
 namespace = "bronze_sec"
 tabel = "sebaran_pelaku_ekraf_jakarta"
@@ -1026,10 +784,10 @@ kelas_refresh = "snapshot"
 tanggal_ambil = "2026-11-02"
 asal = "EKRAF Hub Kementerian Ekonomi Kreatif, https://hub.ekraf.go.id/sebaran-pelaku-kreatif (filter provinsi DKI Jakarta, endpoint JSON DataTables)"
 pembangun = "scripts/crawl_sebaran_pelaku_ekraf.py"
-
 [[sumber]]
 id = "hutan-kota-jakarta"
 jenis = "sekunder"
+domain = "03. DTW & Daya Tarik Wisata"
 path = "data/sekunder/hutan-kota-jakarta.json"
 namespace = "bronze_sec"
 tabel = "hutan_kota_jakarta"
@@ -1041,6 +799,7 @@ pembangun = "scripts/build_sdi_lintas_opd.py"
 [[sumber]]
 id = "jalur-hijau-jakarta"
 jenis = "sekunder"
+domain = "03. DTW & Daya Tarik Wisata"
 path = "data/sekunder/jalur-hijau-jakarta.json"
 namespace = "bronze_sec"
 tabel = "jalur_hijau_jakarta"
@@ -1052,6 +811,7 @@ pembangun = "scripts/build_sdi_lintas_opd.py"
 [[sumber]]
 id = "kegiatan-mice-jakarta-2026"
 jenis = "sekunder"
+domain = "06. Event, MICE & Seni Pertunjukan"
 path = "data/sekunder/kegiatan-mice-jakarta-2026.json"
 namespace = "bronze_sec"
 tabel = "kegiatan_mice_jakarta_2026"
@@ -1063,6 +823,7 @@ pembangun = "scripts/mice/build.py"
 [[sumber]]
 id = "lokasi-syuting-film-jakarta"
 jenis = "sekunder"
+domain = "07. Ekonomi Kreatif & PDRB"
 path = "data/sekunder/lokasi-syuting-film-jakarta.json"
 namespace = "bronze_sec"
 tabel = "lokasi_syuting_film_jakarta"
@@ -1074,6 +835,7 @@ pembangun = "scripts/lokasi_syuting_film.py"
 [[sumber]]
 id = "michelin-keys-indonesia"
 jenis = "sekunder"
+domain = "04. Akomodasi & Perhotelan"
 path = "data/sekunder/michelin-keys-indonesia.json"
 namespace = "bronze_sec"
 tabel = "michelin_keys_indonesia"
@@ -1085,6 +847,7 @@ pembangun = "scripts/build_michelin_keys.py"
 [[sumber]]
 id = "museum-jakarta"
 jenis = "sekunder"
+domain = "03. DTW & Daya Tarik Wisata"
 path = "data/sekunder/museum-jakarta.json"
 namespace = "bronze_sec"
 tabel = "museum_jakarta"
@@ -1096,6 +859,7 @@ pembangun = "scripts/build_sdi_lintas_opd.py"
 [[sumber]]
 id = "penerbangan-langsung-internasional-jakarta"
 jenis = "sekunder"
+domain = "01. Wisman (Mancanegara)"
 path = "data/sekunder/penerbangan-langsung-internasional-jakarta.json"
 namespace = "bronze_sec"
 tabel = "penerbangan_langsung_internasional_jakarta"
@@ -1107,6 +871,7 @@ pembangun = "scripts/build_penerbangan_langsung_jakarta.py"
 [[sumber]]
 id = "penerbangan-langsung-domestik-jakarta"
 jenis = "sekunder"
+domain = "02. Wisnus (Nusantara)"
 path = "data/sekunder/penerbangan-langsung-domestik-jakarta.json"
 namespace = "bronze_sec"
 tabel = "penerbangan_langsung_domestik_jakarta"
@@ -1118,6 +883,7 @@ pembangun = "scripts/build_penerbangan_langsung_jakarta.py"
 [[sumber]]
 id = "restoran-tripadvisor-jakarta"
 jenis = "sekunder"
+domain = "05. Kuliner & F&B"
 path = "data/sekunder/restoran-tripadvisor-jakarta.json"
 namespace = "bronze_sec"
 tabel = "restoran_tripadvisor_jakarta"
@@ -1129,6 +895,7 @@ pembangun = ""
 [[sumber]]
 id = "souvenir-tripadvisor-2026"
 jenis = "sekunder"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/sekunder/souvenir-tripadvisor-2026.json"
 namespace = "bronze_sec"
 tabel = "toko_suvenir_tripadvisor_2026"
@@ -1140,6 +907,7 @@ pembangun = ""
 [[sumber]]
 id = "taman-jakarta"
 jenis = "sekunder"
+domain = "03. DTW & Daya Tarik Wisata"
 path = "data/sekunder/taman-jakarta.json"
 namespace = "bronze_sec"
 tabel = "taman_jakarta"
@@ -1151,6 +919,7 @@ pembangun = "scripts/build_sdi_lintas_opd.py"
 [[sumber]]
 id = "tenaga-kerja-ekraf-per-provinsi"
 jenis = "sekunder"
+domain = "08. SDM & Tenaga Kerja"
 path = "data/sekunder/tenaga-kerja-ekraf-per-provinsi.json"
 namespace = "bronze_sec"
 tabel = "tenaga_kerja_ekraf_per_provinsi"
@@ -1162,6 +931,7 @@ pembangun = "scripts/build_satudata_ekraf_tenaga_kerja.py"
 [[sumber]]
 id = "tenaga-kerja-ekraf-per-subsektor-nasional"
 jenis = "sekunder"
+domain = "08. SDM & Tenaga Kerja"
 path = "data/sekunder/tenaga-kerja-ekraf-per-subsektor-nasional.json"
 namespace = "bronze_sec"
 tabel = "tenaga_kerja_ekraf_per_subsektor_nasional"
@@ -1173,6 +943,7 @@ pembangun = "scripts/build_satudata_ekraf_tenaga_kerja.py"
 [[sumber]]
 id = "usaha-wellness-jakarta"
 jenis = "sekunder"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/sekunder/usaha-wellness-jakarta.json"
 namespace = "bronze_sec"
 tabel = "usaha_wellness_jakarta"
@@ -1184,6 +955,7 @@ pembangun = "scripts/enrich_wellness_business.py"
 [[sumber]]
 id = "venue-mice-jakarta"
 jenis = "sekunder"
+domain = "06. Event, MICE & Seni Pertunjukan"
 path = "data/sekunder/venue-mice-jakarta.json"
 namespace = "bronze_sec"
 tabel = "venue_mice_jakarta"
@@ -1195,6 +967,7 @@ pembangun = "scripts/mice/build.py"
 [[sumber]]
 id = "warisan-islam-wisata-budaya-muslim-jakarta"
 jenis = "sekunder"
+domain = "09. Wisata Ramah Muslim (GMTI)"
 path = "data/sekunder/warisan-islam-wisata-budaya-muslim-jakarta.json"
 namespace = "bronze_sec"
 tabel = "warisan_islam_wisata_budaya_muslim_jakarta"
@@ -1206,6 +979,7 @@ pembangun = ""
 [[sumber]]
 id = "water-attractions-jakarta-sekunder"
 jenis = "sekunder"
+domain = "10. Indeks Global (GCI/GPCI) & Atlas"
 path = "data/sekunder/water-attractions-jakarta.json"
 namespace = "bronze_sec"
 tabel = "water_attractions_jakarta"
@@ -1217,6 +991,7 @@ pembangun = ""
 [[sumber]]
 id = "wisman-per-bulan"
 jenis = "sekunder"
+domain = "01. Wisman (Mancanegara)"
 path = "data/sekunder/wisman-per-bulan.json"
 namespace = "bronze_sec"
 tabel = "wisman_jakarta_per_bulan"
@@ -1228,6 +1003,7 @@ pembangun = ""
 [[sumber]]
 id = "wisman-per-negara"
 jenis = "sekunder"
+domain = "01. Wisman (Mancanegara)"
 path = "data/sekunder/wisman-per-negara.json"
 namespace = "bronze_sec"
 tabel = "wisman_jakarta_per_negara"
@@ -1239,6 +1015,7 @@ pembangun = ""
 [[sumber]]
 id = "wisman-per-pintu-masuk-bulanan-bps"
 jenis = "sekunder"
+domain = "01. Wisman (Mancanegara)"
 path = "data/sekunder/wisman-per-pintu-masuk-bulanan-bps.json"
 namespace = "bronze_sec"
 tabel = "wisman_per_pintu_masuk_bulanan_bps"
@@ -1250,6 +1027,7 @@ pembangun = "scripts/build_bps_wisnus_kota_tujuan.py"
 [[sumber]]
 id = "wisman-per-pintu-masuk"
 jenis = "sekunder"
+domain = "01. Wisman (Mancanegara)"
 path = "data/sekunder/wisman-per-pintu-masuk.json"
 namespace = "bronze_sec"
 tabel = "wisman_jakarta_per_pintu_masuk"
@@ -1261,6 +1039,7 @@ pembangun = ""
 [[sumber]]
 id = "wisnus-perjalanan-per-kota-tujuan"
 jenis = "sekunder"
+domain = "02. Wisnus (Nusantara)"
 path = "data/sekunder/wisnus-perjalanan-per-kota-tujuan.json"
 namespace = "bronze_sec"
 tabel = "wisnus_perjalanan_per_kota_tujuan"
@@ -1270,6 +1049,124 @@ asal = "Tabel statistik BPS DKI var 1330 (mobile positioning), lihat scripts/bui
 pembangun = "scripts/build_bps_wisnus_kota_tujuan.py"
 
 # ── abaikan: berkas di data/ yang tidak dipakai Bronze ────────────────────────
+
+# Blueprint 03_Bronze_Inventory: 28 tabel Bronze ganda/pecahan/turunan dipensiunkan
+# dari [[sumber]] supaya ingest berhenti menulis duplikat. Tabel Bronze lama TIDAK
+# dihapus pada Fase 0; penghapusan menyusul di Fase 3 setelah verifikasi stabil.
+
+# DEDUP — ganda lintas bronze_file/bronze_sec/bronze_file atlas
+
+[[abaikan]]
+path = "data/atlas/atlas-souvenir.tsv"
+alasan = "duplikat isi dengan data/statis/souvenir.json dan data/sekunder/souvenir-tripadvisor-2026.json; kanonik = bronze_sec.toko_suvenir_tripadvisor_2026 (DEDUP)"
+
+[[abaikan]]
+path = "data/gci-gpci-pariwisata-sheet.tsv"
+alasan = "duplikat 28 baris indikator dengan data/gci-gpci-indicators.json; kanonik = bronze_file.gci_gpci_indicators (DEDUP)"
+
+[[abaikan]]
+path = "data/mom-artis.json"
+alasan = "duplikat 100 baris dengan data/sekunder/artis-top-global-chart.json; kanonik = bronze_sec.artis_top_global_chart (DEDUP)"
+
+[[abaikan]]
+path = "data/mom-tripadvisor.json"
+alasan = "hampir identik (39 vs 38 baris) dengan data/sekunder/restoran-tripadvisor-jakarta.json; kanonik = bronze_sec.restoran_tripadvisor_jakarta (DEDUP)"
+
+[[abaikan]]
+path = "data/water-attractions-jakarta.json"
+alasan = "duplikat 1:1 dengan data/sekunder/water-attractions-jakarta.json (28 baris); versi bronze_file juga berisi definisi kolom, bukan data. kanonik = bronze_sec.water_attractions_jakarta (DEDUP)"
+
+[[abaikan]]
+path = "data/202607 Jumlah Pengunjung Event.xlsx"
+alasan = "versi pra-geocoding (790 baris); kanonik = data/sekunder/event-visitors-2026.json (804 baris ter-geocode) (DEDUP)"
+
+[[abaikan]]
+path = "data/202607 Jumlah Pengunjung Event - GEOCODED.xlsx"
+alasan = "duplikat 804 baris dengan data/sekunder/event-visitors-2026.json; kanonik = bronze_sec.jumlah_pengunjung_event_2026 (DEDUP)"
+
+[[abaikan]]
+path = "data/statis/souvenir.json"
+alasan = "duplikat isi dengan data/atlas/atlas-souvenir.tsv dan data/sekunder/souvenir-tripadvisor-2026.json; kanonik = bronze_sec.toko_suvenir_tripadvisor_2026 (DEDUP)"
+
+[[abaikan]]
+path = "data/statis/gmti-capaian.json"
+alasan = "duplikat 15 baris dengan data/sekunder/capaian-pariwisata-ramah-muslim.json; kanonik = bronze_sec.capaian_pariwisata_ramah_muslim (DEDUP)"
+
+[[abaikan]]
+path = "data/sekunder/wellness-jakarta.json"
+alasan = "duplikat 84 baris dengan data/sekunder/usaha-wellness-jakarta.json; berkas yang sama juga menulis bronze_file.wellness_jakarta yang korup. kanonik = bronze_sec.usaha_wellness_jakarta (DEDUP)"
+
+# CONSOLIDATE — pecahan tahunan satudata ekraf 2020-2024
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_17o8miba9bfiyx1_tenaga_kerja_subsektor_tahun_2020_ihMOJ549ok.csv"
+alasan = "pecahan tahunan 2020 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_subsektor_nasional (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_17o8miba9bfiyx1_tenaga_kerja_subsektor_tahun_2021_DKKaT53njJ.csv"
+alasan = "pecahan tahunan 2021 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_subsektor_nasional (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_17o8miba9bfiyx1_tenaga_kerja_subsektor_tahun_2022_974dtWy8B6.csv"
+alasan = "pecahan tahunan 2022 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_subsektor_nasional (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_17o8miba9bfiyx1_tenaga_kerja_subsektor_tahun_2023_65WJLWL3Qu.csv"
+alasan = "pecahan tahunan 2023 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_subsektor_nasional (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_17o8miba9bfiyx1_tenaga_kerja_subsektor_tahun_2024_8Es0nPmIx4.csv"
+alasan = "pecahan tahunan 2024 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_subsektor_nasional (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_8w13umewjrtrk1q_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi.csv"
+alasan = "pecahan tahunan 2020 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_provinsi (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_8w13umewjrtrk1q_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_2.csv"
+alasan = "pecahan tahunan 2021 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_provinsi (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_8w13umewjrtrk1q_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_3.csv"
+alasan = "pecahan tahunan 2022 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_provinsi (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_8w13umewjrtrk1q_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_4.csv"
+alasan = "pecahan tahunan 2023 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_provinsi (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_8w13umewjrtrk1q_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_5.csv"
+alasan = "pecahan tahunan 2024 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_provinsi (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_hxi9b9y1vq2rf2p_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_dan_Jenis_Kelamin.csv"
+alasan = "pecahan tahunan 2020 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_provinsi (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_hxi9b9y1vq2rf2p_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_dan_Jenis_Kelamin_2.csv"
+alasan = "pecahan tahunan 2021 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_provinsi (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_hxi9b9y1vq2rf2p_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_dan_Jenis_Kelamin_3.csv"
+alasan = "pecahan tahunan 2022 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_provinsi (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_hxi9b9y1vq2rf2p_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_dan_Jenis_Kelamin_4.csv"
+alasan = "pecahan tahunan 2023 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_provinsi (Blueprint aksi CONSOLIDATE)"
+
+[[abaikan]]
+path = "data/sumber/satudata-ekraf/dl_hxi9b9y1vq2rf2p_Jumlah_Tenaga_Kerja_Ekonomi_Kreatif_Berdasarkan_Provinsi_dan_Jenis_Kelamin_5.csv"
+alasan = "pecahan tahunan 2024 dari satudata ekraf; sudah dikonsolidasi di bronze_sec.tenaga_kerja_ekraf_per_provinsi (Blueprint aksi CONSOLIDATE)"
+
+# ARCHIVE — turunan filter manual GCI/GPCI
+
+[[abaikan]]
+path = "data/gci-gpci-pariwisata-DATA-ADA.tsv"
+alasan = "turunan filter manual dari data/gci-gpci-indicators.json (19 baris); cukup dihitung di Gold (Blueprint aksi ARCHIVE)"
+
+[[abaikan]]
+path = "data/gci-gpci-pariwisata-DATA-GAADA.tsv"
+alasan = "turunan filter manual dari data/gci-gpci-indicators.json (9 baris); cukup dihitung di Gold (Blueprint aksi ARCHIVE)"
 
 [[abaikan]]
 path = "data/202607 Event Geocode - PERLU REVIEW.csv"

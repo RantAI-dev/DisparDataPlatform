@@ -48,6 +48,9 @@ Hash token dibuat dengan `printf %s "$TOKEN" | sha256sum`. Token mentah tidak pe
 atau dicatat; log hanya memuat nama klien. Token bernama `dagster` adalah satu-satunya yang boleh
 memanggil flush cache.
 
+Langkah ekspos lintas server (`data-api.rantai.dev` → `http://localhost:13040`) dan penyiapan
+token terpisah `portal-dinas` + `dagster`: [`docs/TUNNEL-DATA-API.md`](docs/TUNNEL-DATA-API.md).
+
 ## Jalan lokal
 
 ```bash
