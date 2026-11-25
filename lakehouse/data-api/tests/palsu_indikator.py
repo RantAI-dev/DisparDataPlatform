@@ -385,5 +385,59 @@ def pasang(monkeypatch) -> dict:
     monkeypatch.setattr(
         lake, "tier_dataset", lambda k, slugs: {d["slug"]: d["tier"] for d in data["katalog"] if d["slug"] in slugs}
     )
-    monkeypatch.setattr(queries, "bronze", lambda k, tabel: data["bronze"][tabel])
+    def baris_mart_indikator(k):
+        """Mart kesiapan palsu: algoritma asli dijalankan atas data palsu."""
+        from data_api.features.indikator.pemilihan import Pemuat, compute_readiness
+
+        rows = []
+        for i, r in enumerate(compute_readiness(Pemuat(k))):
+            rows.append(
+                {
+                    "cakupan": "indikator",
+                    "urut": i,
+                    "kode": r["code"],
+                    "payload": "",
+                    "framework": r["framework"],
+                    "dimensi": r["dimension"],
+                    "grup": r["group"],
+                    "nama": r["name"],
+                    "definisi": r["definition"],
+                    "pemilik": r["owner"],
+                    "data_tersedia": 1 if r["dataAvailable"] else 0,
+                    "draft_readiness": r["draftReadiness"],
+                    "match": json.dumps(r["match"]),
+                    "measure": r.get("measure") or "",
+                    "catatan": r.get("note") or "",
+                    "status": r["status"],
+                    "dataset": json.dumps(r["datasets"]),
+                    "terbaru": json.dumps(r["latest"]) if r["latest"] else "",
+                    "tren": "[]",
+                    "official_no": r.get("officialNo"),
+                }
+            )
+        return rows
+
+    def baris_benchmark(k):
+        b = data["bronze"]["gci_gpci_benchmark"][0]
+        payload = {
+            "indexMetric": b["index_metric"],
+            "indexSource": b["index_source"],
+            "unit": b["unit"],
+            "frontier": {"city": b["frontier_city"], "value": b["frontier_value"]},
+            "jakarta": {"value": b["jakarta_value"], "note": b["jakarta_note"]},
+            "target": b["target"],
+            "dataNeeded": json.loads(b["data_needed"] or "[]"),
+        }
+        return [{"cakupan": "benchmark", "urut": 0, "kode": b["metric_id"], "payload": json.dumps(payload)}]
+
+    def baris_kearney(k):
+        return [
+            {"cakupan": "kearney", "urut": i, "kode": r["indikator"], "payload": json.dumps(r)}
+            for i, r in enumerate(data["bronze"]["gci_kearney_resmi"])
+        ]
+
+    monkeypatch.setattr(queries, "indikator", baris_mart_indikator)
+    monkeypatch.setattr(queries, "benchmark", baris_benchmark)
+    monkeypatch.setattr(queries, "kearney", baris_kearney)
+    monkeypatch.setattr(lake, "baris_gold", lambda k, tabel: data["bronze"].get(tabel, []))
     return data

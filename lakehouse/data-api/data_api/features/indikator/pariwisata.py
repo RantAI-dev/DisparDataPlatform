@@ -7,8 +7,8 @@ mengizinkan mempersempit tanpa mengubah nilai: tabel placeholder `RawDataDisclos
 keadaan muat komponen klien) tidak dikirim.
 
 Angka resmi yang di Next.js ditulis tangan (2.767.622, Michelin 0, skor 156) dibaca dari
-`bronze_file.gci_kearney_resmi`; target RPJMD dari `bronze_file.target_wisman`; venue dan kehadiran
-artis dari `bronze_file.seni_venue` dan `bronze_file.artis_tampil_jakarta` (dulu dibundel di app).
+`gold.mart_gci_gpci_readiness` (cakupan kearney); target RPJMD dari `gold.mart_target_rpjmd`; venue
+dan kehadiran artis dari `gold.mart_event_mice` (dulu berkas Bronze/TS di app).
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ class Halaman:
             return []
 
     def resmi(self, indikator: str) -> dict[str, Any] | None:
-        rows = queries.bronze(self.k, "gci_kearney_resmi")
+        rows = [json.loads(r["payload"]) for r in queries.kearney(self.k)]
         return next((r for r in rows if r["indikator"] == indikator), None)
 
 
@@ -275,7 +275,7 @@ def _wisman_dashboard(
         if by_year[y]["quarterly"]
     ]
     kat_kuartal = [q for q in ("Q1", "Q2", "Q3", "Q4") if any(p["label"] == q for s in seri_kuartal for p in s["data"])]
-    target = {r["tahun"]: angka_json(r["target_wisman"]) for r in queries.bronze(k, "target_wisman")}
+    target = {r["tahun"]: angka_json(r["target_wisman"]) for r in lake.baris_gold(k, "target_wisman")}
     cmp_years = _sort_js(list(dict.fromkeys([*years, *target])))
     kartu = [
         _kartu(f"Tren bulanan {year}", "kunjungan per bulan (batang)", "VerticalBars", data=d["monthly"]),
@@ -412,7 +412,7 @@ CHARTS = ["Billboard Year-End Top Artists", "Spotify Global Year-End"]
 
 
 def _venue(r: dict[str, Any]) -> dict[str, Any]:
-    """Baris `bronze_file.seni_venue` → objek `seni-venues.json` (kunci camelCase, tipe asli)."""
+    """Baris `gold.mart_event_mice` (cakupan seni_venue) → objek `seni-venues.json`."""
     nama = {"eventcount": "eventCount"}
     hasil: dict[str, Any] = {}
     for kol, v in r.items():
@@ -432,10 +432,10 @@ def _venue(r: dict[str, Any]) -> dict[str, Any]:
 
 
 def _kehadiran(k: Konteks) -> dict[str, dict[str, Any]]:
-    """`JAKARTA_APPEARANCES` dari `bronze_file.artis_tampil_jakarta` (kunci nama UPPERCASE)."""
+    """`JAKARTA_APPEARANCES` dari `gold.mart_event_mice` (cakupan artis_tampil)."""
     return {
         r["artist"].upper().strip(): {"years": json.loads(r["years"]), "venue": r["venue"], "source": r["source"]}
-        for r in queries.bronze(k, "artis_tampil_jakarta")
+        for r in lake.baris_gold(k, "artis_tampil_jakarta")
     }
 
 
@@ -558,7 +558,7 @@ def seni_pertunjukan(k: Konteks, tahun_param: str | None) -> tuple[dict[str, Any
         _kartu("Event per wilayah Jakarta", "klasifikasi alamat → wilayah (lengkap)", "Donut", data=per_wilayah),
     ]
     venues = []
-    for v in (_venue(r) for r in queries.bronze(k, "seni_venue")):
+    for v in (_venue(r) for r in lake.baris_gold(k, "seni_venue")):
         events = [e for e in v.get("events", []) if in_tahun(e.get("periode"))]
         if events:
             venues.append({**v, "events": events, "eventCount": len(events)})

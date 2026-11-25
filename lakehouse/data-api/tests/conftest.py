@@ -172,6 +172,33 @@ class ChPalsu:
             return [{"name": "mart_event"}, {"name": "mart_lain"}]
         if m := re.match(r"DESCRIBE TABLE silver\.`(\w+)`", sql):
             return [{"name": c, "type": t} for c, t in SKEMA[m[1]].items()]
+        if "FROM gold.mart_gci_gpci_readiness" in sql:
+            assert p["cakupan"] == "indikator", p.get("cakupan")
+            return [
+                {
+                    "cakupan": "indikator",
+                    "urut": i,
+                    "kode": r["code"],
+                    "payload": "",
+                    "framework": r["framework"],
+                    "dimensi": "Cultural",
+                    "grup": "Cultural",
+                    "nama": f"Indikator {r['code']}",
+                    "definisi": "definisi",
+                    "pemilik": "DISPAREKRAF",
+                    "data_tersedia": 1 if r["dataavailable"] == "True" else 0,
+                    "draft_readiness": r["draftreadiness"],
+                    "match": r["match"],
+                    "measure": "",
+                    "catatan": "catatan",
+                    "status": "gap",
+                    "dataset": "[]",
+                    "terbaru": "",
+                    "tren": "[]",
+                    "official_no": r["officialno"],
+                }
+                for i, r in enumerate(INDIKATOR)
+            ]
         if m := re.match(r"SELECT toString\(count\(\)\) AS c FROM gold\.(\w+)(?: WHERE (.+))?$", sql):
             return [{"c": str(GOLD.get((m[1], m[2] or ""), 0))}]
         if m := re.search(r"FROM lake\.`bronze_file\.(\w+)`", sql):

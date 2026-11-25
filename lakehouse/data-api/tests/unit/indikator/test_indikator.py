@@ -278,16 +278,29 @@ def test_dataset_tematik(klien, indikator, monkeypatch):
 # ── sumber daftar indikator ───────────────────────────────────────────────────
 
 
-def test_bronze_dan_berkas_menghasilkan_struktur_sama():
-    """Salinan Bronze (kolom huruf kecil, teks) dan berkas JSON → struktur indikator yang sama."""
+def test_mart_dan_berkas_menghasilkan_struktur_sama():
+    """Baris mart Gold dan berkas JSON → struktur indikator yang sama (Fase 2.1.7)."""
     asli = json.loads((AKAR / "data/gci-gpci-indicators.json").read_text())
-    bronze = []
+    mart = []
     for i in asli:
-        r = {k.lower(): (json.dumps(v) if isinstance(v, list) else None if v is None else str(v)) for k, v in i.items()}
-        r["_ingested_at"] = "2026-10-22 00:00:00"
-        bronze.append(r)
-    dari_bronze = [indikator_sumber._dari_bronze({k: v for k, v in r.items() if not k.startswith("_")}) for r in bronze]
-    assert dari_bronze == asli
+        mart.append(
+            {
+                "framework": i["framework"],
+                "dimensi": i["dimension"],
+                "grup": i["group"],
+                "kode": i["code"],
+                "nama": i["name"],
+                "definisi": i["definition"],
+                "pemilik": i["owner"],
+                "data_tersedia": 1 if i["dataAvailable"] else 0,
+                "draft_readiness": i["draftReadiness"],
+                "match": json.dumps(i["match"]),
+                "measure": i.get("measure") or "",
+                "catatan": i.get("note") or "",
+                "official_no": i.get("officialNo"),
+            }
+        )
+    assert [indikator_sumber._dari_mart(r) for r in mart] == asli
 
 
 # ── peniru JavaScript ─────────────────────────────────────────────────────────

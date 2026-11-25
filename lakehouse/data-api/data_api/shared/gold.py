@@ -151,6 +151,45 @@ MART: dict[str, Mart] = {
             ("jumlah", "count"),
         ),
     ),
+    # ── Target RPJMD (Fase 1.4) ─────────────────────────────────────────────
+    # Dipakai halaman pariwisata (`target tahunan wisman`) dan indikator; dulu
+    # dibaca langsung dari `bronze_file.target_wisman`.
+    "target_wisman": Mart(
+        "mart_target_rpjmd",
+        (
+            ("tahun", "tahun"),
+            ("target", "target_wisman"),
+        ),
+        saring="indikator = 'wisman'",
+        urut=("tahun",),
+    ),
+    # ── Event & seni (Fase 2.1.4) ───────────────────────────────────────────
+    # `seni-venues.json` & `JAKARTA_APPEARANCES` dibaca halaman indikator seni.
+    "seni_venue": Mart(
+        "mart_event_mice",
+        (
+            ("nama", "venue"),
+            ("kota", "wilayah"),
+            ("alamat", "address"),
+            ("lat", "lat"),
+            ("lon", "lon"),
+            ("events", "events"),
+            ("artists", "artists"),
+            ("event_count", "eventcount"),
+            ("gold", "gold"),
+        ),
+        saring="cakupan = 'seni_venue'",
+    ),
+    "artis_tampil_jakarta": Mart(
+        "mart_event_mice",
+        (
+            ("nama", "artist"),
+            ("years", "years"),
+            ("venue", "venue"),
+            ("sumber", "source"),
+        ),
+        saring="cakupan = 'artis_tampil'",
+    ),
     "gmti_capaian": Mart(
         "mart_gmti_capaian",
         (

@@ -92,6 +92,25 @@ def buang_audit(r: dict[str, Any]) -> dict[str, Any]:
     return {c: v for c, v in r.items() if c not in AUDIT}
 
 
+MART_READINESS = "gold.mart_gci_gpci_readiness"
+
+
+def readiness_mart(k: Konteks, cakupan: str) -> list[dict[str, Any]]:
+    """Baris `gold.mart_gci_gpci_readiness` satu cakupan (indikator/benchmark/kearney).
+
+    Fase 2.1.7: kesiapan 28 indikator dibekukan pipeline; app hanya membaca hasil.
+    """
+    return k.q(
+        """SELECT cakupan, urut, kode, payload, framework, dimensi, grup, nama, definisi,
+                  pemilik, data_tersedia, draft_readiness, match, measure, catatan, status,
+                  dataset, terbaru, tren, official_no
+           FROM gold.mart_gci_gpci_readiness
+           WHERE cakupan = {cakupan:String}
+           ORDER BY urut""",
+        {"cakupan": cakupan},
+    )
+
+
 def ping(k: Konteks) -> None:
     """Cek koneksi untuk `/v1/health` (bukan `system.*`)."""
     k.q("SELECT 1 AS ok")

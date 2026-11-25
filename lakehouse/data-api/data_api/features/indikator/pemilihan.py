@@ -6,6 +6,7 @@ terbaru" yang berisi sampah (D9): hasilnya bergantung urutan simpan baris Silver
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -143,6 +144,42 @@ def latest_value(p: Pemuat, slug: str, measure: str | None) -> dict[str, Any] | 
         if v is not None:
             return {"label": nullish(ambil(r, label_col), ""), "value": v, "datasetSlug": slug}
     return None
+
+
+def readiness_mart(p: Pemuat) -> list[dict[str, Any]]:
+    """Kesiapan yang sudah dihitung pipeline (`gold.mart_gci_gpci_readiness`).
+
+    Bentuknya sama dengan `compute_readiness` supaya service/tampilan tidak
+    berubah. `compute_readiness` di bawah tetap menjadi referensi algoritma yang
+    dijalankan pipeline dan dipakai uji unit/paritas — bukan jalur produksi.
+    """
+    from . import queries
+
+    hasil = []
+    for r in queries.indikator(p.k):
+        terbaru = json.loads(r["terbaru"]) if r.get("terbaru") else None
+        hasil.append(
+            {
+                "framework": r["framework"],
+                "dimension": r["dimensi"],
+                "group": r["grup"],
+                "code": r["kode"],
+                "name": r["nama"],
+                "definition": r["definisi"],
+                "owner": r["pemilik"],
+                "dataAvailable": bool(r["data_tersedia"]),
+                "draftReadiness": r["draft_readiness"],
+                "match": json.loads(r["match"]) if r.get("match") else [],
+                "measure": r.get("measure") or None,
+                "note": r.get("catatan") or "",
+                **({"officialNo": int(r["official_no"])} if r.get("official_no") not in (None, "") else {}),
+                "status": r["status"],
+                "datasets": json.loads(r["dataset"]),
+                "latest": terbaru,
+                "trend": json.loads(r["tren"]),
+            }
+        )
+    return hasil
 
 
 def compute_readiness(p: Pemuat, framework: str | None = None) -> list[dict[str, Any]]:

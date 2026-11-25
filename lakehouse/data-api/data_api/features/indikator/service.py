@@ -16,7 +16,7 @@ from data_api.shared.format import angka_json, id_num
 from data_api.shared.konteks import Konteks
 
 from . import queries
-from .pemilihan import Pemuat, compute_readiness
+from .pemilihan import Pemuat, readiness_mart
 from .tampilan import VIEW
 
 
@@ -32,7 +32,7 @@ def _framework(framework: str) -> str:
 def daftar(k: Konteks, framework: str) -> dict[str, Any]:
     framework = _framework(framework)
     p = Pemuat(k)
-    rows = compute_readiness(p, framework)
+    rows = [r for r in readiness_mart(p) if r["framework"] == framework]
     official = {i["code"]: i["officialNo"] for i in p.indikator() if i.get("officialNo") is not None}
     # Bila ada nomor resmi: urut nomor (tanpa nomor = 999), sort stabil.
     tabel = (
@@ -78,21 +78,10 @@ _STATUS_DATA = {"punya": "Punya", "proksi": "Proksi", "belum": "Belum ada"}
 
 
 def _benchmark(k: Konteks) -> dict[str, dict[str, Any]]:
-    """`gci-gpci-benchmarks.json` dari salinan Bronze (`bronze_file.gci_gpci_benchmark`)."""
+    """`gci-gpci-benchmarks.json` dari `gold.mart_gci_gpci_readiness` (cakupan benchmark)."""
 
     def buat() -> dict[str, dict[str, Any]]:
-        hasil = {}
-        for r in queries.bronze(k, "gci_gpci_benchmark"):
-            hasil[r["metric_id"]] = {
-                "indexMetric": r["index_metric"],
-                "indexSource": r["index_source"],
-                "unit": r["unit"],
-                "frontier": {"city": r["frontier_city"], "value": r["frontier_value"]},
-                "jakarta": {"value": r["jakarta_value"], "note": r["jakarta_note"]},
-                "target": r["target"],
-                "dataNeeded": json.loads(r["data_needed"] or "[]"),
-            }
-        return hasil
+        return {r["kode"]: json.loads(r["payload"]) for r in queries.benchmark(k)}
 
     return k.cache.ambil(("indikator", "benchmark"), k.konf.cache_ttl_default, buat)
 
@@ -209,7 +198,7 @@ _KARTU_RESMI = [
 
 
 def gci_resmi(k: Konteks) -> dict[str, Any]:
-    rows = queries.bronze(k, "gci_kearney_resmi")
+    rows = [json.loads(r["payload"]) for r in queries.kearney(k)]
 
     def nilai(indikator: str, tahun: str | None = None) -> dict[str, Any]:
         cocok = [r for r in rows if r["indikator"] == indikator and (tahun is None or r["tahun"] == tahun)]

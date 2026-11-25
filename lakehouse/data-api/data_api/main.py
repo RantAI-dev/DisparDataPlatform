@@ -54,11 +54,11 @@ def buat_app(konf: Konfigurasi | None = None, ch: ClickHouse | None = None) -> F
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         if konf.produksi:
-            # Peringatan saja: salinan Bronze daftar indikator belum diperbarui sampai plan 06.
+            # Peringatan saja: mart kesiapan harus memuat nomor indikator resmi.
             k = Konteks(app.state.ch, app.state.cache, konf, "start")
             try:
-                if not indikator_sumber.bronze_punya_official_no(k):
-                    log.warning("bronze_file.gci_gpci_indicators belum memuat officialNo")
+                if not indikator_sumber.punya_official_no(k):
+                    log.warning("gold.mart_gci_gpci_readiness belum memuat officialNo")
             except ApiError as e:
                 log.warning("pemeriksaan daftar indikator gagal: %s", e.detail)
         yield
