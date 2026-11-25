@@ -52,13 +52,32 @@ cd transform && uv run --with clickhouse-connect python generate_silver.py   # 1
 - **Silver** (`silver.*`) — view ClickHouse bertipe. Inferensi otomatis
   (`generate_silver.py`, ambang 95% konversi) + kurasi tangan (`clickhouse/sql/`)
   + dimensi bersama (`dim_negara`, `dim_bulan`) yang membersihkan klasifikasi BPS.
-- **Gold** (`serving.mart_*`) — tabel MergeTree teragregasi, dibaca dashboard.
-  Pola tabel-bayangan + `EXCHANGE TABLES` (tukar atomik).
+- **Gold** (`serving.mart_*` lama, `gold.mart_*` baru) — tabel MergeTree
+  teragregasi, dibaca dashboard. Pola tabel-bayangan + `EXCHANGE TABLES` (tukar
+  atomik). Sejak Fase 1 Medallion (25 Nov 2026) mart P0 dibangun di `_staging`
+  lalu ditukar ke `gold` oleh `transform/marts_p0.py` (aset Dagster `gold_p0`);
+  `serving.*` masih hidup untuk halaman yang belum pindah (Fase 2).
 
 ## Regenerasi harian
 
 `./scripts/apply-sql.sh` idempoten (semua `CREATE OR REPLACE`). Untuk refresh
 penuh: ulang ingest Bronze → `apply-sql.sh` → `generate_silver.py`.
+
+Mart Gold P0 (`gold.mart_wisman`, `mart_wisman_pintu`, `mart_wisnus`,
+`mart_kunjungan_dtw`, `mart_pdrb_ekraf`, `mart_target_rpjmd`) dibangun terpisah
+dengan swap atomik:
+
+```bash
+CH_URL=http://192.168.18.148:18123 CH_USER=dispar CH_PASSWORD=... \
+  uv run --with clickhouse-connect python lakehouse/transform/marts_p0.py
+```
+
+Paritas angkanya terhadap sumber lama (serving/silver/bronze + berkas TS statis
+yang dipensiunkan):
+
+```bash
+uv run --with clickhouse-connect python lakehouse/scripts/paritas_fase1.py
+```
 
 ## Operasional base (backup, quality, maintenance, alert)
 
