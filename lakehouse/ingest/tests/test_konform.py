@@ -330,34 +330,36 @@ def test_uji_rujukan_dan_cocok_min_dan_rentang_dan_nilai_boleh_dan_rekonsiliasi(
 # ── 4. Test Integrasi Dagster ──────────────────────────────────────────────
 
 def test_dagster_konform_asset_and_failure_resilience():
-    """Kriteria 4: konform ada di refresh_job, bergantung pada quality_gate, dan tidak crash jika uji gagal."""
+    """Kriteria 4: Silver Core (dulu `konform`) ada di refresh_job, bergantung pada
+    quality_gate, dan tidak crash jika uji gagal. Fase 3 mengganti nama aset menjadi
+    `silver_core` supaya graf Dagster mencerminkan lapisan medallion."""
     from dagster import build_op_context
     from dispar_orchestrate.definitions import (
         defs,
-        konform,
         quality_gate,
         refresh_job,
+        silver_core,
     )
 
     asset_graph = defs.resolve_asset_graph()
 
-    # 1. Pastikan konform terdaftar
-    assert konform.key in asset_graph.get_all_asset_keys()
+    # 1. Pastikan aset Silver Core terdaftar
+    assert silver_core.key in asset_graph.get_all_asset_keys()
 
     # 2. Bergantung pada quality_gate
-    parents = asset_graph.get(konform.key).parent_keys
+    parents = asset_graph.get(silver_core.key).parent_keys
     assert quality_gate.key in parents
 
     # 3. Ada di selection refresh_job
     selected_keys = refresh_job.selection.resolve(asset_graph)
-    assert konform.key in selected_keys
+    assert silver_core.key in selected_keys
 
     # 4. Tetap sukses ketika uji melaporkan kegagalan
     context = build_op_context()
     with patch("dispar_ingest.konform.terapkan", return_value={"jumlah_objek": 5, "berkas_error": 1}), \
          patch("dispar_ingest.konform.uji", return_value={"lulus": 10, "gagal": 3}):
         # Harus berjalan sampai tuntas tanpa melempar exception
-        konform(context)
+        silver_core(context)
 
 
 # ── Panggung meniru tipe Bronze ─────────────────────────────────────────────

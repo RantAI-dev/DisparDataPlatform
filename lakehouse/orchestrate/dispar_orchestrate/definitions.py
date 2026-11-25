@@ -1,11 +1,23 @@
-"""Definisi Dagster: pipeline lakehouse sebagai graf aset.
+"""Definisi Dagster: pipeline lakehouse sebagai satu jalur linier.
 
 Graf aset inilah bukti visual arsitektur Bronze→Silver→Gold yang diminta MoM —
 ketergantungan antar-aset menghasilkan lineage otomatis di UI Dagster.
 
-    bronze_sdi ──────┐
-    bronze_files ────┼──► lake_db ──► functions_dim ──► silver_auto ──► curated_gold
-    bronze_sekunder ─┘
+    bronze_sdi → bronze_files → bronze_sekunder → sdi_meta
+        → lake_db → functions_dim
+        → silver_sdi → quality_gate
+        → silver_core → curated_gold
+        → gold_p0 → gold_p1 → gold_katalog
+        → gold_iceberg → flush_data_api
+
+Fase 3 Medallion menghapus percabangan buntu lama (`konform` vs `curated_gold`):
+keduanya tetap dijalankan selama transisi — pembaca tayang masih memakai
+`serving.*`/`konform.*` — tetapi kini berada di jalur yang sama, sehingga setiap
+run harian berakhir dengan Gold segar + cache Data API ter-flush.
+
+Nama aset mengikuti lapisan, bukan nama modul: `silver_sdi` adalah
+`generate_silver` (view auto-typed), `silver_core` adalah konform, dan
+`curated_gold` adalah SQL kurasi Silver + `serving.*` lama.
 """
 
 from __future__ import annotations
@@ -66,7 +78,7 @@ def bronze_sekunder(context) -> None:
 
 @asset(
     group_name="bronze",
-    deps=[bronze_sdi],
+    deps=[bronze_sekunder],
     description="Tangkap metadata katalog & definisi kolom SDI ke bronze_meta, lalu isi total",
 )
 def sdi_meta(context) -> None:
@@ -81,7 +93,7 @@ def sdi_meta(context) -> None:
     })
 
 
-@asset(group_name="silver", deps=[bronze_sdi, bronze_files, bronze_sekunder, sdi_meta],
+@asset(group_name="silver", deps=[sdi_meta],
        description="Sambungkan ClickHouse ke katalog Iceberg")
 def lake_db(context) -> None:
     context.log.info(refresh.recreate_lake_db() or "")
@@ -94,12 +106,15 @@ def functions_dim(context) -> None:
 
 
 @asset(group_name="silver", deps=[functions_dim],
-       description="Inferensi tipe otomatis → 180+ view Silver bertipe")
-def silver_auto(context) -> None:
+       description="Inferensi tipe otomatis → 180+ view `silver_sdi.*` (+ salinan transisi `silver.*`)")
+def silver_sdi(context) -> None:
+    # Sejak Fase 3 rumah view SDI adalah `silver_sdi`; `silver.*` tetap ditulis
+    # selama transisi karena pembaca tayang belum pindah (env
+    # CH_TULIS_SILVER_LAMA=0 mematikan salinan itu saat menyiapkan pra-deploy).
     generate_silver()
 
 
-@asset(group_name="silver", deps=[silver_auto],
+@asset(group_name="silver", deps=[silver_sdi],
        description="Gate kualitas: karantina baris gagal-konversi + deteksi anomali (row drop/null)")
 def quality_gate(context) -> None:
     from dispar_ingest.quality import run_quality
@@ -116,9 +131,9 @@ def quality_gate(context) -> None:
 @asset(
     group_name="silver",
     deps=[quality_gate],
-    description="Silver konform: penerapan SQL terstruktur + uji kontrak",
+    description="Silver Core: penerapan SQL konform terstruktur + uji kontrak dimensi/fakta",
 )
-def konform(context) -> None:
+def silver_core(context) -> None:
     from dispar_ingest.konform import terapkan, uji
 
     laporan_terapkan = terapkan(mode="lake")
@@ -136,8 +151,8 @@ def konform(context) -> None:
     })
 
 
-@asset(group_name="gold", deps=[quality_gate],
-       description="Silver kurasi (wisman/restoran/dtw/event) + mart Gold MergeTree")
+@asset(group_name="gold", deps=[silver_core],
+       description="Kurasi Silver + mart `serving.*` lama (transisi pembaca tayang)")
 def curated_gold(context) -> None:
     context.log.info(refresh.apply_curated_gold())
 
@@ -155,7 +170,7 @@ def gold_p0(context) -> None:
     context.log.info(f"gold_p0: {hasil}")
 
 
-@asset(group_name="gold", deps=[curated_gold],
+@asset(group_name="gold", deps=[gold_p0],
        description="Mart Gold P1 (tenaga kerja, akomodasi, GMTI, indeks GCI/GPCI, kuliner, event, atlas) — swap atomik")
 def gold_p1(context) -> None:
     # Fase 2 Medallion: mart P1 dibangun di `_staging` lalu ditukar atomik ke
@@ -168,14 +183,26 @@ def gold_p1(context) -> None:
     context.log.info(f"gold_p1: {hasil}")
 
 
-@asset(group_name="gold", deps=[curated_gold],
+@asset(group_name="gold", deps=[gold_p1],
+       description="Katalog medallion: Bronze/Silver/Silver Core/Gold + domain, kualitas, karantina, lineage")
+def gold_katalog(context) -> None:
+    # `gold.mart_katalog_medallion` dibangun dari katalog ClickHouse + definisi
+    # mart (lihat transform/katalog.py). Butuh akun `dispar` (`system.*`), jadi
+    # hanya pipeline yang membangunnya — app cukup SELECT hasilnya.
+    from lakehouse.transform.katalog import bangun as bangun_katalog, klien
+
+    mode = bangun_katalog(klien())
+    context.add_output_metadata({"mode": mode, "tabel": "gold.mart_katalog_medallion"})
+
+
+@asset(group_name="gold", deps=[gold_katalog],
        description="Publikasi mart Gold ke Iceberg (portabilitas Oracle/Trino/Spark)")
 def gold_iceberg(context) -> None:
     from dispar_ingest.publish import publish_marts
     context.log.info(str(publish_marts()))
 
 
-@asset(group_name="serving", deps=[konform, gold_iceberg, gold_p0, gold_p1],
+@asset(group_name="serving", deps=[gold_iceberg],
        description="Kosongkan cache Data API setelah data baru masuk (tidak pernah menggagalkan job)")
 def flush_data_api(context) -> None:
     from dispar_ingest.flush_data_api import flush_cache
@@ -218,12 +245,13 @@ refresh_job = define_asset_job(
         sdi_meta,
         lake_db,
         functions_dim,
-        silver_auto,
+        silver_sdi,
         quality_gate,
-        konform,
+        silver_core,
         curated_gold,
         gold_p0,
         gold_p1,
+        gold_katalog,
         gold_iceberg,
         flush_data_api,
     ],
@@ -263,12 +291,13 @@ defs = Definitions(
         sdi_meta,
         lake_db,
         functions_dim,
-        silver_auto,
+        silver_sdi,
         quality_gate,
-        konform,
+        silver_core,
         curated_gold,
         gold_p0,
         gold_p1,
+        gold_katalog,
         gold_iceberg,
         flush_data_api,
         backup_lake,

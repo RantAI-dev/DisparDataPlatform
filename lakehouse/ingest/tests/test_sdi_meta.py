@@ -326,7 +326,7 @@ def test_ingest_sdi_writes_log_with_statuses(temp_catalog: Any):
 def test_sdi_meta_in_refresh_job_and_dependencies():
     """Kriteria 3 (Batch 1 Plan 05): sdi_meta ada di refresh_job dan berjalan setelah bronze_sdi."""
     from dispar_orchestrate.definitions import (
-        bronze_sdi,
+        bronze_sekunder,
         defs,
         lake_db,
         refresh_job,
@@ -336,8 +336,10 @@ def test_sdi_meta_in_refresh_job_and_dependencies():
     asset_graph = defs.resolve_asset_graph()
 
     assert sdi_meta.key in asset_graph.get_all_asset_keys()
+    # Fase 3 menjadikan rantai Bronze linier: sdi_meta berjalan setelah seluruh
+    # ingest (bronze_sdi → bronze_files → bronze_sekunder → sdi_meta).
     sdi_meta_parents = asset_graph.get(sdi_meta.key).parent_keys
-    assert bronze_sdi.key in sdi_meta_parents
+    assert bronze_sekunder.key in sdi_meta_parents
     lake_db_parents = asset_graph.get(lake_db.key).parent_keys
     assert sdi_meta.key in lake_db_parents
     selected_keys = refresh_job.selection.resolve(asset_graph)

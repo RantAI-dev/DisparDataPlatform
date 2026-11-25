@@ -340,7 +340,13 @@ pembangun = ""
 
 
 def test_dagster_definitions():
-    """Kriteria 3: bronze_sekunder ada di refresh_job dan lake_db bergantung padanya."""
+    """Kriteria 3: bronze_sekunder ada di refresh_job dan menjadi hulu rantai Silver.
+
+    Fase 3 Medallion membuat graf linier: bronze_sdi → bronze_files →
+    bronze_sekunder → sdi_meta → lake_db. Jadi `lake_db` tidak lagi bergantung
+    langsung pada bronze_sekunder, tetapi lewat `sdi_meta`. Yang diuji di sini:
+    aset terdaftar, berada di rantai hulu `lake_db`, dan ikut job refresh.
+    """
     from dispar_orchestrate.definitions import bronze_sekunder, defs, lake_db, refresh_job
 
     asset_graph = defs.resolve_asset_graph()
@@ -348,9 +354,11 @@ def test_dagster_definitions():
     # Pastikan bronze_sekunder adalah aset terdaftar
     assert bronze_sekunder.key in asset_graph.get_all_asset_keys()
 
-    # Pastikan lake_db memiliki dependensi pada bronze_sekunder
-    parents = asset_graph.get(lake_db.key).parent_keys
-    assert bronze_sekunder.key in parents
+    # bronze_sekunder ada di rantai hulu lake_db (lewat sdi_meta)
+    from dispar_orchestrate.definitions import sdi_meta
+
+    assert sdi_meta.key in asset_graph.get(lake_db.key).parent_keys
+    assert bronze_sekunder.key in asset_graph.get(sdi_meta.key).parent_keys
 
     # Pastikan bronze_sekunder ada dalam selection refresh_job
     selected_keys = refresh_job.selection.resolve(asset_graph)

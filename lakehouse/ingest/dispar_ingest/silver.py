@@ -1,8 +1,17 @@
 """Pembangkit lapisan Silver otomatis.
 
 Untuk setiap tabel Bronze, sampel nilai tiap kolom, tebak tipe (angka / tanggal
-/ teks) berdasarkan tingkat keberhasilan konversi, lalu hasilkan view Silver
-ClickHouse yang bertipe.
+/ teks) berdasarkan tingkat keberhasilan konversi, lalu hasilkan view ClickHouse
+yang bertipe.
+
+Sejak Fase 3 Medallion, hasilnya ditulis ke DUA database:
+
+    silver_sdi.<tabel>   — rumah baru view SDI 1:1 (dibaca explorer /sdi & export)
+    silver.<tabel>       — salinan transisi, dibuang setelah konsumen lain pindah
+
+Barisnya sama persis; bedanya hanya kolom `id` SDI: di `silver_sdi` kolom itu
+DIPERTAHANKAN (masih bermakna untuk penelusuran baris), sedangkan `silver.*`
+transisi tetap membuangnya supaya pembaca tayang tidak berubah perilaku.
 
 Prinsip yang menjaga kejujuran data (spec §9): kolom hanya dipromosikan ke
 angka/tanggal bila >= AMBANG_TIPE (95%) nilai non-kosongnya bisa dikonversi.
@@ -24,6 +33,14 @@ import clickhouse_connect
 AMBANG_TIPE = float(os.environ.get("AMBANG_TIPE", "0.95"))
 SAMPEL = int(os.environ.get("SAMPEL", "2000"))
 
+# Database rumah baru view SDI (Fase 3) dan database transisi lama.
+DB_SDI = os.environ.get("CH_DB_SDI", "silver_sdi")
+DB_LAMA = os.environ.get("CH_DB_SILVER_LAMA", "silver")
+# Selama transisi pipeline menulis keduanya (pembaca tayang masih `silver.*`).
+# `CH_TULIS_SILVER_LAMA=0` dipakai saat menyiapkan `silver_sdi` SEBELUM deploy,
+# supaya view `silver.*` yang sedang dibaca produksi tidak disentuh sama sekali.
+TULIS_LAMA = os.environ.get("CH_TULIS_SILVER_LAMA", "1") != "0"
+
 # Kolom internal SDI yang tidak bermakna bagi pengguna akhir — disembunyikan di
 # Silver (tetap ada di Bronze). Kolom audit _* dipertahankan.
 KOLOM_BUANG = {
@@ -31,6 +48,11 @@ KOLOM_BUANG = {
     "tanggal_upload", "tanggal_update", "jadwal_rilis", "kode_provinsi",
     "kode_kabupaten_kota",
 }
+
+# Di `silver_sdi` hanya `id` yang dipertahankan: ia satu-satunya kolom buangan
+# yang masih menunjuk baris sumber (dipakai penelusuran/audit), sementara kolom
+# teknis unggahan SDI lain tetap tidak berguna bagi pembaca.
+KOLOM_BUANG_SDI = KOLOM_BUANG - {"id"}
 
 AUDIT = ("_ingested_at", "_source_url", "_batch_id", "_row_hash", "_tenant")
 
@@ -121,11 +143,24 @@ EKSPR = {
 }
 
 
+def _ddl(src_ref: str, db: str, tbl: str, kolom: list[str], ekspr_kolom: dict[str, str],
+         buang: set[str]) -> str | None:
+    """DDL `CREATE OR REPLACE VIEW db.tbl`; None bila semua kolom terbuang."""
+    if not re.fullmatch(r"[a-z][a-z0-9_]*", db):
+        raise ValueError(f"nama database tidak sah: {db!r}")
+    proyeksi = [ekspr_kolom[c] for c in kolom if c not in buang]
+    if not proyeksi:
+        return None
+    isi = ",\n  ".join(proyeksi)
+    return f"CREATE OR REPLACE VIEW {db}.{tbl} AS SELECT\n  {isi}\nFROM {src_ref}"
+
+
 def generate_silver() -> int:
     ch = client()
     db_katalog = os.environ.get("CH_CATALOG_DB", "lake")
 
-    ch.command("CREATE DATABASE IF NOT EXISTS silver")
+    ch.command(f"CREATE DATABASE IF NOT EXISTS {DB_SDI}")
+    ch.command(f"CREATE DATABASE IF NOT EXISTS {DB_LAMA}")
     ch.command("CREATE DATABASE IF NOT EXISTS _silver_meta")
     ch.command(
         """
@@ -138,9 +173,10 @@ def generate_silver() -> int:
     ch.command("TRUNCATE TABLE _silver_meta.kolom_tipe")
 
     tabel = bronze_tables(ch, db_katalog)
-    print(f"{len(tabel)} tabel Bronze → Silver (ambang tipe {AMBANG_TIPE:.0%})\n", flush=True)
+    print(f"{len(tabel)} tabel Bronze → {DB_SDI} + {DB_LAMA} (ambang tipe {AMBANG_TIPE:.0%})\n", flush=True)
 
-    dibuat = 0
+    dibuat_sdi = 0
+    dibuat_lama = 0
     meta_rows = []
     for ns, tbl, nama_iceberg in tabel:
         # Proses hanya namespace dataset (bronze_sdi/bronze_file/bronze_sec).
@@ -154,27 +190,37 @@ def generate_silver() -> int:
             print(f"  {tbl}: GAGAL baca kolom: {e}", flush=True)
             continue
 
-        proyeksi = []
+        # Tipe ditebak sekali per kolom, lalu dipakai kedua database — `id` pun
+        # ikut ditebak (dibutuhkan `silver_sdi`) walau tidak masuk audit tipe.
+        ekspr_kolom: dict[str, str] = {}
         for c in kolom:
             if c in AUDIT:
-                proyeksi.append(f"`{c}`")
-                continue
-            if c in KOLOM_BUANG:
+                ekspr_kolom[c] = f"`{c}`"
                 continue
             tipe, rasio = ("teks", 0.0) if c in KOLOM_TEKS else tebak_tipe(ch, src_ref, c)
             ekspr = f"koordinat_id(`{c}`)" if tipe == "angka" and c in KOLOM_KOORDINAT else EKSPR[tipe](c)
-            proyeksi.append(f"{ekspr} AS `{c}`")
-            meta_rows.append([tbl, c, tipe, round(rasio, 4), 1 if tipe != "teks" else 0])
+            ekspr_kolom[c] = f"{ekspr} AS `{c}`"
+            # Audit `kolom_tipe` sengaja tidak memuat kolom buangan: quality gate
+            # memakainya untuk memilih kolom yang diperiksa di `silver.*`.
+            if c not in KOLOM_BUANG:
+                meta_rows.append([tbl, c, tipe, round(rasio, 4), 1 if tipe != "teks" else 0])
 
-        if not proyeksi:
-            continue
+        ddl_sdi = _ddl(src_ref, DB_SDI, tbl, kolom, ekspr_kolom, KOLOM_BUANG_SDI)
+        ddl_lama = _ddl(src_ref, DB_LAMA, tbl, kolom, ekspr_kolom, KOLOM_BUANG)
 
-        ddl = f"CREATE OR REPLACE VIEW silver.{tbl} AS SELECT\n  " + ",\n  ".join(proyeksi) + f"\nFROM {src_ref}"
-        try:
-            ch.command(ddl)
-            dibuat += 1
-        except Exception as e:  # noqa: BLE001
-            print(f"  {tbl}: GAGAL buat view: {e}", flush=True)
+        if ddl_sdi:
+            try:
+                ch.command(ddl_sdi)
+                dibuat_sdi += 1
+            except Exception as e:  # noqa: BLE001
+                print(f"  {DB_SDI}.{tbl}: GAGAL buat view: {e}", flush=True)
+
+        if ddl_lama and TULIS_LAMA:
+            try:
+                ch.command(ddl_lama)
+                dibuat_lama += 1
+            except Exception as e:  # noqa: BLE001
+                print(f"  {DB_LAMA}.{tbl}: GAGAL buat view: {e}", flush=True)
 
     if meta_rows:
         # dibuat_pada diisi oleh DEFAULT now() — jangan kirim None ke kolom DateTime.
@@ -185,9 +231,10 @@ def generate_silver() -> int:
         )
 
     dipromosikan = sum(1 for r in meta_rows if r[4])
-    print(f"\nView Silver dibuat: {dibuat}")
+    print(f"\nView {DB_SDI} dibuat: {dibuat_sdi} | {DB_LAMA} transisi: {dibuat_lama}"
+          + ("" if TULIS_LAMA else " (dilewati: CH_TULIS_SILVER_LAMA=0)"))
     print(f"Kolom total: {len(meta_rows)}, dipromosikan (angka/tanggal): {dipromosikan}")
-    return 0 if dibuat else 1
+    return 0 if dibuat_sdi else 1
 
 
 def main() -> int:
