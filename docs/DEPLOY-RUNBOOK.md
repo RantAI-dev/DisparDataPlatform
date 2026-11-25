@@ -7,6 +7,10 @@ bertanya ke siapa pun.
 Baca sekali sampai habis sebelum deploy pertamamu. Setelah paham, `/deploy-v2`
 di Claude Code menjalankan langkah yang sama.
 
+> **Deploy Medallion Fase 3** (Dagster → Data API → dispar-v2 → RBAC →
+> cutover dimensi → bersih-bersih) punya urutan sendiri yang wajib diikuti:
+> lihat [`docs/medallion-DEPLOY.md`](./medallion-DEPLOY.md).
+
 > **Produksi ini dipakai Dinas.** Deploy di jam kerja boleh, tapi ada jeda
 > ±1–3 menit saat container dibangun ulang. Kalau perubahanmu tidak mendesak,
 > deploy di luar jam sibuk.

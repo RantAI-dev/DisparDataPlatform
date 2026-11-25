@@ -15,6 +15,9 @@ from . import models, service
 router = APIRouter(prefix="/spasial", tags=["spasial"])
 
 KonteksDep = Annotated[Konteks, Depends(ambil_konteks)]
+# Label `x-sumber` dikunci kontrak (openapi.yaml) — bukan daftar tabel yang
+# benar-benar dibaca. Sejak Fase 2 sumbernya `gold.mart_atlas_spasial` &
+# `gold.mart_gmti`; teks lama dipertahankan sampai kontrak boleh berubah.
 SUMBER = [
     "lake.bronze_file.* (atlas, seni_venue, gmti)",
     "silver.<tabel berkoordinat>",

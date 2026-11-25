@@ -15,6 +15,9 @@ from .service import Muat
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 KonteksDep = Annotated[Konteks, Depends(ambil_konteks)]
+# Label `meta.source` dikunci `openapi.yaml` (`x-sumber`) dan dibandingkan golden
+# live. Sejak Fase 1 Medallion datanya dibaca dari `gold.mart_*`; teks label ini
+# sengaja dipertahankan sampai kontrak boleh berubah (utang yang dicatat).
 MART_WISMAN = "serving.mart_wisman"
 LOS = (
     "silver.data_rata_rata_lama_menginap_wisatawan_mancanegara_dan_wisatawan_nusantara"
