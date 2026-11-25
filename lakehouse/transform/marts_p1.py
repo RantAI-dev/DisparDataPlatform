@@ -1,0 +1,184 @@
+"""Bangun mart Gold P1 (`gold.mart_*`) dari Silver, publikasi atomik.
+
+Lanjutan `marts_p0.py` untuk Fase 2 rencana Medallion. Pola sama: mart dibangun
+di `_staging` oleh `transform/mart.py` lalu ditukar atomik ke `gold`, sehingga
+pembaca tidak pernah melihat tabel setengah terisi. `serving.*` lama tidak
+disentuh.
+
+Definisi mart disimpan sebagai teks SQL supaya bisa ditinjau tanpa menjalankan
+ClickHouse; uji `lakehouse/ingest/tests/test_marts_p1.py` menjaga agar setiap
+SELECT hanya membaca tabel yang diizinkan (lihat `SUMBER_KHUSUS`).
+
+Jalankan manual (butuh CH_URL/CH_USER/CH_PASSWORD, akun `dispar`):
+
+    uv run --with clickhouse-connect python lakehouse/transform/marts_p1.py [mart ...]
+
+Di Dagster: aset `gold_p1` (lihat `lakehouse/orchestrate/.../definitions.py`).
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+
+try:  # dimuat sebagai paket (Dagster: PYTHONPATH=/app)
+    from .mart import bangun_dan_tukar
+except ImportError:  # dimuat sebagai berkas lepas (uji / skrip manual)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from mart import bangun_dan_tukar  # type: ignore[no-redef]
+
+__all__ = ["MART", "SUMBER_KHUSUS", "URUTAN", "bangun", "bangun_semua"]
+
+# Mart P1 boleh membaca Silver (`silver.*`) dan, bila Silver tidak punya kolom
+# yang diwajibkan kontrak konsumen, tabel tertentu di daftar ini. Setiap entri
+# wajib punya alasan tertulis — bukan jalan pintas untuk memindahkan JOIN ke Gold.
+
+MART: dict[str, dict[str, str]] = {
+    # ── 2.1.2 SDM & Tenaga Kerja ────────────────────────────────────────────
+    # Satu mart, tiga cakupan (pola `mart_pdrb_ekraf`), karena semuanya menjawab
+    # pertanyaan "berapa banyak tenaga kerja/pelaku ekraf" dengan satuan orang:
+    #   dki                  — seri tahunan DKI + pembanding nasional
+    #   subsektor_nasional   — rincian subsektor tingkat nasional
+    #   pelaku               — pelaku ekraf DKI terdaftar EKRAF Hub per subsektor
+    # Baris `pelaku` BUKAN tenaga kerja (satu pelaku bisa punya beberapa orang);
+    # karena itu dipisah kolom cakupan, tidak dijumlahkan.
+    "mart_tenaga_kerja": {
+        "kolom": """
+    cakupan   String,
+    tahun     String,
+    subsektor String,
+    total     Nullable(Float64),
+    laki      Nullable(Float64),
+    perempuan Nullable(Float64),
+    nasional  Nullable(Float64),
+    jumlah    Nullable(Float64)""",
+        "order_by": "cakupan, tahun, subsektor",
+        "select": """
+SELECT
+    'dki'                                                          AS cakupan,
+    toString(toUInt16(tahun))                                      AS tahun,
+    ''                                                             AS subsektor,
+    toFloat64(sumIf(jumlah_tenaga_kerja, kode_wilayah = 31 AND jenis_kelamin = 'Total'))     AS total,
+    toFloat64(sumIf(jumlah_tenaga_kerja, kode_wilayah = 31 AND jenis_kelamin = 'Laki-laki')) AS laki,
+    toFloat64(sumIf(jumlah_tenaga_kerja, kode_wilayah = 31 AND jenis_kelamin = 'Perempuan')) AS perempuan,
+    toFloat64(sumIf(jumlah_tenaga_kerja, jenis_kelamin = 'Total'))                          AS nasional,
+    CAST(NULL, 'Nullable(Float64)')                                AS jumlah
+FROM silver.tenaga_kerja_ekraf_per_provinsi
+WHERE tahun IS NOT NULL
+GROUP BY tahun
+
+UNION ALL
+
+SELECT
+    'subsektor_nasional'                                           AS cakupan,
+    toString(toUInt16(tahun))                                      AS tahun,
+    subsektor                                                      AS subsektor,
+    CAST(NULL, 'Nullable(Float64)')                                AS total,
+    CAST(NULL, 'Nullable(Float64)')                                AS laki,
+    CAST(NULL, 'Nullable(Float64)')                                AS perempuan,
+    CAST(NULL, 'Nullable(Float64)')                                AS nasional,
+    toFloat64(sum(jumlah_tenaga_kerja))                            AS jumlah
+FROM silver.tenaga_kerja_ekraf_per_subsektor_nasional
+WHERE tahun IS NOT NULL AND subsektor IS NOT NULL
+GROUP BY tahun, subsektor
+
+UNION ALL
+
+SELECT
+    'pelaku'                                                       AS cakupan,
+    ''                                                             AS tahun,
+    subsektor                                                      AS subsektor,
+    CAST(NULL, 'Nullable(Float64)')                                AS total,
+    CAST(NULL, 'Nullable(Float64)')                                AS laki,
+    CAST(NULL, 'Nullable(Float64)')                                AS perempuan,
+    CAST(NULL, 'Nullable(Float64)')                                AS nasional,
+    toFloat64(count())                                             AS jumlah
+FROM silver.sebaran_pelaku_ekraf_jakarta
+WHERE subsektor IS NOT NULL
+GROUP BY subsektor""",
+    },
+    # Sertifikasi SDM dipisah dari `mart_tenaga_kerja`: granularitasnya berbeda
+    # (program pelatihan × bidang × tahun, bukan jumlah orang bekerja) dan
+    # pembersihan nama bidang (`AMP` → `DAN`, spasi ganda) memang pekerjaan
+    # pipeline. Dulu dilakukan regex di `platform-v2/lib/dashboard/data.ts`.
+    "mart_sertifikasi_sdm": {
+        "kolom": """
+    tahun  String,
+    bidang String,
+    jumlah Float64""",
+        "order_by": "tahun, bidang",
+        "select": """
+SELECT
+    toString(periode_data)                                         AS tahun,
+    trimBoth(replaceRegexpAll(
+        replaceRegexpAll(upper(bidang), '\\\\s+AMP\\\\s+', ' DAN '), '\\\\s+', ' '
+    ))                                                             AS bidang,
+    toFloat64(sum(jumlah_peserta))                                 AS jumlah
+FROM (
+    SELECT periode_data, bidang, jumlah_peserta
+    FROM silver.jumlah_tenaga_kerja_pariwisata_dan_ekonomi_kreatif_yang_tersertifikasi
+    UNION ALL
+    SELECT periode_data, bidang, jumlah_peserta
+    FROM silver.jumlah_tenaga_kerja_pariwisata_dan_ekonomi_kreatif_yang_tersertifikasi_tahun_2023_dan_2024
+)
+WHERE bidang IS NOT NULL
+GROUP BY tahun, bidang""",
+    },
+}
+
+# Mart yang wajib membaca sumber di luar Silver, beserta alasannya. Kosong =
+# seluruh SELECT cukup dari `silver.*`. (Fase 2.1.1 dst. mengisi ini bila perlu.)
+SUMBER_KHUSUS: dict[str, str] = {}
+
+URUTAN: tuple[str, ...] = (
+    "mart_tenaga_kerja",
+    "mart_sertifikasi_sdm",
+)
+
+
+def definisi(nama: str) -> dict[str, str]:
+    """Definisi satu mart; KeyError dengan pesan jelas bila nama tak dikenal."""
+    if nama not in MART:
+        raise KeyError(f"mart tidak dikenal: {nama!r} (pilihan: {', '.join(URUTAN)})")
+    return MART[nama]
+
+
+def klien():
+    """Klien ClickHouse dari env CH_URL/CH_HOST (akun `dispar`, bukan `dispar_app`)."""
+    from urllib.parse import urlparse
+
+    import clickhouse_connect
+
+    url = urlparse(os.environ.get("CH_URL", ""))
+    host = url.hostname or os.environ.get("CH_HOST", "lake-clickhouse")
+    port = url.port or int(os.environ.get("CH_PORT", "8123"))
+    return clickhouse_connect.get_client(
+        host=host,
+        port=port,
+        username=os.environ.get("CH_USER", "dispar"),
+        password=os.environ.get("CH_PASSWORD", ""),
+    )
+
+
+def bangun(ch, nama: str) -> str:
+    """Bangun satu mart di `_staging` lalu publikasikan ke `gold`. Kembalikan mode tukar."""
+    d = definisi(nama)
+    return bangun_dan_tukar(ch, nama, kolom=d["kolom"], select=d["select"], order_by=d["order_by"])
+
+
+def bangun_semua(ch, nama: list[str] | None = None) -> dict[str, str]:
+    """Bangun mart yang diminta (default seluruh URUTAN). Kembalikan {mart: mode}."""
+    hasil: dict[str, str] = {}
+    for m in nama or URUTAN:
+        hasil[m] = bangun(ch, m)
+    return hasil
+
+
+def _main(argv: list[str]) -> int:
+    for mart, mode in bangun_semua(klien(), argv or None).items():
+        print(f"{mart}: {mode}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(_main(sys.argv[1:]))

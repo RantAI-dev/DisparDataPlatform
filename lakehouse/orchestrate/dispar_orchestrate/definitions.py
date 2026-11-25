@@ -156,13 +156,26 @@ def gold_p0(context) -> None:
 
 
 @asset(group_name="gold", deps=[curated_gold],
+       description="Mart Gold P1 (tenaga kerja, akomodasi, GMTI, indeks GCI/GPCI, kuliner, event, atlas) — swap atomik")
+def gold_p1(context) -> None:
+    # Fase 2 Medallion: mart P1 dibangun di `_staging` lalu ditukar atomik ke
+    # `gold` (lihat transform/mart.py). Konsumen (dispar-data-api & platform-v2)
+    # pindah bertahap; `serving.*` lama tetap dibangun `curated_gold`.
+    from lakehouse.transform.marts_p1 import bangun_semua, klien
+
+    hasil = bangun_semua(klien())
+    context.add_output_metadata({"mart": list(hasil), "mode": list(hasil.values())})
+    context.log.info(f"gold_p1: {hasil}")
+
+
+@asset(group_name="gold", deps=[curated_gold],
        description="Publikasi mart Gold ke Iceberg (portabilitas Oracle/Trino/Spark)")
 def gold_iceberg(context) -> None:
     from dispar_ingest.publish import publish_marts
     context.log.info(str(publish_marts()))
 
 
-@asset(group_name="serving", deps=[konform, gold_iceberg, gold_p0],
+@asset(group_name="serving", deps=[konform, gold_iceberg, gold_p0, gold_p1],
        description="Kosongkan cache Data API setelah data baru masuk (tidak pernah menggagalkan job)")
 def flush_data_api(context) -> None:
     from dispar_ingest.flush_data_api import flush_cache
@@ -210,6 +223,7 @@ refresh_job = define_asset_job(
         konform,
         curated_gold,
         gold_p0,
+        gold_p1,
         gold_iceberg,
         flush_data_api,
     ],
@@ -254,6 +268,7 @@ defs = Definitions(
         konform,
         curated_gold,
         gold_p0,
+        gold_p1,
         gold_iceberg,
         flush_data_api,
         backup_lake,

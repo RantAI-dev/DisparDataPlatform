@@ -56,7 +56,8 @@ cd transform && uv run --with clickhouse-connect python generate_silver.py   # 1
   teragregasi, dibaca dashboard. Pola tabel-bayangan + `EXCHANGE TABLES` (tukar
   atomik). Sejak Fase 1 Medallion (25 Nov 2026) mart P0 dibangun di `_staging`
   lalu ditukar ke `gold` oleh `transform/marts_p0.py` (aset Dagster `gold_p0`);
-  `serving.*` masih hidup untuk halaman yang belum pindah (Fase 2).
+  `serving.*` masih hidup untuk halaman yang belum pindah (Fase 2). Mart P1
+  (Fase 2) dibangun `transform/marts_p1.py` (aset `gold_p1`).
 
 ## Regenerasi harian
 
@@ -77,7 +78,12 @@ yang dipensiunkan):
 
 ```bash
 uv run --with clickhouse-connect python lakehouse/scripts/paritas_fase1.py
+uv run --with clickhouse-connect python lakehouse/scripts/paritas_fase2.py
 ```
+
+Mart Gold P1 (`gold.mart_tenaga_kerja`, `mart_sertifikasi_sdm`, …) memakai
+perintah yang sama dengan `transform/marts_p1.py`; `paritas_fase2.py` menjaga
+angkanya 1:1 terhadap sumber yang dibaca sebelum Fase 2.
 
 ## Operasional base (backup, quality, maintenance, alert)
 

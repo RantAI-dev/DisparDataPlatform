@@ -119,22 +119,21 @@ export async function getLamaMenginap(): Promise<LosRow[]> {
 
 export type SertifikasiRow = { tahun: string; bidang: string; jumlah: number };
 
-/** Tenaga kerja pariwisata & ekraf tersertifikasi (program Dinas), per tahun × bidang. */
+/**
+ * Tenaga kerja pariwisata & ekraf tersertifikasi (program Dinas), per tahun × bidang.
+ *
+ * UNION ALL lintas tahun dan pembersihan nama bidang (`AMP` → `DAN`, spasi ganda)
+ * sudah dikerjakan pipeline di `gold.mart_sertifikasi_sdm` — bukan lagi regex di
+ * berkas ini.
+ */
 export async function getSertifikasi(): Promise<SertifikasiRow[]> {
   const rows = await safe(
     q<{ tahun: string; bidang: string; jumlah: string }>(
-      `SELECT toString(periode_data) AS tahun,
-              trimBoth(replaceRegexpAll(replaceRegexpAll(upper(bidang), '\\\\s+AMP\\\\s+', ' DAN '), '\\\\s+', ' ')) AS bidang,
-              toString(sum(jumlah_peserta)) AS jumlah
-       FROM (
-         SELECT periode_data, bidang, jumlah_peserta FROM silver.jumlah_tenaga_kerja_pariwisata_dan_ekonomi_kreatif_yang_tersertifikasi
-         UNION ALL
-         SELECT periode_data, bidang, jumlah_peserta FROM silver.jumlah_tenaga_kerja_pariwisata_dan_ekonomi_kreatif_yang_tersertifikasi_tahun_2023_dan_2024
-       )
-       WHERE bidang IS NOT NULL
-       GROUP BY tahun, bidang ORDER BY tahun`,
+      `SELECT tahun, bidang, toString(jumlah) AS jumlah
+       FROM gold.mart_sertifikasi_sdm
+       ORDER BY tahun, bidang`,
     ),
-    "silver.tenaga_kerja_tersertifikasi",
+    "gold.mart_sertifikasi_sdm",
   );
   return rows.map((r) => ({ tahun: r.tahun, bidang: r.bidang, jumlah: Number(r.jumlah) }));
 }
@@ -304,30 +303,32 @@ export type TkEkraf = {
   subsektorNasional: { tahun: string; subsektor: string; jumlah: number }[];
 };
 
-/** Tenaga kerja ekonomi kreatif — Satu Data Ekraf (Kemenekraf, olahan Sakernas BPS). */
+/**
+ * Tenaga kerja ekonomi kreatif — Satu Data Ekraf (Kemenekraf, olahan Sakernas BPS).
+ *
+ * Dua cakupan dalam satu mart (`gold.mart_tenaga_kerja`): seri DKI tahunan dan
+ * rincian subsektor nasional. Sebelumnya dua query Silver terpisah.
+ */
 export async function getTenagaKerjaEkraf(): Promise<TkEkraf> {
   const [dki, sub] = await Promise.all([
     safe(
       q<{ tahun: string; total: string; laki: string; perempuan: string; nasional: string }>(
-        `SELECT toString(toUInt16(tahun)) AS tahun,
-                toString(sumIf(jumlah_tenaga_kerja, kode_wilayah = 31 AND jenis_kelamin = 'Total')) AS total,
-                toString(sumIf(jumlah_tenaga_kerja, kode_wilayah = 31 AND jenis_kelamin = 'Laki-laki')) AS laki,
-                toString(sumIf(jumlah_tenaga_kerja, kode_wilayah = 31 AND jenis_kelamin = 'Perempuan')) AS perempuan,
-                toString(sumIf(jumlah_tenaga_kerja, jenis_kelamin = 'Total')) AS nasional
-         FROM silver.tenaga_kerja_ekraf_per_provinsi
-         WHERE tahun IS NOT NULL
-         GROUP BY tahun ORDER BY tahun`,
+        `SELECT tahun, toString(total) AS total, toString(laki) AS laki,
+                toString(perempuan) AS perempuan, toString(nasional) AS nasional
+         FROM gold.mart_tenaga_kerja
+         WHERE cakupan = 'dki'
+         ORDER BY tahun`,
       ),
-      "silver.tenaga_kerja_ekraf_per_provinsi",
+      "gold.mart_tenaga_kerja dki",
     ),
     safe(
       q<{ tahun: string; subsektor: string; jumlah: string }>(
-        `SELECT toString(toUInt16(tahun)) AS tahun, subsektor, toString(sum(jumlah_tenaga_kerja)) AS jumlah
-         FROM silver.tenaga_kerja_ekraf_per_subsektor_nasional
-         WHERE tahun IS NOT NULL AND subsektor IS NOT NULL
-         GROUP BY tahun, subsektor ORDER BY tahun`,
+        `SELECT tahun, subsektor, toString(jumlah) AS jumlah
+         FROM gold.mart_tenaga_kerja
+         WHERE cakupan = 'subsektor_nasional'
+         ORDER BY tahun, subsektor`,
       ),
-      "silver.tenaga_kerja_ekraf_per_subsektor_nasional",
+      "gold.mart_tenaga_kerja subsektor_nasional",
     ),
   ]);
   return {
@@ -340,12 +341,12 @@ export async function getTenagaKerjaEkraf(): Promise<TkEkraf> {
 export async function getSebaranPelakuEkrafDki(): Promise<{ subsektor: string; jumlah: number }[]> {
   const rows = await safe(
     q<{ subsektor: string; jumlah: string }>(
-      `SELECT subsektor, toString(count()) AS jumlah
-       FROM silver.sebaran_pelaku_ekraf_jakarta
-       WHERE subsektor IS NOT NULL
-       GROUP BY subsektor ORDER BY count() DESC`,
+      `SELECT subsektor, toString(jumlah) AS jumlah
+       FROM gold.mart_tenaga_kerja
+       WHERE cakupan = 'pelaku'
+       ORDER BY jumlah DESC, subsektor`,
     ),
-    "silver.sebaran_pelaku_ekraf_jakarta",
+    "gold.mart_tenaga_kerja pelaku",
   );
   return rows.map((r) => ({ subsektor: r.subsektor, jumlah: Number(r.jumlah) }));
 }
