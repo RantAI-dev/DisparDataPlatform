@@ -63,18 +63,26 @@ def _serving_ada(k: Konteks) -> set[str]:
     return k.cache.ambil(("tabel", "serving"), lake.TTL_DAFTAR_TABEL, lambda: sq.daftar_tabel(k, "serving"))
 
 
+# Kolom `silver_sdi` yang tidak ditampilkan (perilaku lama: generator membuang `id`).
+DISEMBUNYIKAN = frozenset({"id"})
+
+
 def _skema(k: Konteks, tabel: str) -> dict[str, str]:
-    """Kolom Silver → tipe ClickHouse, tanpa kolom audit."""
+    """Kolom Silver SDI → tipe ClickHouse, tanpa kolom audit & `id`."""
 
     def buat() -> dict[str, str]:
-        return {r["name"]: r["type"] for r in queries.describe(k, tabel) if r["name"] not in sq.AUDIT}
+        return {
+            r["name"]: r["type"]
+            for r in queries.describe(k, tabel)
+            if r["name"] not in sq.AUDIT and r["name"] not in DISEMBUNYIKAN
+        }
 
     return k.cache.ambil(("skema", tabel), TTL_SKEMA, buat)
 
 
 def _tabel_silver(k: Konteks, slug: str) -> tuple[str, dict[str, str]] | None:
     tabel = lake.tabel_untuk(k, slug)
-    if not tabel or tabel not in lake.silver_ada(k):
+    if not tabel or tabel not in lake.silver_sdi_ada(k):
         return None
     return tabel, _skema(k, tabel)
 
@@ -365,7 +373,7 @@ def baris(k: Konteks, slug: str, hal: Halaman, rq: RowQuery) -> tuple[list[dict[
     if not t:
         return [], 0
     kl = build_clauses(rq, t[1])
-    rows = queries.baris(k, t[0], kl.where, kl.order_by, kl.params, hal.size, hal.offset)
+    rows = queries.baris(k, t[0], list(t[1]), kl.where, kl.order_by, kl.params, hal.size, hal.offset)
     return [sq.buang_audit(r) for r in rows], queries.hitung(k, t[0], kl.where, kl.params)
 
 
@@ -505,7 +513,9 @@ def ekspor(k: Konteks, slug: str, rq: RowQuery, format_: str) -> Ekspor:
             "Persempit dengan q/f lalu ulangi",
         )
     rows: Iterator[dict[str, Any]] = (
-        queries.baris_alir(k, t[0], kl.where, kl.order_by, kl.params, EKSPOR_PER_HALAMAN) if t and kl else iter(())
+        queries.baris_alir(k, t[0], list(t[1]), kl.where, kl.order_by, kl.params, EKSPOR_PER_HALAMAN)
+        if t and kl
+        else iter(())
     )
     dasar = f"{slug}-terfilter" if is_filtered(rq) or rq.sort is not None else slug
     if format_ == "xlsx":

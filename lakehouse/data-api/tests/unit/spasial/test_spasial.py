@@ -157,17 +157,17 @@ class _K:
         self.log.append(sql)
         if "UNION ALL" in sql:
             return self.katalog
-        if sql.startswith("SHOW TABLES FROM silver"):
+        if sql.startswith("SHOW TABLES FROM silver_sdi"):
             return [{"name": n} for n in ("museum", "tanpa_lat", "rusak")]
         if sql.startswith("SHOW TABLES FROM serving"):
             return [{"name": "mart_hotel_scraped_booking"}]
-        if sql.startswith("DESCRIBE TABLE silver.`rusak`"):
+        if sql.startswith("DESCRIBE TABLE silver_sdi.`rusak`"):
             raise Upstream("Lakehouse tidak dapat dibaca", "palsu")
-        if sql.startswith("DESCRIBE TABLE silver.`tanpa_lat`"):
+        if sql.startswith("DESCRIBE TABLE silver_sdi.`tanpa_lat`"):
             return [{"name": "nama"}]
         if sql.startswith("DESCRIBE"):
             return [{"name": c} for c in ("nama", "lat", "lon", "alamat", "latitude", "longitude", "hotel_name")]
-        if "silver.`museum`" in sql:
+        if "silver_sdi.`museum`" in sql:
             n = 2000 if params["offset"] == 0 else 1
             return [
                 {"name": "" if i == 0 else f"M{i}", "city": "", "address": "", "lat": -6.2, "lng": 106.8 + i * 1e-6}

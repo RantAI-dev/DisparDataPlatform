@@ -18,8 +18,22 @@ from data_api.shared.queries import SYNC, SYNC_SEC, ident
 URUT_BAWAAN = "ORDER BY cityHash64(toString(tuple(*)))"
 
 
+# Rumah view SDI auto-typed (Fase 3 Medallion). `silver.*` lama masih ditulis
+# selama transisi, tetapi fitur dataset sudah membaca yang baru.
+DB_SDI = "silver_sdi"
+
+
 def silver(tabel: str) -> str:
-    return f"silver.`{ident(tabel)}`"
+    return f"{DB_SDI}.`{ident(tabel)}`"
+
+
+def proyeksi(kolom: list[str]) -> str:
+    """Daftar kolom eksplisit (urutan tabel) — bukan `SELECT *`.
+
+    `silver_sdi` memuat kolom `id` yang sengaja TIDAK ditampilkan; proyeksi
+    eksplisit membuat respons sama dengan masa `silver.*` (tanpa `id`).
+    """
+    return ", ".join(f"`{ident(c)}`" for c in kolom) if kolom else "*"
 
 
 def sync(k: Konteks, slug: str) -> dict[str, Any] | None:
@@ -47,9 +61,18 @@ def periode(k: Konteks, tabel: str) -> dict[str, Any] | None:
     return rows[0] if rows else None
 
 
-def baris(k: Konteks, tabel: str, where: str, order_by: str, params: dict[str, Any], limit: int, offset: int):
+def baris(
+    k: Konteks,
+    tabel: str,
+    kolom: list[str],
+    where: str,
+    order_by: str,
+    params: dict[str, Any],
+    limit: int,
+    offset: int,
+):
     return k.q(
-        f"SELECT * FROM {silver(tabel)} {where} {order_by or URUT_BAWAAN} "
+        f"SELECT {proyeksi(kolom)} FROM {silver(tabel)} {where} {order_by or URUT_BAWAAN} "
         "LIMIT {limit:UInt32} OFFSET {offset:UInt32}",
         {**params, "limit": limit, "offset": offset},
     )
@@ -60,12 +83,18 @@ def hitung(k: Konteks, tabel: str, where: str, params: dict[str, Any]) -> int:
 
 
 def baris_alir(
-    k: Konteks, tabel: str, where: str, order_by: str, params: dict[str, Any], per_halaman: int
+    k: Konteks,
+    tabel: str,
+    kolom: list[str],
+    where: str,
+    order_by: str,
+    params: dict[str, Any],
+    per_halaman: int,
 ) -> Iterator[dict[str, Any]]:
     """Seluruh baris hasil filter, dibaca per halaman (batas profil 100.000 baris per query)."""
     offset = 0
     while True:
-        rows = baris(k, tabel, where, order_by, params, per_halaman, offset)
+        rows = baris(k, tabel, kolom, where, order_by, params, per_halaman, offset)
         yield from rows
         if len(rows) < per_halaman:
             return

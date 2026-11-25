@@ -15,7 +15,10 @@ def test_halaman_bawaan(klien, ch):
         "has_more": False,
     }
     assert len(r["data"]["items"]) == 5
-    sql, params = next((s, p) for s, p in ch.log if s.startswith("SELECT * FROM silver"))
+    sql, params = next(
+        (s, p) for s, p in ch.log
+        if s.startswith("SELECT `") and " FROM silver_sdi.`t_wisman`" in s and "count()" not in s
+    )
     # tanpa sort tetap deterministik (SPEC §3.3)
     assert "ORDER BY cityHash64(toString(tuple(*)))" in sql
     assert params == {"limit": 50, "offset": 0}
@@ -50,7 +53,10 @@ def test_filter_dan_sort(klien, ch):
         ],
     )
     assert r.status_code == 200 and r.json()["meta"]["total"] == 2
-    sql, params = next((s, p) for s, p in ch.log if s.startswith("SELECT * FROM silver"))
+    sql, params = next(
+        (s, p) for s, p in ch.log
+        if s.startswith("SELECT `") and " FROM silver_sdi.`t_wisman`" in s and "count()" not in s
+    )
     assert "toString(`kebangsaan`) IN {f0:Array(String)}" in sql
     assert "`jumlah` >= {f1lo:Float64}" in sql and "toDate(`periode_data`) <= {f2hi:Date}" in sql
     assert "ORDER BY `jumlah` DESC NULLS LAST, cityHash64" in sql

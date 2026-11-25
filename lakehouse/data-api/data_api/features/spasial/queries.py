@@ -27,10 +27,10 @@ ALAMAT = ["alamat", "address", "formatted_address"]
 
 
 def sumber(k: Konteks) -> list[dict[str, str]]:
-    """Dataset katalog bertabel sah → `silver.<table_name>`, ditambah mart Hotel POC."""
+    """Dataset katalog bertabel sah → `silver_sdi.<table_name>`, ditambah mart Hotel POC."""
     hasil = [
         {
-            "database": "silver",
+            "database": "silver_sdi",
             "table": d["table_name"],
             "slug": d["slug"],
             "title": d["title"],
@@ -100,7 +100,7 @@ def titik_lake(k: Konteks) -> dict[str, Any]:
     lewat `SHOW TABLES` agar tidak bergantung pada teks galat. Ratusan tabel dibaca paralel (DESCRIBE
     berurutan saja ±20 detik); hasil digabung dalam urutan sumber, sama dengan loop berurutan Next.js.
     """
-    ada = {db: sq.daftar_tabel(k, db) for db in ("silver", "serving")}
+    ada = {db: sq.daftar_tabel(k, db) for db in ("silver_sdi", "serving")}
     dipakai: list[dict[str, str]] = []
     seen: set[str] = set()
     for s in sumber(k):

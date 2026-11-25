@@ -140,6 +140,11 @@ class ChPalsu:
         return self._jawab(" ".join(sql.split()), p)
 
     def _jawab(self, sql: str, p: dict[str, Any]) -> list[dict[str, Any]]:
+        # Fitur dataset & spasial membaca `silver_sdi.*` (Fase 3); data palsu di
+        # bawah satu nama. Kedua database dianggap berisi tabel yang sama.
+        sql = sql.replace("silver_sdi.", "silver.").replace(
+            "SHOW TABLES FROM silver_sdi", "SHOW TABLES FROM silver"
+        )
         if sql == "SELECT 1 AS ok":
             return [{"ok": 1}]
         if "toString(views) AS views" in sql:
@@ -221,6 +226,11 @@ class ChPalsu:
             return [{"lo": min(v), "hi": max(v)}]
         if "toString(count()) AS c" in sql:
             return [{"c": str(len(self._saring(rows, sql, p)))}]
+        if m := re.match(r"^SELECT ((?:`\w+`(?:, )?)+) FROM silver\.`\w+`", sql):
+            # Proyeksi kolom eksplisit (bukan `SELECT *`): kembalikan kolom itu saja.
+            kolom = re.findall(r"`(\w+)`", m[1])
+            hasil = self._saring(rows, sql, p)
+            return [{k: r.get(k) for k in kolom} for r in hasil[p["offset"] : p["offset"] + p["limit"]]]
         if sql.startswith("SELECT *"):
             hasil = self._saring(rows, sql, p)
             return hasil[p["offset"] : p["offset"] + p["limit"]]

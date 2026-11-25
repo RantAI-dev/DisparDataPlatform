@@ -63,7 +63,7 @@ def test_ekspor_dibaca_per_halaman(klien, ch, monkeypatch):
     monkeypatch.setattr(service, "EKSPOR_PER_HALAMAN", 2)
     r = klien.get("/v1/dataset/wisman/ekspor")
     assert len(r.content.decode().split("\r\n")) == 6
-    halaman = [p for s, p in ch.log if s.startswith("SELECT * FROM silver")]
+    halaman = [p for s, p in ch.log if s.startswith("SELECT `") and " FROM silver_sdi." in s]
     assert [(p["limit"], p["offset"]) for p in halaman] == [(2, 0), (2, 2), (2, 4)]
 
 

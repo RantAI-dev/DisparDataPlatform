@@ -48,7 +48,7 @@ def total_sync(k: Konteks) -> list[dict[str, Any]]:
 
 def daftar_tabel(k: Konteks, database: str) -> set[str]:
     """`SHOW TABLES FROM silver|serving` (bukan `system.tables`: ditolak profil app_readonly)."""
-    assert database in ("silver", "serving")
+    assert database in ("silver", "silver_sdi", "serving")
     return {r["name"] for r in k.q(f"SHOW TABLES FROM {database}")}
 
 
@@ -157,5 +157,12 @@ def tabel_untuk(k: Konteks, slug: str) -> str | None:
 
 
 def baris_silver(k: Konteks, tabel: str) -> list[dict[str, Any]]:
-    """`store.rowsForRaw`: seluruh baris Silver, tanpa ORDER BY (urutan simpan, sama dengan Next.js)."""
-    return [buang_audit(r) for r in k.q(f"SELECT * FROM silver.`{ident(tabel)}`")]
+    """`store.rowsForRaw`: seluruh baris Silver SDI tanpa audit & tanpa `id`.
+
+    `silver_sdi` memuat kolom `id` (jejak baris sumber); konsumen internal
+    (pemilihan indikator) tidak boleh melihatnya karena dulu kolom itu dibuang
+    generator. Urutan simpan dipertahankan seperti Next.js.
+    """
+    return [{kk: v for kk, v in buang_audit(r).items() if kk != "id"} for r in k.q(
+        f"SELECT * FROM silver_sdi.`{ident(tabel)}`"
+    )]
