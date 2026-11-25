@@ -1,5 +1,6 @@
 """Data palsu dashboard: fungsi `queries` diganti baris mentah buatan (bentuk keluaran ClickHouse:
-angka sebagai teks), Bronze PDRB/target dari `tests/fixtures/dashboard/` (salinan Bronze 22 Okt 2026)."""
+angka sebagai teks), PDRB/target dari `tests/fixtures/dashboard/` (salinan isi Gold 25 Nov 2026,
+dulu salinan Bronze 22 Okt 2026)."""
 
 from __future__ import annotations
 
@@ -109,5 +110,5 @@ def pasang(monkeypatch) -> dict[str, list[dict]]:
     data = mentah_bawaan()
     for nama in data:
         monkeypatch.setattr(queries, nama, lambda k, nama=nama: data[nama])
-    monkeypatch.setattr(queries, "bronze", lambda k, tabel: json.loads((FIXTURE / f"{tabel}.json").read_text()))
+    monkeypatch.setattr(queries, "pdrb", lambda k, tabel: json.loads((FIXTURE / f"{tabel}.json").read_text()))
     return data

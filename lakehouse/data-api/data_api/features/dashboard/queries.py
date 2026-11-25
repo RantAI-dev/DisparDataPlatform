@@ -2,8 +2,11 @@
 (inventaris B §1.1–1.7), termasuk `avg(rata_rata)` (Q2). Angka di-`toString()` di SQL lalu diubah
 ke angka di `service.py`, sama dengan Next.js.
 
-PDRB dan target RPJMD dibaca dari berkas Bronze (`bronze_file.*`), pengganti konstanta
-`lib/dashboard/pdrb-ekraf.ts` dan `TARGET_WISMAN` (KONTRAK §2.2).
+Sejak Fase 1 Medallion (2026-11-25) sumbernya `gold.mart_*`, bukan `serving.*`, view `silver`
+mentah, atau berkas Bronze: PDRB & target RPJMD pindah ke `gold.mart_pdrb_ekraf` dan
+`gold.mart_target_rpjmd` (pengganti konstanta `lib/dashboard/pdrb-ekraf.ts` dan `TARGET_WISMAN`).
+Baris yang dikembalikan tetap berbentuk sama — `queries.pdrb()` hanya memetakan nama kolom —
+supaya `service.py` dan kontrak `openapi.yaml` tidak berubah (respons byte-sama).
 """
 
 from __future__ import annotations
@@ -22,7 +25,7 @@ def wisman_bulanan(k: Konteks) -> Baris:
                 toString(w.tahun) AS tahun,
                 toString(w.bulan_no) AS bulan,
                 toString(sum(w.jumlah)) AS jumlah
-         FROM serving.mart_wisman w
+         FROM gold.mart_wisman w
          WHERE w.tahun >= 2024
          GROUP BY periode, tahun, bulan ORDER BY periode"""
     )
@@ -32,7 +35,7 @@ def wisman_negara(k: Konteks) -> Baris:
     return k.q(
         """SELECT concat(toString(w.tahun), '-', leftPad(toString(w.bulan_no), 2, '0')) AS periode, w.negara AS negara,
                 toString(sum(w.jumlah)) AS jumlah
-         FROM serving.mart_wisman w
+         FROM gold.mart_wisman w
          WHERE w.tahun >= 2024
          GROUP BY periode, negara ORDER BY periode"""
     )
@@ -40,10 +43,10 @@ def wisman_negara(k: Konteks) -> Baris:
 
 def wisman_pintu(k: Konteks) -> Baris:
     return k.q(
-        """SELECT toString(toYear(periode_data)) AS tahun, toString(semester) AS semester,
+        """SELECT toString(tahun) AS tahun, toString(semester) AS semester,
                 pintu_masuk AS pintu, toString(sum(jumlah)) AS jumlah
-         FROM silver.jumlah_wisatawan
-         WHERE periode_data IS NOT NULL AND toYear(periode_data) >= 2024
+         FROM gold.mart_wisman_pintu
+         WHERE granularitas = 'semesteran' AND tahun >= 2024
          GROUP BY tahun, semester, pintu ORDER BY tahun, semester"""
     )
 
@@ -75,9 +78,8 @@ def sertifikasi(k: Konteks) -> Baris:
 
 def wisnus_kota(k: Konteks) -> Baris:
     return k.q(
-        """SELECT formatDateTime(periode, '%Y-%m') AS periode, kota_tujuan AS kota, toString(sum(jumlah_perjalanan)) AS jumlah
-       FROM silver.wisnus_perjalanan_per_kota_tujuan
-       WHERE periode IS NOT NULL AND kota_tujuan IS NOT NULL
+        """SELECT periode, kota, toString(sum(jumlah)) AS jumlah
+       FROM gold.mart_wisnus
        GROUP BY periode, kota ORDER BY periode, kota"""
     )
 
@@ -85,19 +87,19 @@ def wisnus_kota(k: Konteks) -> Baris:
 def kunjungan_destinasi(k: Konteks) -> Baris:
     # sum() mengabaikan NULL dan memberi 0; NULL dipertahankan bila tak satu pun nilai dilaporkan.
     return k.q(
-        """SELECT formatDateTime(periode_data, '%Y-%m') AS periode, obyek_wisata AS destinasi, jenis_wisatawan AS jenis,
-              if(count(jumlah_kunjungan) = 0, NULL, toString(sum(jumlah_kunjungan))) AS jumlah
-       FROM silver.jumlah_kunjungan_wisatawan_ke_obyek_wisata_menurut_lokasi_di_provinsi_dki_jakarta
-       WHERE periode_data IS NOT NULL AND obyek_wisata IS NOT NULL AND jenis_wisatawan IS NOT NULL
+        """SELECT periode, destinasi, jenis_asli AS jenis,
+              if(count(jumlah) = 0, NULL, toString(sum(jumlah))) AS jumlah
+       FROM gold.mart_kunjungan_dtw
        GROUP BY periode, destinasi, jenis ORDER BY periode, destinasi"""
     )
 
 
 def pintu_bulanan(k: Konteks) -> Baris:
     return k.q(
-        """SELECT formatDateTime(periode, '%Y-%m') AS periode, pintu_masuk AS pintu, toString(sum(jumlah_kunjungan)) AS jumlah
-       FROM silver.wisman_per_pintu_masuk_bulanan_bps
-       WHERE periode IS NOT NULL
+        """SELECT concat(toString(tahun), '-', leftPad(toString(bulan_no), 2, '0')) AS periode,
+              pintu_masuk AS pintu, toString(sum(jumlah)) AS jumlah
+       FROM gold.mart_wisman_pintu
+       WHERE granularitas = 'bulanan'
        GROUP BY periode, pintu ORDER BY periode"""
     )
 
@@ -133,6 +135,32 @@ def sebaran_pelaku_dki(k: Konteks) -> Baris:
     )
 
 
-def bronze(k: Konteks, tabel: str) -> Baris:
-    """`target_wisman`, `target_kontribusi_ekraf_rpjmd`, `pdrb_ekraf_makro`, `pdrb_ekraf_subsektor`."""
-    return sq.baris_bronze_file(k, tabel)
+# PDRB/target: satu mart Gold per kebutuhan. Kunci `tabel` sengaja dipertahankan
+# supaya `service.Muat.pdrb()` dan uji palsu tidak perlu tahu bentuk SQL-nya.
+PDRB_GOLD: dict[str, str] = {
+    "target_wisman": """SELECT tahun, toString(target) AS target_wisman
+       FROM gold.mart_target_rpjmd WHERE indikator = 'wisman' ORDER BY tahun""",
+    "target_kontribusi_ekraf_rpjmd": """SELECT tahun, toString(target) AS target_kontribusi_persen
+       FROM gold.mart_target_rpjmd WHERE indikator = 'kontribusi_ekraf' ORDER BY tahun""",
+    "pdrb_ekraf_makro": """SELECT periode, toString(adhb) AS adhb_ekraf, toString(adhb_dki) AS adhb_dki,
+              toString(kontribusi) AS kontribusi, toString(adhk) AS adhk_ekraf,
+              toString(tumbuh) AS tumbuh_ekraf, toString(tumbuh_non_ekraf) AS tumbuh_non_ekraf,
+              toString(tumbuh_dki) AS tumbuh_dki
+       FROM gold.mart_pdrb_ekraf WHERE cakupan = 'makro' ORDER BY periode""",
+    "pdrb_ekraf_subsektor": """SELECT periode, subsektor, toString(adhb) AS adhb, toString(adhk) AS adhk,
+              toString(tumbuh) AS tumbuh
+       FROM gold.mart_pdrb_ekraf WHERE cakupan = 'subsektor' ORDER BY periode, urut""",
+}
+
+
+def pdrb(k: Konteks, tabel: str) -> Baris:
+    """PDRB & target RPJMD dari Gold (`gold.mart_pdrb_ekraf`, `gold.mart_target_rpjmd`).
+
+    `tabel` = kunci `PDRB_GOLD` (`target_wisman`, `target_kontribusi_ekraf_rpjmd`,
+    `pdrb_ekraf_makro`, `pdrb_ekraf_subsektor`). Nama kunci dipertahankan demi
+    kompatibilitas pemanggil; isinya bukan lagi berkas Bronze.
+    """
+    sql = PDRB_GOLD.get(tabel)
+    if sql is None:
+        raise KeyError(f"tabel PDRB tak dikenal: {tabel!r}")
+    return k.q(sql)

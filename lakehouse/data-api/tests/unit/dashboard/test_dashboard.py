@@ -287,11 +287,11 @@ def test_q21_query_gagal_data_kosong_dan_peringatan(klien, mentah, monkeypatch):
     assert ok["data"]["tahun"] and "peringatan" not in ok["meta"]
 
 
-def test_q21_tidak_berlaku_untuk_bronze_pdrb(klien, mentah, monkeypatch):
+def test_q21_tidak_berlaku_untuk_pdrb_gold(klien, mentah, monkeypatch):
     def gagal(k, tabel):
         raise Upstream("Lakehouse tidak dapat dibaca", "palsu")
 
-    monkeypatch.setattr(queries, "bronze", gagal)
+    monkeypatch.setattr(queries, "pdrb", gagal)
     assert klien.get("/v1/dashboard/pdrb-ekraf/makro").status_code == 503
 
 

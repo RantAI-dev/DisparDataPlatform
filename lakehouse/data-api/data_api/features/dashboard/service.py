@@ -111,9 +111,9 @@ class Muat:
         with ThreadPoolExecutor(len(nama)) as ex:
             return list(ex.map(satu, nama))
 
-    def bronze(self, tabel: str) -> list[dict[str, Any]]:
+    def pdrb(self, tabel: str) -> list[dict[str, Any]]:
         return self.k.cache.ambil(
-            ("dashboard", tabel), self.k.konf.cache_ttl_default, lambda: queries.bronze(self.k, tabel)
+            ("dashboard", tabel), self.k.konf.cache_ttl_default, lambda: queries.pdrb(self.k, tabel)
         )
 
 
@@ -166,7 +166,7 @@ _UBAH: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
 
 
 def _target_wisman(m: Muat) -> dict[str, int | float]:
-    return {r["tahun"]: _angka(r["target_wisman"]) for r in m.bronze("target_wisman")}
+    return {r["tahun"]: _angka(r["target_wisman"]) for r in m.pdrb("target_wisman")}
 
 
 # ── ringkasan (app/dashboard/page.tsx) ────────────────────────────────────────
@@ -174,11 +174,11 @@ def _target_wisman(m: Muat) -> dict[str, int | float]:
 
 def _makro(m: Muat) -> list[dict[str, Any]]:
     """Baris `pdrb_ekraf_makro` urut periode ("2017" … "2024", "S1 2025")."""
-    return sorted(m.bronze("pdrb_ekraf_makro"), key=lambda r: r["periode"])
+    return sorted(m.pdrb("pdrb_ekraf_makro"), key=lambda r: r["periode"])
 
 
 def _target_kontribusi(m: Muat) -> dict[str, int | float]:
-    rows = sorted(m.bronze("target_kontribusi_ekraf_rpjmd"), key=lambda r: r["tahun"])
+    rows = sorted(m.pdrb("target_kontribusi_ekraf_rpjmd"), key=lambda r: r["tahun"])
     return {r["tahun"]: _angka(r["target_kontribusi_persen"]) for r in rows}
 
 
@@ -1009,7 +1009,7 @@ def pdrb_makro(m: Muat) -> dict[str, Any]:
 
 def _subsektor(m: Muat, periode: str | None) -> tuple[list[str], str, list[dict[str, Any]]]:
     """Baris subsektor satu periode, urutan Bronze (= urutan `PDRB_SUBSEKTOR`, penentu nilai seri)."""
-    rows = m.bronze("pdrb_ekraf_subsektor")
+    rows = m.pdrb("pdrb_ekraf_subsektor")
     daftar = sorted({r["periode"] for r in rows})
     p = periode or "2024"
     if p not in daftar:
