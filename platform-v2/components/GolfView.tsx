@@ -9,7 +9,7 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 
 import { AtlasNav, LangToggle } from "@/components/atlas/AtlasNav";
 import { ExportButton } from "@/components/atlas/ExportButton";
-import { GOLF_COURSES, golfMapsUrl, type GolfCourse } from "@/lib/golf";
+import { golfMapsUrl, type GolfCourse } from "@/lib/golf";
 import { addBasemap } from "@/lib/basemap";
 import {
   type CsvColumn,
@@ -87,7 +87,7 @@ function buildPinIcon(g: GolfCourse, isSelected: boolean): L.DivIcon {
   });
 }
 
-export function GolfView() {
+export function GolfView({ courses: GOLF_COURSES }: { courses: GolfCourse[] }) {
   const [lang, setLang] = useState<Lang>(DEFAULT_LANG);
   const [city, setCity] = useState<string>("All");
   const [kind, setKind] = useState<KindFilter>("All");

@@ -4,7 +4,6 @@
  * `rows` adalah snapshot metadata, bukan hasil penghitungan per permintaan.
  */
 import { DATA_SECTIONS } from "@/lib/data-sections";
-import { SOUVENIR_SHOPS } from "@/lib/souvenir";
 
 /** Asal data mentah, untuk filter Sumber di Katalog Data. */
 export type SumberData = "sdi" | "internal" | "instansi" | "crawling";
@@ -600,7 +599,8 @@ export function secondaryDatasets(): SecondaryDataset[] {
       description: "Daftar suvenir, oleh-oleh, dan kerajinan Jakarta dengan relevansi, koordinat, dan sumber.",
       tags: ["suvenir", "oleh-oleh", "gpci", "sekunder"],
       sumber: "crawling",
-      rows: SOUVENIR_SHOPS.length,
+      // snapshot; sama dengan count(gold.mart_atlas_spasial WHERE cakupan = 'souvenir')
+      rows: 67,
       href: DATA_SECTIONS.souvenir.href,
       external: false,
     },

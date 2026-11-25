@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { AtlasNav, LangToggle } from "@/components/atlas/AtlasNav";
 import { ExportButton } from "@/components/atlas/ExportButton";
 import {
-  GCI_EVENTS,
   EVENT_CATEGORIES,
   eventStats,
   eventNeedsVerify,
@@ -38,7 +37,7 @@ function eventYear(e: GciEvent): string {
 
 const PAGE = 200;
 
-export function EventsView() {
+export function EventsView({ events: GCI_EVENTS }: { events: GciEvent[] }) {
   const [lang, setLang] = useState<Lang>(DEFAULT_LANG);
   const [cat, setCat] = useState<CatFilter>("Semua");
   const [year, setYear] = useState<YearFilter>("Semua");
@@ -56,8 +55,8 @@ export function EventsView() {
   }
 
   const stats = useMemo(
-    () => eventStats(year === "Semua" ? undefined : year),
-    [year]
+    () => eventStats(GCI_EVENTS, year === "Semua" ? undefined : year),
+    [GCI_EVENTS, year]
   );
 
   const filtered = useMemo(() => {

@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { AtlasNav, LangToggle } from "@/components/atlas/AtlasNav";
 import { ExportButton } from "@/components/atlas/ExportButton";
 import {
-  GCI_RESTAURANTS,
   TIER_ORDER,
   CITY_ORDER,
   gciMapsUrl,
@@ -41,7 +40,7 @@ function fmtRating(r?: number): string {
   return r.toFixed(1).replace(".", ",");
 }
 
-export function GciView() {
+export function GciView({ restaurants }: { restaurants: GciRestaurant[] }) {
   const [lang, setLang] = useState<Lang>(DEFAULT_LANG);
   const [tier, setTier] = useState<TierFilter>("Semua");
   const [city, setCity] = useState<string>("Semua");
@@ -62,16 +61,16 @@ export function GciView() {
     } catch {}
   }
 
-  const stats = useMemo(() => gciStats(), []);
+  const stats = useMemo(() => gciStats(restaurants), [restaurants]);
 
   const cityOptions = useMemo(() => {
-    const present = new Set(GCI_RESTAURANTS.map((r) => r.city));
+    const present = new Set(restaurants.map((r) => r.city));
     return ["Semua", ...CITY_ORDER.filter((c) => present.has(c))];
-  }, []);
+  }, [restaurants]);
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return GCI_RESTAURANTS.filter((r) => {
+    return restaurants.filter((r) => {
       if (tier !== "Semua" && r.tier !== tier) return false;
       if (city !== "Semua" && r.city !== city) return false;
       if (src === "Ada rating" && r.rating === undefined) return false;
@@ -85,7 +84,7 @@ export function GciView() {
         return false;
       return true;
     });
-  }, [tier, city, src, q]);
+  }, [restaurants, tier, city, src, q]);
 
   // Reset jumlah baris yang ditampilkan setiap filter berubah.
   useEffect(() => {
@@ -229,7 +228,7 @@ export function GciView() {
           />
 
           <span className="ml-auto atlas-mono text-ink-muted-48">
-            {filtered.length}/{GCI_RESTAURANTS.length} entri
+            {filtered.length}/{restaurants.length} entri
           </span>
           <label
             className="flex items-center gap-1.5 apple-caption text-ink-muted-80 cursor-pointer select-none"

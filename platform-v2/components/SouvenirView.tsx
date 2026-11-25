@@ -18,7 +18,6 @@ import { useMemo, useState } from "react";
 import { AtlasNav } from "@/components/atlas/AtlasNav";
 import { ExportButton } from "@/components/atlas/ExportButton";
 import {
-  SOUVENIR_SHOPS,
   souvenirEmbedUrl,
   souvenirMapsUrl,
   souvenirProducts,
@@ -251,7 +250,7 @@ function Card({ s }: { s: SouvenirShop }) {
   );
 }
 
-export function SouvenirView() {
+export function SouvenirView({ shops: SOUVENIR_SHOPS }: { shops: SouvenirShop[] }) {
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All");
   const [product, setProduct] = useState("All");
@@ -265,7 +264,7 @@ export function SouvenirView() {
     );
     return ["All", ...[...set].sort()];
   }, []);
-  const productOptions = useMemo(() => ["All", ...souvenirProducts()], []);
+  const productOptions = useMemo(() => ["All", ...souvenirProducts(SOUVENIR_SHOPS)], [SOUVENIR_SHOPS]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

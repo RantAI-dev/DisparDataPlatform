@@ -18,7 +18,6 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import { AtlasNav } from "@/components/atlas/AtlasNav";
 import { addBasemap } from "@/lib/basemap";
 import {
-  SOUVENIR_SHOPS,
   souvenirMapsUrl,
   souvenirProducts,
   type SouvenirShop,
@@ -144,7 +143,7 @@ function MiniSelect({
   );
 }
 
-export function SouvenirMapView() {
+export function SouvenirMapView({ shops: SOUVENIR_SHOPS }: { shops: SouvenirShop[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const clusterRef = useRef<L.LayerGroup | null>(null);
@@ -159,7 +158,7 @@ export function SouvenirMapView() {
     );
     return ["All", ...[...set].sort()];
   }, []);
-  const productOptions = useMemo(() => ["All", ...souvenirProducts()], []);
+  const productOptions = useMemo(() => ["All", ...souvenirProducts(SOUVENIR_SHOPS)], [SOUVENIR_SHOPS]);
 
   const mapped = useMemo(
     () =>

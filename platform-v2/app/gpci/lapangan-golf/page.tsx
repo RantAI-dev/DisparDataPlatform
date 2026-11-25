@@ -1,12 +1,8 @@
-"use client";
+import { GolfClient } from "@/components/atlas/ClientViews";
+import { golfData } from "@/lib/gold/atlas";
 
-import dynamic from "next/dynamic";
+export const dynamic = "force-dynamic";
 
-const View = dynamic(() => import("@/components/GolfView").then((m) => m.GolfView), {
-  ssr: false,
-  loading: () => <main className="min-h-screen bg-paper px-6 py-8"><p role="status">Memuat data…</p></main>,
-});
-
-export default function GolfPage() {
-  return <View />;
+export default async function Page() {
+  return <GolfClient courses={await golfData()} />;
 }

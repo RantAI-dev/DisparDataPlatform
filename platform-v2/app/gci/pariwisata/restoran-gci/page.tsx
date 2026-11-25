@@ -1,12 +1,9 @@
-"use client";
+import { GciClient } from "@/components/atlas/ClientViews";
+import { gciData } from "@/lib/gold/atlas";
 
-import dynamic from "next/dynamic";
+export const dynamic = "force-dynamic";
 
-const View = dynamic(() => import("@/components/GciView").then((m) => m.GciView), {
-  ssr: false,
-  loading: () => <main className="min-h-screen bg-paper px-6 py-8"><p role="status">Memuat data…</p></main>,
-});
-
-export default function RestoranGciPage() {
-  return <View />;
+export default async function Page() {
+  const { restaurants } = await gciData();
+  return <GciClient restaurants={restaurants} />;
 }

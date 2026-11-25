@@ -24,10 +24,9 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import { addBasemap } from "@/lib/basemap";
 import { GMTI_META } from "@/lib/gmti-data";
 import { idNum } from "@/lib/gmti";
-import { hasSpatialCoordinates, MUSLIM_CATEGORIES, SPATIAL_CATEGORIES, SPATIAL_POINTS, spatialCity, type SpatialCategory, type SpatialPoint } from "@/lib/spatial";
+import { hasSpatialCoordinates, MUSLIM_CATEGORIES, SPATIAL_CATEGORIES, spatialCity, type SpatialCategory, type SpatialPoint } from "@/lib/spatial";
 
 const CATEGORIES = Object.keys(SPATIAL_CATEGORIES) as SpatialCategory[];
-const POINTS = SPATIAL_POINTS.filter(hasSpatialCoordinates);
 
 type IconDefaultProto = L.Icon.Default & { _getIconUrl?: unknown };
 delete (L.Icon.Default.prototype as IconDefaultProto)._getIconUrl;
@@ -149,7 +148,8 @@ function popupHTML(p: SpatialPoint): string {
   </div>`;
 }
 
-export function GmtiMapView() {
+export function GmtiMapView({ points: titikDasar }: { points: SpatialPoint[] }) {
+  const POINTS = useMemo(() => titikDasar.filter(hasSpatialCoordinates), [titikDasar]);
   const mainRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
@@ -181,7 +181,7 @@ export function GmtiMapView() {
       seen.add(key);
       return true;
     })];
-  }, [extraPoints]);
+  }, [POINTS, extraPoints]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSearch(query), 180);

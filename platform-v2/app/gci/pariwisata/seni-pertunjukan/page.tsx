@@ -18,7 +18,7 @@ import { LineTrend } from "@/components/charts/LineTrend";
 import { TahunFilter } from "@/components/pariwisata/TahunFilter";
 import { VenueMapClient } from "@/components/pariwisata/VenueMapClient";
 import type { Venue } from "@/components/pariwisata/VenueMap";
-import seniVenues from "@/lib/pariwisata/seni-venues.json";
+import { seniData } from "@/lib/gold/atlas";
 
 // Render live dari DB tiap request (build image tanpa DB) — hindari SSG kosong.
 export const dynamic = "force-dynamic";
@@ -60,13 +60,14 @@ export default async function SeniPertunjukanPage({
     }
   };
 
-  const [artisRaw, seniAll, pen, ev1119, rekom, penyelAll] = await Promise.all([
+  const [artisRaw, seniAll, pen, ev1119, rekom, penyelAll, seniVenues] = await Promise.all([
     safe("artis-top-global-chart"),
     safe("data-seni-pertunjukan-dan-visual"),
     safe(PENDUKUNG[0].slug),
     safe(PENDUKUNG[1].slug),
     safe(PENDUKUNG[2].slug),
     safe("jumlah-penyelenggaraan-event"),
+    seniData(),
   ]);
   const artis = artisRaw as ArtisRow[];
 

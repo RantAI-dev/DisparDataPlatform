@@ -1,12 +1,11 @@
-"use client";
+import { SpatialClient } from "@/components/atlas/ClientViews";
+import { titikAtlasData } from "@/lib/gold/atlas";
+import { titikAtlas, titikGmti, type SpatialPoint } from "@/lib/spatial";
 
-import dynamic from "next/dynamic";
+export const dynamic = "force-dynamic";
 
-const SpatialMap = dynamic(() => import("@/components/GmtiMapView").then((m) => m.GmtiMapView), {
-  ssr: false,
-  loading: () => <main className="min-h-screen bg-paper px-6 py-8"><p role="status">Memuat peta Spatial…</p></main>,
-});
-
-export default function SpatialPage() {
-  return <SpatialMap />;
+export default async function Page() {
+  const sumber = await titikAtlasData();
+  const points: SpatialPoint[] = [...titikAtlas(sumber), ...titikGmti()];
+  return <SpatialClient points={points} />;
 }

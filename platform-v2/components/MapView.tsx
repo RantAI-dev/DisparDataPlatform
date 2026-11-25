@@ -9,7 +9,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 
-import { RESTAURANTS, type Restaurant, googleMapsUrl } from "@/lib/restaurants";
+import { type Restaurant, googleMapsUrl } from "@/lib/restaurants";
 import { addBasemap } from "@/lib/basemap";
 import {
   DEFAULT_LANG,
@@ -81,7 +81,7 @@ function popupHTML(r: Restaurant, t: (k: string) => string): string {
   </div>`;
 }
 
-export function MapView() {
+export function MapView({ restaurants: RESTAURANTS }: { restaurants: Restaurant[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   // ESM markercluster doesn't ship its own type; cast as any at the use site.

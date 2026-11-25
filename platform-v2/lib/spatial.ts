@@ -1,11 +1,10 @@
-import { GCI_RESTAURANTS } from "@/lib/gci";
-import { RESTAURANTS } from "@/lib/restaurants";
-import { GOLF_COURSES } from "@/lib/golf";
-import { SOUVENIR_SHOPS } from "@/lib/souvenir";
 import { GMTI_PLACES } from "@/lib/gmti-data";
 import { DATA_SECTIONS } from "@/lib/data-sections";
 import { PILLAR_COLOR, PILLAR_LABEL } from "@/lib/gmti";
-import SENI_VENUES from "@/lib/pariwisata/seni-venues.json";
+import type { GciRestaurant } from "@/lib/gci";
+import type { Restaurant } from "@/lib/restaurants";
+import type { GolfCourse } from "@/lib/golf";
+import type { SouvenirShop } from "@/lib/souvenir";
 
 export const SPATIAL_CATEGORIES = {
   gci: { label: "Restoran GCI", color: "#ed6b23", icon: '<path d="M4 3v6m3-6v6M4 6h3M5.5 9v12M16 3c-3 3-3 7 0 7h2V3m0 7v11"/>' },
@@ -48,15 +47,47 @@ export function spatialCity(value: string): string {
   return names[city] ?? city.replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-/** Gunakan sumber yang sama dengan daftar; jangan membuat koordinat pengganti. */
-export const SPATIAL_POINTS: SpatialPoint[] = [
-  ...GCI_RESTAURANTS.map((r): SpatialPoint => ({ id: `gci-${r.id}`, name: r.name, category: "gci", city: spatialCity(r.city), address: r.address ?? r.area, lat: r.lat, lng: r.lng, href: DATA_SECTIONS.gci.href })),
-  ...RESTAURANTS.map((r): SpatialPoint => ({ id: `restaurants-${r.id}`, name: r.name, category: "restaurants", city: spatialCity(r.city), address: r.address ?? r.area, lat: r.lat, lng: r.lng, href: DATA_SECTIONS.restaurants.href })),
-  ...GOLF_COURSES.map((r): SpatialPoint => ({ id: `golf-${r.id}`, name: r.name, category: "golf", city: spatialCity(r.city), address: r.address ?? r.area, lat: r.lat, lng: r.lng, href: DATA_SECTIONS.golf.href })),
-  ...SOUVENIR_SHOPS.map((r): SpatialPoint => ({ id: `souvenir-${r.id}`, name: r.name, category: "souvenir", city: spatialCity(r.city ?? ""), address: r.address ?? "", lat: r.lat, lng: r.lng, href: DATA_SECTIONS.souvenir.href })),
-  ...SENI_VENUES.map((r, i): SpatialPoint => ({ id: `budaya-${i}`, name: r.venue, category: "budaya", city: spatialCity(r.wilayah), address: r.address, lat: r.lat ?? undefined, lng: r.lon ?? undefined, href: DATA_SECTIONS.pertunjukan.href })),
-  ...GMTI_PLACES.map((r): SpatialPoint => ({ id: `gmti-${r.id}`, name: r.name, category: r.pillar, city: spatialCity(r.city ?? ""), address: r.address ?? "", lat: r.lat, lng: r.lon, href: r.href ?? "/gmti", kind: r.kind, cert: r.cert })),
-];
+/** Venue seni dari `lib/pariwisata/seni-venues.json` (sekarang `gold.mart_event_mice`). */
+export type SeniVenue = {
+  venue: string;
+  wilayah: string;
+  address: string;
+  lat?: number | null;
+  lon?: number | null;
+};
+
+/** Lapisan titik statis atlas dari Gold; urutan sama dengan `SPATIAL_POINTS` lama. */
+export function titikAtlas(sumber: {
+  gci: GciRestaurant[];
+  restoran: Restaurant[];
+  golf: GolfCourse[];
+  souvenir: SouvenirShop[];
+  seni: SeniVenue[];
+}): SpatialPoint[] {
+  return [
+    ...sumber.gci.map((r): SpatialPoint => ({ id: `gci-${r.id}`, name: r.name, category: "gci", city: spatialCity(r.city), address: r.address ?? r.area, lat: r.lat, lng: r.lng, href: DATA_SECTIONS.gci.href })),
+    ...sumber.restoran.map((r): SpatialPoint => ({ id: `restaurants-${r.id}`, name: r.name, category: "restaurants", city: spatialCity(r.city), address: r.address ?? r.area, lat: r.lat, lng: r.lng, href: DATA_SECTIONS.restaurants.href })),
+    ...sumber.golf.map((r): SpatialPoint => ({ id: `golf-${r.id}`, name: r.name, category: "golf", city: spatialCity(r.city), address: r.address ?? r.area, lat: r.lat, lng: r.lng, href: DATA_SECTIONS.golf.href })),
+    ...sumber.souvenir.map((r): SpatialPoint => ({ id: `souvenir-${r.id}`, name: r.name, category: "souvenir", city: spatialCity(r.city ?? ""), address: r.address ?? "", lat: r.lat, lng: r.lng, href: DATA_SECTIONS.souvenir.href })),
+    ...sumber.seni.map((r, i): SpatialPoint => ({ id: `budaya-${i}`, name: r.venue, category: "budaya", city: spatialCity(r.wilayah), address: r.address, lat: r.lat ?? undefined, lng: r.lon ?? undefined, href: DATA_SECTIONS.pertunjukan.href })),
+  ];
+}
+
+/** Titik GMTI statis (sementara masih dari `lib/gmti-data.ts`). */
+export function titikGmti(): SpatialPoint[] {
+  return GMTI_PLACES.map((r): SpatialPoint => ({
+    id: `gmti-${r.id}`,
+    name: r.name,
+    category: r.pillar,
+    city: spatialCity(r.city ?? ""),
+    address: r.address ?? "",
+    lat: r.lat,
+    lng: r.lon,
+    href: r.href ?? "/gmti",
+    kind: r.kind,
+    cert: r.cert,
+  }));
+}
 
 export function spatialCategory(slug: string): SpatialCategory {
   if (/masjid|musala|mushalla|ibadah/.test(slug)) return "ibadah";
