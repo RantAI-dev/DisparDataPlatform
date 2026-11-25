@@ -231,7 +231,9 @@ def _ts_stat(path: str, wajib: str | None = None) -> str | None:
     if lokal.is_file():
         kandidat.append(lokal.read_text(encoding="utf-8"))
     for ref in ("HEAD", "origin/main"):
-        r = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:{path}"], capture_output=True, text=True)
+        r = subprocess.run(
+            ["git", "-C", str(ROOT), "show", f"{ref}:{path}"], capture_output=True, text=True, check=False
+        )
         kandidat.append(r.stdout if r.returncode == 0 else None)
     for teks in kandidat:
         if not teks:
@@ -243,7 +245,7 @@ def _ts_stat(path: str, wajib: str | None = None) -> str | None:
 
 def _json_dari_ts(teks: str, nama: str):
     """Ambil nilai JSON di `export const <nama>[...] = ... as const;`."""
-    m = re.search(rf"export const {nama}\b[^=]*= (.*?);\n", teks, re.S)
+    m = re.search(rf"export const {nama}\b[^=]*= (.*?);\n", teks, re.DOTALL)
     if not m:
         return None
     body = re.sub(r"\s*as const$", "", m.group(1).strip())

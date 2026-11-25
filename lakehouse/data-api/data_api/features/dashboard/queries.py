@@ -13,7 +13,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from data_api.shared import queries as sq
 from data_api.shared.konteks import Konteks
 
 Baris = list[dict[str, Any]]

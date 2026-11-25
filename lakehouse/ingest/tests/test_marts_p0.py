@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REPO = ROOT.parent
 sys.path.insert(0, str(REPO))
 
-from lakehouse.transform import marts_p0  # noqa: E402
+from lakehouse.transform import marts_p0
 
 SQL_DIM = ROOT / "clickhouse/sql/25-dim-fase1.sql"
 # Tabel yang tidak boleh dibaca mart Gold: Bronze mentah, katalog Iceberg, mart
