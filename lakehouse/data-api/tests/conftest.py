@@ -99,6 +99,7 @@ BRONZE_FILE = {
 GOLD = {
     ("mart_gmti", "kategori = 'ibadah'"): 8331,
     ("mart_gmti", "kategori = 'tempat'"): 1105,
+    ("mart_akomodasi", "cakupan = 'registri'"): 120,
 }
 INDIKATOR = [
     {

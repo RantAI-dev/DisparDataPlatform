@@ -499,4 +499,4 @@ tags = ["hotel", "akomodasi", "bps", "sekunder"]
 sumber = "sdi"
 href = "/gpci/hotel"
 external = false
-hitung = "bronze_file:hotel_registri"
+hitung = "gold:hotel_registri"
