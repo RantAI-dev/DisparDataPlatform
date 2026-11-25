@@ -20,7 +20,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from paritas_fase1 import bandingkan, baris, klien  # noqa: E402  (skrip sebelah)
+from paritas_fase1 import (  # noqa: E402  (skrip sebelah)
+    _json_dari_ts,
+    _ts_stat,
+    bandingkan,
+    baris,
+    klien,
+)
 
 # ── Pemeriksaan ─────────────────────────────────────────────────────────────
 # (nama, keterangan sumber lama, SQL lama, SQL baru, indeks kolom angka)
@@ -82,6 +88,17 @@ PEMERIKSAAN: list[tuple[str, str, str, str, tuple[int, ...]]] = [
         """SELECT tahun, bidang, toString(jumlah) FROM gold.mart_sertifikasi_sdm""",
         (0, 2),
     ),
+    # 2.1.1 Akomodasi — `/v1/hotel-scraped` dulu membaca snapshot Bronze.
+    (
+        "mart_hotel_scraped",
+        "lake.bronze_file.booking_hotel_2026_09_15 (/v1/hotel-scraped)",
+        """SELECT hotel_id, toString(checkin), toString(scraped_at), toString(price_idr),
+                  toString(toFloat32OrNull(review_score))
+           FROM lake.`bronze_file.booking_hotel_2026_09_15`""",
+        """SELECT hotel_id, checkin, scraped_at, toString(price_idr), toString(review_score)
+           FROM gold.mart_hotel_scraped""",
+        (2, 3, 4),
+    ),
     # 2.1.5 GMTI — `/v1/gmti/*` & `/v1/spasial` dulu membaca `lake.bronze_file.gmti_*`.
     (
         "mart_gmti/ibadah",
@@ -127,6 +144,69 @@ PEMERIKSAAN: list[tuple[str, str, str, str, tuple[int, ...]]] = [
 ]
 
 
+def paritas_ts(ch, detail: bool) -> list[dict]:
+    """Bandingkan mart P1 dengan berkas TS statis yang dipensiunkan Fase 2.
+
+    `lib/hotel.ts` (~61 KB) dihapus setelah `/gpci/hotel` membaca
+    `gold.mart_akomodasi`; pembandingnya dibaca dari revisi git terakhir yang
+    masih memuat berkas itu (`_ts_stat` → worktree/HEAD/origin/main).
+    """
+    hasil: list[dict] = []
+    TS_HOTEL = "platform-v2/lib/hotel.ts"
+    teks = _ts_stat(TS_HOTEL, wajib="HOTEL_REGISTRY")
+    if teks is None:
+        hasil.append(
+            {
+                "nama": "hotel.ts statis",
+                "sumber": "berkas tidak ditemukan",
+                "baris_lama": 0,
+                "baris_baru": 0,
+                "selisih": -1,
+                "contoh": ["tidak dapat membaca berkas TS"],
+            }
+        )
+        return hasil
+
+    reg = _json_dari_ts(teks, "HOTEL_REGISTRY") or []
+    kiri = [
+        (
+            r["nama"],
+            r["jenis_usaha"],
+            r["golongan"],
+            str(r["kamar"]),
+            r["alamat"],
+            r["wilayah"],
+            r["periode"],
+        )
+        for r in reg
+    ]
+    kanan = baris(
+        ch,
+        """SELECT nama, jenis_usaha, golongan, toString(kamar), alamat, wilayah, periode
+           FROM gold.mart_akomodasi WHERE cakupan = 'registri'""",
+    )
+    hasil.append(bandingkan("HOTEL_REGISTRY (TS) vs mart", TS_HOTEL, kiri, kanan, (3,), detail))
+
+    tpk = _json_dari_ts(teks, "HOTEL_TPK") or []
+    kiri = [(r["periode"], r["bintang"], str(r["nilai"])) for r in tpk]
+    kanan = baris(
+        ch,
+        """SELECT periode, bintang, toString(nilai)
+           FROM gold.mart_akomodasi WHERE cakupan = 'tpk'""",
+    )
+    hasil.append(bandingkan("HOTEL_TPK (TS) vs mart", TS_HOTEL, kiri, kanan, (2,), detail))
+
+    los = _json_dari_ts(teks, "HOTEL_LOS") or []
+    kiri = [(r["periode"], r["bintang"], r["tamu"], str(r["nilai"])) for r in los]
+    kanan = baris(
+        ch,
+        """SELECT periode, bintang, tamu, toString(nilai)
+           FROM gold.mart_akomodasi WHERE cakupan = 'los'""",
+    )
+    hasil.append(bandingkan("HOTEL_LOS (TS) vs mart", TS_HOTEL, kiri, kanan, (3,), detail))
+    return hasil
+
+
 def main() -> int:
     detail = "--detail" in sys.argv
     ch = klien()
@@ -134,6 +214,7 @@ def main() -> int:
         bandingkan(n, s, baris(ch, lama), baris(ch, baru), angka, detail)
         for n, s, lama, baru, angka in PEMERIKSAAN
     ]
+    hasil += paritas_ts(ch, detail)
 
     gagal = 0
     lebar = max(len(h["nama"]) for h in hasil)

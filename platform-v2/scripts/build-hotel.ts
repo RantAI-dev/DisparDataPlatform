@@ -11,7 +11,9 @@
  *
  * Output:
  *   - platform/data/hotel-jakarta.json  (gold datamart; siap di-load ke lakehouse)
- *   - platform/lib/hotel.ts             (embed + helper untuk view Atlas)
+ *
+ * Sejak Fase 2 Medallion embed TS (`lib/hotel.ts`) dipensiunkan: halaman
+ * `/gpci/hotel` membaca `gold.mart_akomodasi` lewat halaman server.
  *
  *   npx tsx scripts/build-hotel.ts
  */
@@ -148,39 +150,6 @@ async function main() {
     JSON.stringify({ meta, registry, tpk, los }, null, 2) + "\n"
   );
 
-  const ts = `/**
- * Hotel & Akomodasi DKI Jakarta — datamart GOLD dari data RESMI (Satu Data
- * Jakarta / BPS). Dibangun oleh scripts/build-hotel.ts — JANGAN edit manual.
- *
- * TANPA scraping OTA: supply (jumlah usaha & kamar per hotel), okupansi TPK
- * bulanan per klasifikasi bintang, dan Lama Menginap (LoS) Wisman/Wisnus.
- */
-
-export type HotelRow = {
-  nama: string;
-  jenis_usaha: string;
-  golongan: string;
-  kamar: number;
-  alamat: string;
-  wilayah: string;
-  periode: string;
-};
-export type TpkRow = { periode: string; bintang: string; nilai: number };
-export type LosRow = { periode: string; bintang: string; tamu: string; nilai: number };
-
-export const HOTEL_META = ${JSON.stringify(meta, null, 2)} as const;
-export const HOTEL_REGISTRY: HotelRow[] = ${JSON.stringify(registry)};
-export const HOTEL_TPK: TpkRow[] = ${JSON.stringify(tpk)};
-export const HOTEL_LOS: LosRow[] = ${JSON.stringify(los)};
-
-export function hotelWilayahList(): string[] {
-  return [...new Set(HOTEL_REGISTRY.map((h) => h.wilayah).filter(Boolean))].sort();
-}
-export function hotelGolonganList(): string[] {
-  return [...new Set(HOTEL_REGISTRY.map((h) => h.golongan).filter(Boolean))].sort();
-}
-`;
-  writeFileSync(join(process.cwd(), "lib", "hotel.ts"), ts);
 
   console.log("hotel gold dibangun:");
   console.log("  registry:", registry.length, "hotel · total kamar", meta.totals.rooms, "· periode", recLatest);

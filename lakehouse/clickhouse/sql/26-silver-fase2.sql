@@ -39,3 +39,17 @@ SELECT
     cert,
     note
 FROM lake.`bronze_file.gmti_tempat`;
+-- Snapshot scraping OTA (Booking POC). `silver.booking_hotel_2026_09_15` sudah
+-- mengetik `scraped_at` menjadi Date sehingga jam snapshot hilang; kontrak
+-- `/v1/hotel-scraped` memilih snapshot terakhir per (checkin, hotel_id) dan
+-- membandingkan waktunya, jadi jam harus utuh. View ini mempertahankan teks
+-- Bronze apa adanya; pengetikan angka tetap dilakukan mart Gold.
+CREATE OR REPLACE VIEW silver.ent_hotel_scraped AS
+SELECT
+    hotel_id, hotel_name, hotel_url, address, city, country,
+    latitude, longitude, distance_km, star_rating,
+    review_score, review_label, review_count, price_idr,
+    price_currency, price_raw, rooms_left, total_room_types,
+    is_available, room_types_json, checkin, checkout, adults,
+    scraped_at, source
+FROM lake.`bronze_file.booking_hotel_2026_09_15`;

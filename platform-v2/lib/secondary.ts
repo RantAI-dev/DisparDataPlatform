@@ -5,7 +5,6 @@
  */
 import { DATA_SECTIONS } from "@/lib/data-sections";
 import { SOUVENIR_SHOPS } from "@/lib/souvenir";
-import { HOTEL_META } from "@/lib/hotel";
 
 /** Asal data mentah, untuk filter Sumber di Katalog Data. */
 export type SumberData = "sdi" | "internal" | "instansi" | "crawling";
@@ -611,7 +610,8 @@ export function secondaryDatasets(): SecondaryDataset[] {
       description: "Pasokan kamar, tingkat penghunian, dan lama menginap dari data resmi Satu Data Jakarta / BPS.",
       tags: ["hotel", "akomodasi", "bps", "sekunder"],
       sumber: "sdi",
-      rows: HOTEL_META.totals.hotels,
+      // Snapshot jumlah hotel terdata (dulu `HOTEL_META.totals.hotels`; kini `gold.mart_akomodasi`).
+      rows: 120,
       href: DATA_SECTIONS.hotel.href,
       external: false,
     },

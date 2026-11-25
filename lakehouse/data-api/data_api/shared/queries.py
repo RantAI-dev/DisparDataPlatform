@@ -69,7 +69,7 @@ def baris_mart(
     tabel: str,
     kolom: tuple[tuple[str, str], ...],
     saring: str = "",
-    urut: str = "urut",
+    urut: tuple[str, ...] = ("urut",),
 ) -> str:
     """SELECT baris mart Gold dalam bentuk kolom lama (`shared/gold.MART`).
 
@@ -78,7 +78,8 @@ def baris_mart(
     """
     pilih = ", ".join(f"{ident(asal)}" if asal == nama else f"{ident(asal)} AS {ident(nama)}" for asal, nama in kolom)
     where = f" WHERE {saring}" if saring else ""
-    return f"SELECT {pilih} FROM gold.{ident(tabel)}{where} ORDER BY {ident(urut)}"
+    kunci = ", ".join(ident(u) for u in urut)
+    return f"SELECT {pilih} FROM gold.{ident(tabel)}{where} ORDER BY {kunci}"
 
 
 def jumlah_mart(tabel: str, saring: str = "") -> str:

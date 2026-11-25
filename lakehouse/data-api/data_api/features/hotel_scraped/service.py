@@ -1,4 +1,4 @@
-"""Data `/scraped-hotels` (KONTRAK §2.5, SPEC P5)."""
+"""Data `/scraped-hotels` (KONTRAK §2.5, SPEC P5) dari `gold.mart_hotel_scraped`."""
 
 from __future__ import annotations
 
@@ -15,5 +15,5 @@ def hotel_scraped(k: Konteks, limit: int) -> dict:
     return k.cache.ambil(
         ("hotel-scraped", limit),
         k.konf.cache_ttl_default,
-        lambda: angka_js(logika.hotel_scraped(lake.baris_bronze(k, TABEL), limit)),
+        lambda: angka_js(logika.hotel_scraped(lake.baris_gold(k, TABEL), limit)),
     )

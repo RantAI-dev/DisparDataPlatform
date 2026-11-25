@@ -30,10 +30,73 @@ class Mart:
     # (kolom mart, nama kolom lama)
     kolom: tuple[tuple[str, str], ...]
     saring: str = ""
-    urut: str = "urut"
+    urut: tuple[str, ...] = ("urut",)
 
 
 MART: dict[str, Mart] = {
+    # ── Akomodasi (2.1.1) ───────────────────────────────────────────────────
+    "hotel_registri": Mart(
+        "mart_akomodasi",
+        (
+            ("nama", "nama"),
+            ("jenis_usaha", "jenis_usaha"),
+            ("golongan", "golongan"),
+            ("kamar", "kamar"),
+            ("alamat", "alamat"),
+            ("wilayah", "wilayah"),
+            ("periode", "periode"),
+        ),
+        saring="cakupan = 'registri'",
+    ),
+    "hotel_tpk": Mart(
+        "mart_akomodasi",
+        (
+            ("periode", "periode"),
+            ("bintang", "bintang"),
+            ("nilai", "nilai"),
+        ),
+        saring="cakupan = 'tpk'",
+    ),
+    "hotel_los": Mart(
+        "mart_akomodasi",
+        (
+            ("periode", "periode"),
+            ("bintang", "bintang"),
+            ("tamu", "tamu"),
+            ("nilai", "nilai"),
+        ),
+        saring="cakupan = 'los'",
+    ),
+    "booking_hotel_2026_09_15": Mart(
+        "mart_hotel_scraped",
+        (
+            ("hotel_id", "hotel_id"),
+            ("hotel_name", "hotel_name"),
+            ("hotel_url", "hotel_url"),
+            ("address", "address"),
+            ("city", "city"),
+            ("country", "country"),
+            ("latitude", "latitude"),
+            ("longitude", "longitude"),
+            ("distance_km", "distance_km"),
+            ("star_rating", "star_rating"),
+            ("review_score", "review_score"),
+            ("review_label", "review_label"),
+            ("review_count", "review_count"),
+            ("price_idr", "price_idr"),
+            ("price_currency", "price_currency"),
+            ("price_raw", "price_raw"),
+            ("rooms_left", "rooms_left"),
+            ("total_room_types", "total_room_types"),
+            ("is_available", "is_available"),
+            ("room_types_json", "room_types_json"),
+            ("checkin", "checkin"),
+            ("checkout", "checkout"),
+            ("adults", "adults"),
+            ("scraped_at", "scraped_at"),
+            ("source", "source"),
+        ),
+    ),
     # ── GMTI (2.1.5) ────────────────────────────────────────────────────────
     "gmti_ibadah": Mart(
         "mart_gmti",

@@ -1,4 +1,8 @@
-"""Data enam subhalaman atlas (KONTRAK §2.4): baca Bronze lalu jalankan logika port platform-v2."""
+"""Data enam subhalaman atlas (KONTRAK §2.4): baca Gold lalu jalankan logika port platform-v2.
+
+Sumber halaman hotel: `gold.mart_akomodasi` (cakupan registri/tpk/los). Subhalaman
+lain masih membaca Bronze sampai martnya dibangun (sisa Fase 2).
+"""
 
 from __future__ import annotations
 
@@ -40,4 +44,4 @@ def suvenir(k: Konteks) -> dict:
 
 
 def hotel(k: Konteks) -> dict:
-    return _cache(k, ("hotel",), lambda: logika.hotel(*(lake.baris_bronze(k, t) for t in HOTEL)))
+    return _cache(k, ("hotel",), lambda: logika.hotel(*(lake.baris_gold(k, t) for t in HOTEL)))

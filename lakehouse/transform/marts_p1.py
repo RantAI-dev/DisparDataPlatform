@@ -124,6 +124,153 @@ FROM (
 WHERE bidang IS NOT NULL
 GROUP BY tahun, bidang""",
     },
+    # ── 2.1.1 Akomodasi ────────────────────────────────────────────────────
+    # Satu mart tiga cakupan, mengikuti pola `mart_pdrb_ekraf`:
+    #   registri — daftar usaha & kamar hotel (satu baris per hotel)
+    #   tpk      — tingkat penghunian kamar bulanan per klasifikasi bintang
+    #   los      — rata-rata lama menginap bulanan per bintang × jenis tamu
+    # Ketiganya dipakai satu halaman (`/gpci/hotel`) dan satu formatter waktu
+    # (`periode` = YYYYMM), jadi digabung; baris tidak boleh dijumlahkan lintas
+    # cakupan (satuan berbeda: hotel vs persen vs malam).
+    "mart_akomodasi": {
+        "kolom": """
+    cakupan    String,
+    urut       UInt32,
+    periode    String,
+    nama       String,
+    alamat     String,
+    wilayah    String,
+    jenis_usaha String,
+    golongan   String,
+    kamar      UInt32,
+    bintang    String,
+    tamu       String,
+    nilai      Nullable(Float64)""",
+        "order_by": "cakupan, urut",
+        "select": """
+SELECT
+    'registri'                                        AS cakupan,
+    _urut                                             AS urut,
+    formatDateTime(periode, '%Y%m')                   AS periode,
+    coalesce(nama, '')                                AS nama,
+    coalesce(alamat, '')                              AS alamat,
+    coalesce(wilayah, '')                             AS wilayah,
+    coalesce(jenis_usaha, '')                         AS jenis_usaha,
+    coalesce(golongan, '')                            AS golongan,
+    toUInt32(coalesce(kamar, 0))                      AS kamar,
+    ''                                                AS bintang,
+    ''                                                AS tamu,
+    CAST(NULL, 'Nullable(Float64)')                   AS nilai
+FROM (
+    SELECT *, rowNumberInAllBlocks() AS _urut
+    FROM silver.hotel_registri
+    SETTINGS max_threads = 1
+)
+WHERE periode IS NOT NULL
+
+UNION ALL
+
+SELECT
+    'tpk'                                             AS cakupan,
+    _urut                                             AS urut,
+    formatDateTime(periode, '%Y%m')                   AS periode,
+    ''                                                AS nama,
+    ''                                                AS alamat,
+    ''                                                AS wilayah,
+    ''                                                AS jenis_usaha,
+    ''                                                AS golongan,
+    toUInt32(0)                                       AS kamar,
+    coalesce(bintang, '')                             AS bintang,
+    ''                                                AS tamu,
+    nilai                                             AS nilai
+FROM (
+    SELECT *, rowNumberInAllBlocks() AS _urut
+    FROM silver.hotel_tpk
+    SETTINGS max_threads = 1
+)
+WHERE periode IS NOT NULL
+
+UNION ALL
+
+SELECT
+    'los'                                             AS cakupan,
+    _urut                                             AS urut,
+    formatDateTime(periode, '%Y%m')                   AS periode,
+    ''                                                AS nama,
+    ''                                                AS alamat,
+    ''                                                AS wilayah,
+    ''                                                AS jenis_usaha,
+    ''                                                AS golongan,
+    toUInt32(0)                                       AS kamar,
+    coalesce(bintang, '')                             AS bintang,
+    coalesce(tamu, '')                                AS tamu,
+    nilai                                             AS nilai
+FROM (
+    SELECT *, rowNumberInAllBlocks() AS _urut
+    FROM silver.hotel_los
+    SETTINGS max_threads = 1
+)
+WHERE periode IS NOT NULL""",
+    },
+    # Snapshot scraping OTA (Booking POC) — satu baris per hotel × tanggal
+    # checkin. Dipisah dari `mart_akomodasi` karena sumbernya crawl, bukan
+    # statistik resmi, dan bentuk kolomnya mengikuti tabel Bronze-nya (kontrak
+    # `/v1/hotel-scraped` mengunci kolom). `urut` menjaga urutan snapshot.
+    "mart_hotel_scraped": {
+        "kolom": """
+    urut            UInt32,
+    hotel_id        Nullable(String),
+    hotel_name      Nullable(String),
+    hotel_url       Nullable(String),
+    address         Nullable(String),
+    city            Nullable(String),
+    country         Nullable(String),
+    latitude        Nullable(Float64),
+    longitude       Nullable(Float64),
+    distance_km     Nullable(Float64),
+    star_rating     Nullable(UInt8),
+    review_score    Nullable(Float32),
+    review_label    Nullable(String),
+    review_count    Nullable(UInt32),
+    price_idr       Nullable(UInt32),
+    price_currency  Nullable(String),
+    price_raw       Nullable(String),
+    rooms_left      Nullable(UInt16),
+    total_room_types Nullable(UInt8),
+    is_available    Nullable(UInt8),
+    room_types_json Nullable(String),
+    checkin         Nullable(String),
+    checkout        Nullable(String),
+    adults          Nullable(UInt8),
+    scraped_at      Nullable(String),
+    source          Nullable(String)""",
+        "order_by": "urut",
+        "select": """
+SELECT
+    _urut                                                          AS urut,
+    hotel_id, hotel_name, hotel_url, address, city, country,
+    latitude, longitude, distance_km,
+    toUInt8OrNull(toString(star_rating))                                     AS star_rating,
+    toFloat32OrNull(toString(review_score))                                  AS review_score,
+    review_label,
+    toUInt32OrNull(toString(review_count))                                   AS review_count,
+    toUInt32OrNull(toString(price_idr))                                      AS price_idr,
+    price_currency, price_raw,
+    toUInt16OrNull(toString(rooms_left))                                     AS rooms_left,
+    toUInt8OrNull(toString(total_room_types))                                AS total_room_types,
+    toUInt8OrNull(toString(is_available))                                    AS is_available,
+    room_types_json,
+    toString(checkin)                                              AS checkin,
+    toString(checkout)                                             AS checkout,
+    toUInt8OrNull(toString(adults))                                          AS adults,
+    toString(scraped_at)                                           AS scraped_at,
+    source
+FROM (
+    SELECT *, rowNumberInAllBlocks() AS _urut
+    FROM silver.ent_hotel_scraped
+    SETTINGS max_threads = 1
+)""",
+    },
     # ── 2.1.5 GMTI (Ramah Muslim) ───────────────────────────────────────────
     # Empat mart, bukan satu, karena granularitasnya memang berbeda dan dipakai
     # berbeda oleh `/v1/gmti/*` serta `/v1/spasial`:
@@ -283,6 +430,8 @@ SUMBER_KHUSUS: dict[str, str] = {}
 URUTAN: tuple[str, ...] = (
     "mart_tenaga_kerja",
     "mart_sertifikasi_sdm",
+    "mart_akomodasi",
+    "mart_hotel_scraped",
     "mart_gmti",
     "mart_gmti_kecamatan",
     "mart_gmti_tipologi",

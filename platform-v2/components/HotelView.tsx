@@ -18,20 +18,36 @@ import { fmtPeriode } from "@/lib/agg";
 import { PALETTE } from "@/components/pariwisata/DashboardKit";
 import { ExportButton } from "@/components/atlas/ExportButton";
 import {
-  HOTEL_META,
-  HOTEL_REGISTRY,
-  HOTEL_TPK,
-  HOTEL_LOS,
-  hotelWilayahList,
-  hotelGolonganList,
-  type HotelRow,
-} from "@/lib/hotel";
-import {
   type CsvColumn,
   type ExportFormat,
   dateStamp,
   downloadSpreadsheet,
 } from "@/lib/export";
+
+/** Baris mart `gold.mart_akomodasi` (cakupan registri/tpk/los), dioper halaman server. */
+export type HotelRow = {
+  nama: string;
+  jenis_usaha: string;
+  golongan: string;
+  kamar: number;
+  alamat: string;
+  wilayah: string;
+  periode: string;
+};
+export type TpkRow = { periode: string; bintang: string; nilai: number };
+export type LosRow = { periode: string; bintang: string; tamu: string; nilai: number };
+export type HotelMeta = {
+  built: string;
+  sources: string[];
+  registryPeriod: string;
+  totals: { hotels: number; rooms: number; tpkPeriods: number; losPeriods: number };
+};
+export type HotelData = {
+  registry: HotelRow[];
+  tpk: TpkRow[];
+  los: LosRow[];
+  meta: HotelMeta;
+};
 
 const BINTANG_ORDER = ["BINTANG 1", "BINTANG 2", "BINTANG 3", "BINTANG 4", "BINTANG 5"];
 const idfmt = (v: number, d = 0) =>
@@ -94,13 +110,20 @@ function Kpi({ value, label, sub }: { value: string; label: string; sub?: string
   );
 }
 
-export function HotelView() {
+export function HotelView({ data }: { data: HotelData }) {
+  const { registry: HOTEL_REGISTRY, tpk: HOTEL_TPK, los: HOTEL_LOS, meta: HOTEL_META } = data;
   const [wilayah, setWilayah] = useState("All");
   const [golongan, setGolongan] = useState("All");
   const [query, setQuery] = useState("");
 
-  const wilayahOptions = useMemo(() => ["All", ...hotelWilayahList()], []);
-  const golonganOptions = useMemo(() => ["All", ...hotelGolonganList()], []);
+  const wilayahOptions = useMemo(
+    () => ["All", ...[...new Set(HOTEL_REGISTRY.map((h) => h.wilayah).filter(Boolean))].sort()],
+    [HOTEL_REGISTRY],
+  );
+  const golonganOptions = useMemo(
+    () => ["All", ...[...new Set(HOTEL_REGISTRY.map((h) => h.golongan).filter(Boolean))].sort()],
+    [HOTEL_REGISTRY],
+  );
 
   // ── Tren TPK okupansi per klasifikasi bintang ──
   const tpkChart = useMemo(() => {
