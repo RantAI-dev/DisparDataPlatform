@@ -10,19 +10,14 @@
  *
  * Kenapa data ibadah di-fetch, bukan di-import: daftarnya 8.331 baris (~2 MB).
  * Kalau di-import seperti dataset Atlas lain, seluruhnya ikut ke bundle JS dan
- * halaman jadi berat dibuka. Agregat & tempat ber-koordinat tetap di-import
- * (kecil) supaya hero, angka, dan peta langsung tampil tanpa menunggu.
+ * halaman jadi berat dibuka. Agregat & tempat ber-koordinat dioper sebagai
+ * props dari server (dibaca `gold.mart_gmti*`) supaya hero, angka, dan peta
+ * langsung tampil tanpa menunggu — tidak ada lagi berkas statis 438 KB.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ExportButton } from "@/components/atlas/ExportButton";
-import {
-  GMTI_AGG,
-  GMTI_CAPAIAN,
-  GMTI_META,
-  GMTI_PLACES,
-  GMTI_TIPOLOGI,
-} from "@/lib/gmti-data";
+import type { GmtiData } from "@/lib/gold/gmti";
 import {
   IBADAH_URL,
   PILLARS,
@@ -161,7 +156,7 @@ function Card({ p }: { p: GmtiPlace }) {
   );
 }
 
-export function GmtiView() {
+export function GmtiView({ meta, agg, tipologi, places, capaian }: GmtiData) {
   const [tab, setTab] = useState<TabId>("semua");
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All");
@@ -213,7 +208,7 @@ export function GmtiView() {
   /** Reset paginasi tiap kali filter berubah. */
   useEffect(() => setLimit(PAGE), [tab, query, city, kind]);
 
-  const halal = useMemo(() => GMTI_PLACES.filter((p) => p.pillar !== "ibadah"), []);
+  const halal = useMemo(() => places.filter((p) => p.pillar !== "ibadah"), []);
 
   const pool = useMemo(() => {
     if (tab === "semua") return [...(ibadah ?? []), ...halal];
@@ -269,9 +264,9 @@ export function GmtiView() {
     );
   }
 
-  const topKecamatan = useMemo(() => GMTI_AGG.slice(0, 6), []);
+  const topKecamatan = useMemo(() => agg.slice(0, 6), []);
   const gmtiAward = useMemo(
-    () => GMTI_CAPAIAN.find((c) => /GMTI/i.test(c.nama)) ?? GMTI_CAPAIAN[0],
+    () => capaian.find((c) => /GMTI/i.test(c.nama)) ?? capaian[0],
     []
   );
 
@@ -314,10 +309,10 @@ export function GmtiView() {
       {/* ── STATS ── */}
       <section className="bg-parchment border-y border-hairline">
         <div className="mx-auto max-w-[1280px] px-6 py-[64px] md:py-[80px] grid grid-cols-2 md:grid-cols-4 gap-y-10 gap-x-6 text-center">
-          <Stat number={idNum(GMTI_META.masjid)} label="Masjid terdaftar" />
-          <Stat number={idNum(GMTI_META.mushalla)} label="Mushalla terdaftar" />
-          <Stat number={idNum(GMTI_META.halalTotal)} label="Tempat ekosistem halal" />
-          <Stat number={idNum(GMTI_META.kecamatan)} label="Kecamatan terliput" />
+          <Stat number={idNum(meta.masjid)} label="Masjid terdaftar" />
+          <Stat number={idNum(meta.mushalla)} label="Mushalla terdaftar" />
+          <Stat number={idNum(meta.halalTotal)} label="Tempat ekosistem halal" />
+          <Stat number={idNum(meta.kecamatan)} label="Kecamatan terliput" />
         </div>
       </section>
 
@@ -350,14 +345,14 @@ export function GmtiView() {
               ))}
             </ul>
             <a href="/spatial" className="press-scale link-blue apple-caption mt-4 inline-block">
-              Lihat sebaran seluruh {GMTI_META.kecamatan} kecamatan di Spatial ↗
+              Lihat sebaran seluruh {meta.kecamatan} kecamatan di Spatial ↗
             </a>
           </div>
 
           <div>
             <h2 className="apple-tagline apple-title-tight text-ink">Menurut tipologi</h2>
             <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
-              {GMTI_TIPOLOGI.map((t) => (
+              {tipologi.map((t) => (
                 <li key={t.tipologi} className="flex items-baseline justify-between gap-3">
                   <span className="apple-caption text-ink-muted-80 truncate">
                     {t.tipologi}
@@ -466,7 +461,7 @@ export function GmtiView() {
 
         {loading && needsIbadah(tab) && (
           <p className="apple-caption text-ink-muted-48 py-16 text-center">
-            Memuat {idNum(GMTI_META.ibadahTotal)} fasilitas ibadah…
+            Memuat {idNum(meta.ibadahTotal)} fasilitas ibadah…
           </p>
         )}
 
@@ -549,15 +544,15 @@ export function GmtiView() {
             <p className="apple-caption text-ink-muted-80 mt-2">
               Fasilitas ibadah:{" "}
               <a
-                href={GMTI_META.sourceUrl}
+                href={meta.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="link-blue"
               >
-                {GMTI_META.source} ↗
+                {meta.source} ↗
               </a>{" "}
               — seluruh tipologi masjid & mushalla Provinsi DKI Jakarta, snapshot{" "}
-              {snapshotDate(GMTI_META.fetchedAt)}. Ekosistem halal: dataset sekunder
+              {snapshotDate(meta.fetchedAt)}. Ekosistem halal: dataset sekunder
               Dispar yang tayang di katalog <a href="/sdi" className="link-blue">/sdi</a>.
             </p>
           </div>
@@ -569,8 +564,8 @@ export function GmtiView() {
                 fasilitas yang belum didaftarkan tidak muncul.
               </li>
               <li>
-                SIMAS tidak menyediakan koordinat. {idNum(GMTI_META.ibadahBerkoordinat)}{" "}
-                titik diperoleh melalui pencarian alamat; {idNum(GMTI_META.ibadahNonSignature)}{" "}
+                SIMAS tidak menyediakan koordinat. {idNum(meta.ibadahBerkoordinat)}{" "}
+                titik diperoleh melalui pencarian alamat; {idNum(meta.ibadahNonSignature)}{" "}
                 fasilitas lingkungan ({["Masjid Jami", "Mushalla Perumahan"].join(" & ")})
                 tidak dipetakan karena alamatnya kurang spesifik.
               </li>

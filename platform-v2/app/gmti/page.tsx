@@ -1,11 +1,15 @@
-"use client";
-import dynamic from "next/dynamic";
+import nextDynamic from "next/dynamic";
+
+import { gmtiData } from "@/lib/gold/gmti";
+
+export const dynamic = "force-dynamic";
 
 /**
  * GMTI — Jakarta Ramah Muslim, tampilan DAFTAR.
  *
- * Di-mount client-only (ssr:false) karena GmtiView menggunakan Leaflet dan
- * agregat yang butuh `window`. Pola sama dengan `app/atlas/[section]/page.tsx`.
+ * Server component: agregat, tipologi, capaian, dan titik ber-koordinat dibaca
+ * dari `gold.mart_gmti*` (`lib/gold/gmti.ts`) lalu dioper sebagai props. View-nya client-only (`ssr:false`) karena memakai Leaflet dan butuh `window`.
+ * Pola sama dengan `app/atlas/[section]/page.tsx`.
  */
 const loading = () => (
   <div className="min-h-screen flex items-center justify-center bg-canvas">
@@ -13,11 +17,12 @@ const loading = () => (
   </div>
 );
 
-const GmtiView = dynamic(
+const GmtiView = nextDynamic(
   () => import("@/components/GmtiView").then((m) => m.GmtiView),
-  { ssr: false, loading }
+  { ssr: false, loading },
 );
 
-export default function GmtiPage() {
-  return <GmtiView />;
+export default async function GmtiPage() {
+  const data = await gmtiData();
+  return <GmtiView {...data} />;
 }

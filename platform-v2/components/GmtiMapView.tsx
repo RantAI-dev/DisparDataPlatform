@@ -22,7 +22,6 @@ import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 
 import { addBasemap } from "@/lib/basemap";
-import { GMTI_META } from "@/lib/gmti-data";
 import { idNum } from "@/lib/gmti";
 import { hasSpatialCoordinates, MUSLIM_CATEGORIES, SPATIAL_CATEGORIES, spatialCity, type SpatialCategory, type SpatialPoint } from "@/lib/spatial";
 
@@ -148,7 +147,14 @@ function popupHTML(p: SpatialPoint): string {
   </div>`;
 }
 
-export function GmtiMapView({ points: titikDasar }: { points: SpatialPoint[] }) {
+export function GmtiMapView({
+  points: titikDasar,
+  kecamatanTanpaPoligon = [],
+}: {
+  points: SpatialPoint[];
+  /** Kecamatan tanpa poligon di GeoJSON (sifat berkas peta, bukan data). */
+  kecamatanTanpaPoligon?: string[];
+}) {
   const POINTS = useMemo(() => titikDasar.filter(hasSpatialCoordinates), [titikDasar]);
   const mainRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -573,10 +579,10 @@ export function GmtiMapView({ points: titikDasar }: { points: SpatialPoint[] }) 
 
           <p className="apple-fine text-ink-muted-48 mt-3 pt-3 border-t border-hairline leading-relaxed">
             Kepadatan = jumlah titik kategori aktif per kecamatan. Hanya koordinat valid yang dipetakan; fasilitas ibadah tanpa koordinat tetap dihitung lewat kecamatannya.
-            {GMTI_META.kecamatanTanpaPoligon.length > 0 && (
+            {kecamatanTanpaPoligon.length > 0 && (
               <>
                 {" "}
-                {GMTI_META.kecamatanTanpaPoligon.join(" & ")} belum punya poligon di
+                {kecamatanTanpaPoligon.join(" & ")} belum punya poligon di
                 peta dasar.
               </>
             )}

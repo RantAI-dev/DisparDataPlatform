@@ -12,9 +12,10 @@
  * bukan memberi skor per fasilitas. Jangan sajikan angka halaman ini sebagai
  * "skor GMTI Jakarta".
  *
- * Data besar tidak ada di sini: lib/gmti-data.ts hanya memuat agregat dan
- * tempat ber-koordinat. Daftar lengkap 8.331 masjid & mushalla ada di
- * public/gmti-ibadah.json, di-fetch saat pilar Ibadah dibuka.
+ * Data besar tidak ada di sini: agregat & titik dibaca server dari
+ * `gold.mart_gmti*` (`lib/gold/gmti.ts`) lalu dioper sebagai props. Daftar
+ * lengkap 8.331 masjid & mushalla ada di public/gmti-ibadah.json, di-fetch
+ * saat pilar Ibadah dibuka.
  */
 
 export const PILLARS = ["ibadah", "makan", "menginap", "destinasi", "program"] as const;

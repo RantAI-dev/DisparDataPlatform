@@ -7,7 +7,8 @@
  *   data/halal-*.json, bandara-*, warisan-islam-*, capaian-*  — dataset halal
  *
  * Keluaran:
- *   lib/gmti-data.ts        — agregat + tempat ber-koordinat + capaian.
+ *   public/gmti-ibadah.json — daftar ibadah (di-fetch tab Ibadah); agregat &
+ *                             titik kini dibaca dari gold.mart_gmti*.
  *                             Kecil, di-import langsung oleh halaman.
  *   public/gmti-ibadah.json — daftar lengkap 8.331 baris. Di-fetch hanya saat
  *                             pengguna membuka pilar Ibadah, jadi tidak
@@ -343,37 +344,10 @@ async function main() {
     tanpaKecamatan,
   };
 
-  const header = `/**
- * DIBUAT OTOMATIS oleh scripts/build-gmti.ts — jangan diedit manual.
- *
- * Sumber:
- * - Masjid & mushalla: SIMAS Kemenag RI, seluruh tipologi DKI Jakarta,
- *   snapshot ${meta.fetchedAt}.
- * - Ekosistem halal: dataset sekunder Dispar yang sudah tayang di katalog /sdi.
- *
- * Isi berkas ini sengaja KECIL (agregat + tempat ber-koordinat saja). Daftar
- * lengkap ${meta.ibadahTotal} baris ibadah ada di public/gmti-ibadah.json dan
- * di-fetch saat dibutuhkan, supaya tidak masuk bundle JS halaman.
- */
-
-import type { GmtiAgg, GmtiCapaian, GmtiMeta, GmtiPlace, GmtiTipologi } from "./gmti";
-`;
-
-  const body =
-    `\nexport const GMTI_META: GmtiMeta = ${JSON.stringify(meta, null, 2)};\n` +
-    `\nexport const GMTI_AGG: GmtiAgg[] = ${JSON.stringify(agg, null, 1)};\n` +
-    `\nexport const GMTI_TIPOLOGI: GmtiTipologi[] = ${JSON.stringify(tipologi, null, 1)};\n` +
-    // GMTI_PLACES ditulis sebagai JSON.parse, bukan literal objek: dengan 1.000+
-    // entri TypeScript menyerah menyimpulkan tipe literalnya (TS2590, "union
-    // type too complex"). Sebagai bonus, JSON.parse lebih cepat di-parse mesin
-    // JS daripada literal objek sepanjang ini.
-    `\nexport const GMTI_PLACES: GmtiPlace[] = JSON.parse(\n  ${JSON.stringify(
-      JSON.stringify(places)
-    )}\n);\n` +
-    `\nexport const GMTI_CAPAIAN: GmtiCapaian[] = ${JSON.stringify(capaianRows, null, 1)};\n`;
-
-  writeFileSync(at("../lib/gmti-data.ts"), header + body);
-
+  // Sejak Fase 3 Medallion, agregat & titik GMTI TIDAK lagi ditulis sebagai
+  // berkas TS: halaman membacanya dari `gold.mart_gmti*` lewat
+  // `lib/gold/gmti.ts`. Skrip ini tinggal menghasilkan daftar ibadah publik
+  // (`public/gmti-ibadah.json`) yang di-fetch saat tab Ibadah dibuka.
   // Selalu sebutkan apa yang dibuang — penyaringan diam-diam bikin angka
   // halaman tidak bisa ditelusuri.
   if (dibuang.length) {
@@ -383,10 +357,10 @@ import type { GmtiAgg, GmtiCapaian, GmtiMeta, GmtiPlace, GmtiTipologi } from "./
 
   const kb = (n: number) => `${Math.round(n / 1024)} KB`;
   console.log(
-    `✓ lib/gmti-data.ts — ${places.length} tempat ` +
+    `  ${places.length} tempat ` +
       `(${meta.ibadahBerkoordinat} ibadah + ${meta.halalTotal} halal), ` +
-      `${agg.length} kecamatan, ${capaianRows.length} capaian ` +
-      `[${kb((header + body).length)}]`
+      `${agg.length} kecamatan, ${capaianRows.length} capaian — kini disajikan ` +
+      `gold.mart_gmti*, bukan berkas TS`
   );
   console.log(
     `✓ public/gmti-ibadah.json — ${ibadahOut.length} baris ` +

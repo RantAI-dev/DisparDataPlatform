@@ -1,4 +1,4 @@
-import { GMTI_PLACES } from "@/lib/gmti-data";
+import type { GmtiPlace } from "@/lib/gmti";
 import { DATA_SECTIONS } from "@/lib/data-sections";
 import { PILLAR_COLOR, PILLAR_LABEL } from "@/lib/gmti";
 import type { GciRestaurant } from "@/lib/gci";
@@ -73,9 +73,9 @@ export function titikAtlas(sumber: {
   ];
 }
 
-/** Titik GMTI statis (sementara masih dari `lib/gmti-data.ts`). */
-export function titikGmti(): SpatialPoint[] {
-  return GMTI_PLACES.map((r): SpatialPoint => ({
+/** Titik GMTI dari `gold.mart_gmti` (dibaca server, dioper sebagai props). */
+export function titikGmti(places: GmtiPlace[]): SpatialPoint[] {
+  return places.map((r): SpatialPoint => ({
     id: `gmti-${r.id}`,
     name: r.name,
     category: r.pillar,

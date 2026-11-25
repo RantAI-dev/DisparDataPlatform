@@ -6,18 +6,22 @@ const CDN_CACHE = {
 };
 
 /**
- * Lapisan medallion tiap dataset — dihitung langsung dari keadaan lakehouse:
+ * Lapisan medallion tiap dataset — dibaca dari `gold.mart_katalog_medallion`
+ * yang dibangun pipeline (aset Dagster `gold_katalog`), bukan dihitung di sini:
  *   bronze = tersalin apa adanya ke lake, belum punya model bertipe
  *   silver = punya model bersih & bertipe (yang ditampilkan di halaman dataset)
- *   gold   = sudah dipakai mart penyaji dashboard (serving.mart_*)
+ *   gold   = sudah dipakai mart penyaji dashboard (`gold.mart_*`)
  *
- * Kunci respons: slug dataset katalog + nama tabel berkas Atlas.
+ * Kunci respons: slug dataset katalog + nama tabel berkas Atlas. Bidang
+ * `ringkas` (kumulatif per lapis, per domain, kualitas/karantina) menambah
+ * informasi untuk UI Medallion Explorer; `counts` & `datasets` tidak berubah.
  */
 export async function GET() {
   try {
-    const [bySlug, byTable] = await Promise.all([
+    const [bySlug, byTable, ringkas] = await Promise.all([
       store.medallion(),
       store.medallionForTables(Object.values(store.ATLAS_TABLES)),
+      store.katalogRingkas(),
     ]);
 
     const datasets: Record<string, { level: string; mart?: string }> = {};
@@ -33,7 +37,7 @@ export async function GET() {
     for (const v of Object.values(datasets)) counts[v.level] = (counts[v.level] ?? 0) + 1;
 
     return NextResponse.json(
-      { source: "lakehouse", counts, datasets },
+      { source: "lakehouse", counts, datasets, ringkas },
       { headers: CDN_CACHE },
     );
   } catch (e) {

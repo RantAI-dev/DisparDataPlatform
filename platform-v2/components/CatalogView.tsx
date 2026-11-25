@@ -504,7 +504,7 @@ export function CatalogView({ primaryOnly = false }: { primaryOnly?: boolean }) 
                   {lvl === "silver" &&
                     "Sudah dibersihkan dan bertipe (angka, tanggal, teks) serta diselaraskan dengan dimensi bersama. Baris yang gagal dikonversi masuk karantina, tidak dibuang dan tidak dipakai. Inilah lapisan yang tampil di halaman dataset."}
                   {lvl === "gold" &&
-                    "Sudah diringkas menjadi mart penyaji (serving.mart_*) yang dibaca dashboard indikator — mis. wisman, kuliner, event, kunjungan DTW."}
+                    "Sudah diringkas menjadi mart penyaji (gold.mart_*) yang dibaca dashboard indikator — mis. wisman, kuliner, event, kunjungan DTW."}
                 </div>
               </div>
             ))}

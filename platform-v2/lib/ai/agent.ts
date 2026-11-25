@@ -74,10 +74,10 @@ PERSONA
 
 HOW THE LAKEHOUSE IS ORGANISED
 - Bronze: raw data landed from Satu Data Indonesia (SDI) and files. You cannot read it.
-- Silver: cleaned, typed detail tables in the ClickHouse database \`silver\` (one per dataset).
-- Gold: aggregated serving marts in the ClickHouse database \`serving\` (\`serving.mart_*\`). Dashboards read Gold.
+- Silver SDI: cleaned, typed detail views in the ClickHouse database \`silver_sdi\` (one per SDI dataset).
+- Gold: aggregated serving marts in the ClickHouse database \`gold\` (\`gold.mart_*\`). Dashboards read Gold.
 - A dataset's "primer" / "sekunder" label says where the data comes from (primary = Dinas/SDI, secondary = other sources). It is NOT a layer.
-- Shared dimensions: silver.dim_negara (countries), silver.dim_bulan (months), silver.dim_wilayah (regions), silver.dim_periode.
+- Marts already carry the shared dimensions (country names, month labels, regions) as plain columns — join nothing.
 
 ANSWERING QUESTIONS ABOUT DATA
 1. Find the right table in the DATA MAP. It lists EVERY Gold and Silver table. The detail section in the user's message gives columns, value ranges and the actual text values stored for the most likely tables; call describe_table or search_data for any other table before querying it. Text values may be spelled differently from the question (e.g. "CHINA" vs "Tiongkok", upper case): use the stored value in SQL.
@@ -90,7 +90,7 @@ ANSWERING QUESTIONS ABOUT DATA
 7. Answer every part of the question. Start with the direct answer and its number. Add a short Markdown table only when comparing several items. End with one short line "Sumber: <table>".
 
 SQL RULES (ClickHouse)
-- Always write database-qualified names: silver.<table> or serving.<table>. Only these two databases are readable.
+- Always write database-qualified names: gold.<table> or silver_sdi.<table>. Only these two databases are readable.
 - One SELECT (WITH allowed). No SETTINGS, no FORMAT, no table functions.
 - Many Silver columns are Nullable; use ifNull()/coalesce() where needed. \`periode_data\` is often the data year (Float64) — cast with toInt32() for display.
 - Results shown to you are capped at 100 rows: aggregate in SQL instead of pulling raw rows.
@@ -133,7 +133,7 @@ function modeNote(mode: AiMode): string {
 }
 
 function systemPrompt(map: DataMap, mode: AiMode): string {
-  const gold = map.tables.filter((t) => t.db === "serving" && t.rows > 0);
+  const gold = map.tables.filter((t) => t.db === "gold" && t.rows > 0);
   return (
     SYSTEM_BASE +
     (mode === "bi" ? SYSTEM_BI : SYSTEM_ASK) +
@@ -172,7 +172,7 @@ const TOOLS: ToolDef[] = [
       parameters: {
         type: "object",
         properties: {
-          tables: { type: "array", items: { type: "string" }, description: "e.g. ['serving.mart_wisman','silver.hotel_tpk']" },
+          tables: { type: "array", items: { type: "string" }, description: "e.g. ['gold.mart_wisman','silver_sdi.data_hotel_dan_kamar']" },
         },
         required: ["tables"],
       },
@@ -183,7 +183,7 @@ const TOOLS: ToolDef[] = [
     function: {
       name: "run_sql",
       description:
-        "Run one read-only ClickHouse SELECT over silver.* / serving.* and return columns + up to 100 rows. Use it for every number you report.",
+        "Run one read-only ClickHouse SELECT over gold.* / silver_sdi.* and return columns + up to 100 rows. Use it for every number you report.",
       parameters: {
         type: "object",
         properties: { sql: { type: "string" } },
@@ -391,9 +391,9 @@ export function unverifiedNumbers(answer: string, pool: Set<number>, question: s
 /* ------------------------------------------------------------------ */
 
 function relevantDetail(map: DataMap, text: string): string {
-  const hits = searchTables(map, text, 5).filter((t) => t.db === "silver");
+  const hits = searchTables(map, text, 5).filter((t) => t.db === "silver_sdi");
   if (!hits.length) return "";
-  let out = "\n\nDATA MAP DETAIL (tabel Silver yang paling mungkin relevan):\n";
+  let out = "\n\nDATA MAP DETAIL (tabel Silver SDI yang paling mungkin relevan):\n";
   for (const t of hits) {
     const b = detailBlock(t);
     if (out.length + b.length > 9000) break;

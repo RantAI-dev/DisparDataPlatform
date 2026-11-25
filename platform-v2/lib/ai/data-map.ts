@@ -1,11 +1,15 @@
 /**
- * DATA MAP — peta seluruh data yang bisa dibaca AI (Silver + Gold), diporting
+ * DATA MAP — peta seluruh data yang bisa dibaca AI (Gold + Silver SDI), diporting
  * dari `data_map.rs` RantAI-Lakehouse.
  *
  * Isinya per tabel: judul & deskripsi katalog, jumlah baris, kolom bertipe,
  * rentang nilai (angka/tanggal) dan contoh nilai teks yang benar-benar
  * tersimpan. Dibangun sekali lalu di-cache (stale-while-revalidate), karena
  * butuh ±600 query ringan ke ClickHouse.
+ *
+ * Sejak Fase 3 Medallion, AI hanya melihat dua database: `gold` (mart siap-saji,
+ * diprioritaskan untuk angka) dan `silver_sdi` (182+ view SDI bertipe untuk
+ * rincian). `silver.*` & `serving.*` lama tidak lagi dipetakan.
  *
  * Hanya memakai SHOW TABLES / DESCRIBE / SELECT — akun `dispar_app` tidak bisa
  * membaca system.* (QUERY_CACHE_USED_WITH_SYSTEM_TABLE).
@@ -25,7 +29,7 @@ export type ColInfo = {
 };
 
 export type TableInfo = {
-  db: "silver" | "serving";
+  db: "gold" | "silver_sdi";
   name: string;
   fq: string;
   rows: number;
@@ -106,7 +110,7 @@ async function loadCatalog(): Promise<Map<string, CatalogRow>> {
   return map;
 }
 
-async function describeTable(db: "silver" | "serving", name: string, cat?: CatalogRow): Promise<TableInfo> {
+async function describeTable(db: "gold" | "silver_sdi", name: string, cat?: CatalogRow): Promise<TableInfo> {
   const fq = `${db}.${name}`;
   const info: TableInfo = {
     db, name, fq, rows: 0, cols: [], grain: [], measures: [],
@@ -157,17 +161,17 @@ async function describeTable(db: "silver" | "serving", name: string, cat?: Catal
 }
 
 async function build(): Promise<DataMap> {
-  const [silver, serving, catalog] = await Promise.all([
-    q<{ name: string }>(`SHOW TABLES FROM silver`),
-    q<{ name: string }>(`SHOW TABLES FROM serving`),
+  const [sdi, gold, catalog] = await Promise.all([
+    q<{ name: string }>(`SHOW TABLES FROM silver_sdi`),
+    q<{ name: string }>(`SHOW TABLES FROM gold`),
     loadCatalog(),
   ]);
-  const targets: { db: "silver" | "serving"; name: string }[] = [
-    ...serving
+  const targets: { db: "gold" | "silver_sdi"; name: string }[] = [
+    ...gold
       .map((r) => r.name)
       .filter((n) => n.startsWith("mart_") && !n.endsWith("_baru"))
-      .map((name) => ({ db: "serving" as const, name })),
-    ...silver.map((r) => ({ db: "silver" as const, name: r.name })),
+      .map((name) => ({ db: "gold" as const, name })),
+    ...sdi.map((r) => ({ db: "silver_sdi" as const, name: r.name })),
   ];
   const tables = await pool(targets, CONCURRENCY, (t) => describeTable(t.db, t.name, catalog.get(t.name)));
   return { builtAt: Date.now(), tables };
@@ -208,7 +212,7 @@ const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]
 
 /** Satu baris per tabel — untuk daftar lengkap di system prompt (sengaja ringkas). */
 export function compactLine(t: TableInfo): string {
-  const maxCols = t.db === "serving" ? 20 : 6;
+  const maxCols = t.db === "gold" ? 20 : 6;
   const cols = t.cols.map((c) => c.name);
   const shown = cols.slice(0, maxCols).join(", ") + (cols.length > maxCols ? ", …" : "");
   // Judul hanya ditulis kalau menambah informasi di luar nama tabel.
@@ -243,15 +247,15 @@ export function detailBlock(t: TableInfo): string {
 
 /** Daftar lengkap semua tabel (dipakai di system prompt, stabil → bisa di-cache provider). */
 export function catalogSection(map: DataMap): string {
-  const gold = map.tables.filter((t) => t.db === "serving" && t.rows > 0);
-  const silver = map.tables.filter((t) => t.db === "silver" && t.rows > 0);
+  const gold = map.tables.filter((t) => t.db === "gold" && t.rows > 0);
+  const sdi = map.tables.filter((t) => t.db === "silver_sdi" && t.rows > 0);
   const empty = map.tables.filter((t) => t.rows === 0);
   return [
-    `GOLD (database \`serving\`, mart teragregasi — utamakan untuk angka):`,
+    `GOLD (database \`gold\`, mart teragregasi — utamakan untuk angka):`,
     ...gold.map(compactLine),
     ``,
-    `SILVER (database \`silver\`, baris detail bertipe — ${silver.length} tabel; [n] = jumlah baris):`,
-    ...silver.map(compactLine),
+    `SILVER SDI (database \`silver_sdi\`, baris detail bertipe — ${sdi.length} tabel; [n] = jumlah baris):`,
+    ...sdi.map(compactLine),
     empty.length ? `\nTabel kosong (0 baris, jangan dipakai): ${empty.map((t) => t.fq).join(", ")}` : "",
   ].join("\n");
 }
@@ -285,7 +289,7 @@ export function searchTables(map: DataMap, query: string, k = 8): TableInfo[] {
         if (desc.includes(w)) score += 1;
         if (vals.includes(w)) score += 1;
       }
-      if (t.db === "serving") score *= 1.3;
+      if (t.db === "gold") score *= 1.3;
       return { t, score };
     })
     .filter((x) => x.score > 0)
@@ -297,6 +301,6 @@ export function findTable(map: DataMap, ref: string): TableInfo | undefined {
   const r = ref.trim().replace(/[`"]/g, "").toLowerCase();
   return (
     map.tables.find((t) => t.fq.toLowerCase() === r) ??
-    map.tables.find((t) => t.name.toLowerCase() === r.replace(/^(silver|serving)\./, ""))
+    map.tables.find((t) => t.name.toLowerCase() === r.replace(/^(gold|silver_sdi|silver|serving)\./, ""))
   );
 }

@@ -10,7 +10,7 @@ const SYSTEM = `Kamu ahli SQL ClickHouse untuk lakehouse pariwisata DKI Jakarta.
 Ubah pertanyaan pengguna jadi SATU query SELECT ClickHouse yang valid.
 Aturan:
 - HANYA gunakan tabel/kolom dari skema yang diberikan. Jangan mengarang.
-- Utamakan tabel serving.mart_* untuk agregasi.
+- Utamakan tabel gold.mart_* untuk agregasi.
 - Selalu SELECT (baca saja). Jangan INSERT/ALTER/DROP.
 - Batasi hasil dengan LIMIT wajar (<=100) kecuali diminta lain.
 - Balas HANYA JSON valid: {"sql": "...", "explanation": "...", "assumptions": ["..."]}`;
@@ -22,7 +22,7 @@ kolom 'tahun' mungkin sebenarnya 'periode' atau 'tahun_data'; cek tipe & ejaan).
 Jangan mengubah tujuan query — hanya perbaiki agar bisa dieksekusi.
 Aturan:
 - HANYA gunakan tabel/kolom dari skema yang diberikan. Jangan mengarang.
-- Utamakan tabel serving.mart_* untuk agregasi.
+- Utamakan tabel gold.mart_* untuk agregasi.
 - Selalu SELECT (baca saja). Jangan INSERT/ALTER/DROP.
 - Batasi hasil dengan LIMIT wajar (<=100) kecuali diminta lain.
 - Balas HANYA JSON valid: {"sql": "...", "explanation": "...", "assumptions": ["..."]}`;

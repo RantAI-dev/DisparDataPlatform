@@ -103,7 +103,7 @@ export async function getLamaMenginap(): Promise<LosRow[]> {
     q<{ periode: string; jenis_hotel: string; jenis_tamu: string; rata: string }>(
       `SELECT formatDateTime(periode_data, '%Y-%m') AS periode, jenis_hotel, jenis_tamu,
               toString(avg(rata_rata)) AS rata
-       FROM silver.data_rata_rata_lama_menginap_wisatawan_mancanegara_dan_wisatawan_nusantara_pada_hotel_berbintang_di_provinsi_dki_jakarta
+       FROM silver_sdi.data_rata_rata_lama_menginap_wisatawan_mancanegara_dan_wisatawan_nusantara_pada_hotel_berbintang_di_provinsi_dki_jakarta
        WHERE periode_data IS NOT NULL AND rata_rata IS NOT NULL
        GROUP BY periode, jenis_hotel, jenis_tamu ORDER BY periode`,
     ),

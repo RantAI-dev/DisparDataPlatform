@@ -3,7 +3,7 @@
  * ClickHouse `dispar_app` (profil `app_readonly`: readonly=1, 30 dtk, 100k baris),
  * yang juga menolak table function seperti url() di mode readonly.
  *
- * Aturan: satu statement SELECT/WITH, hanya database `silver` dan `serving`,
+ * Aturan: satu statement SELECT/WITH, hanya database `gold` dan `silver_sdi`,
  * tanpa table function, tanpa SETTINGS/FORMAT, dan hasil selalu dibungkus LIMIT.
  */
 
@@ -33,14 +33,14 @@ export function guardSql(raw: string, limit = 500): GuardResult {
   if (/\bsettings\b/i.test(bare)) return { ok: false, error: "SETTINGS tidak diizinkan" };
   if (/\bformat\s+[a-z]/i.test(bare)) return { ok: false, error: "FORMAT tidak diizinkan" };
   if (TABLE_FUNCS.test(bare)) return { ok: false, error: "Table function (url/s3/remote/file/…) tidak diizinkan" };
-  // Setiap nama tabel berkualifikasi db.tabel harus di silver atau serving.
+  // Setiap nama tabel berkualifikasi db.tabel harus di gold atau silver_sdi.
   for (const m of bare.matchAll(/\b(?:from|join)\s+[`"]?([a-z_][a-z0-9_]*)[`"]?\s*\.\s*[`"]?[a-z0-9_]/gi)) {
     const db = m[1].toLowerCase();
-    if (db !== "silver" && db !== "serving")
-      return { ok: false, error: `Database '${db}' tidak diizinkan — hanya silver.* dan serving.*` };
+    if (db !== "gold" && db !== "silver_sdi")
+      return { ok: false, error: `Database '${db}' tidak diizinkan — hanya gold.* dan silver_sdi.*` };
   }
   if (/\b(system|information_schema|lake)\s*\.\s*[`"a-z_]/i.test(bare))
-    return { ok: false, error: "Hanya silver.* dan serving.* yang boleh dibaca" };
+    return { ok: false, error: "Hanya gold.* dan silver_sdi.* yang boleh dibaca" };
   const cap = Math.max(1, Math.min(limit, 5000));
   return { ok: true, sql: `SELECT * FROM (\n${sql}\n) LIMIT ${cap}` };
 }

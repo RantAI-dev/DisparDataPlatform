@@ -9,8 +9,13 @@ import { buildClauses, FilterError, kindOf, type ColKind, type Facet, type RowQu
  *   bronze_meta.*      — dataset primer SDI (tier=primer)
  *   bronze_meta_sec.*  — dataset sekunder olahan (tier=sekunder)
  *
- * BARIS diambil dari lapisan SILVER (processed: bertipe, dibersihkan) —
- * `silver.<table_name>` — bukan Bronze mentah. Itulah yang ditampilkan.
+ * BARIS diambil dari lapisan SILVER SDI (`silver_sdi.<table_name>`) — view
+ * bertipe 1:1 hasil `generate_silver.py` — bukan Bronze mentah. Database
+ * `silver.*` lama masih ditulis selama transisi, tetapi explorer sudah pindah:
+ * hanya `silver_sdi` yang berisi seluruh 182 dataset SDI dengan kolom `id`.
+ *
+ * Kolom `id` SDI ADA di `silver_sdi` (dipakai penelusuran), tetapi disembunyikan
+ * di sini agar bentuk respons explorer tetap sama seperti sebelum Fase 3.
  */
 
 const META = "lake.`bronze_meta.dataset_catalog`";
@@ -19,6 +24,9 @@ const SYNC = "lake.`bronze_meta.dataset_sync`";
 const SYNC_SEC = "lake.`bronze_meta_sec.dataset_sync`";
 const COL = "lake.`bronze_meta.dataset_column`";
 const COL_SEC = "lake.`bronze_meta_sec.dataset_column`";
+
+/** Database rumah view SDI auto-typed (Fase 3). `silver.*` = transisi. */
+const SILVER = "silver_sdi";
 
 export type CatalogRow = {
   slug: string; title: string; description: string; tags: string[];
@@ -133,7 +141,7 @@ export async function periode(slug: string): Promise<{ min: string; max: string 
   if (!(await schemaFor(table)).has("periode_data")) return null;
   const rows = await q<{ lo: string | null; hi: string | null }>(
     `SELECT toString(min(periode_data)) AS lo, toString(max(periode_data)) AS hi
-     FROM silver.\`${table}\` WHERE periode_data IS NOT NULL`,
+     FROM ${SILVER}.\`${table}\` WHERE periode_data IS NOT NULL`,
   );
   const r = rows[0];
   if (!r?.lo || !r?.hi) return null;
@@ -184,12 +192,12 @@ async function tableFor(slug: string): Promise<string | null> {
 let _silverCache: Set<string> | null = null;
 async function silverAda(): Promise<Set<string>> {
   if (_silverCache) return _silverCache;
-  const rows = await q<{ name: string }>(`SHOW TABLES FROM silver`);
+  const rows = await q<{ name: string }>(`SHOW TABLES FROM ${SILVER}`);
   _silverCache = new Set(rows.map((r) => r.name));
   return _silverCache;
 }
 
-/* ── Medallion (Bronze / Silver / Gold) ──────────────────────────────────── */
+/* ── Medallion (Bronze / Silver SDI / Silver Core / Gold) ────────────────── */
 
 export type Medallion = "bronze" | "silver" | "gold";
 export type MedallionInfo = {
@@ -201,37 +209,99 @@ export type MedallionInfo = {
 };
 
 /**
- * Sumber tiap mart Gold → tabel dasar yang mengisinya.
+ * Satu baris `gold.mart_katalog_medallion` — katalog medallion yang dibangun
+ * pipeline (aset Dagster `gold_katalog`), bukan dihitung aplikasi.
  *
- * Diturunkan dari SQL lakehouse (satu-satunya tempat mart dibangun):
- *   lakehouse/clickhouse/sql/20-silver-wisman.sql   → silver.wisman
- *   lakehouse/clickhouse/sql/21-silver-curated.sql  → silver.restoran / kunjungan_dtw / event
- *   lakehouse/clickhouse/sql/22-silver-atlas.sql    → silver.atlas
- *   lakehouse/clickhouse/sql/11-dim-more.sql        → silver.dim_indikator
- *   lakehouse/clickhouse/sql/{30,31}-gold*.sql      → serving.mart_*
- *
- * Ditulis eksplisit (bukan dibaca dari system.tables) karena akun app bersifat
- * readonly + query-cache: membaca system.* ditolak ClickHouse. Keberadaan mart
- * dan tabel Silver-nya tetap diverifikasi ke server sebelum diklaim "gold".
+ * Dulu lapisan tiap dataset ditebak di sini dari `GOLD_SOURCES` hardcode +
+ * `SHOW TABLES FROM serving`. Kini seluruh lineage (Bronze → Silver → Gold),
+ * domain, kualitas, dan karantina datang dari satu mart; app cukup `SELECT`.
  */
-const GOLD_SOURCES: Record<string, string[]> = {
-  mart_wisman: [
-    "data_jumlah_kunjungan_dan_ranking_wisatawan_mancanegara_ke_provinsi_dki_jakarta_melalui_pintu_soekarno_hatta_berdasarkan_kebangsaan",
-  ],
-  mart_kuliner: ["data_usaha_jasa_makanan_dan_minuman_jenis_usaha_restoran_di_dki_jakarta"],
-  mart_event: ["data_event_pariwisata_dan_kebudayaan_dki_jakarta_2011_2019"],
-  mart_kunjungan_dtw: ["kunjungan_31_dtw_juli_2026_sumber_mentah"],
-  mart_atlas: ["atlas_restoran", "atlas_souvenir", "atlas_nightlife", "atlas_pertunjukan"],
-  mart_gci_readiness: ["gci_gpci_indicators"],
+export type KatalogRow = {
+  layer: "bronze" | "silver_sdi" | "silver_core" | "gold";
+  namespace: string;
+  nama_tabel: string;
+  judul: string;
+  domain: string;
+  domain_dasar: string;
+  jumlah_baris: number | null;
+  terakhir_update: string | null;
+  quality_pass: number;
+  quality_warn: number;
+  quality_fail: number;
+  jumlah_karantina: number;
+  upstream_tables: string[];
+  downstream_marts: string[];
+  dipakai_di_halaman: string[];
 };
 
-/** Mart penyaji yang benar-benar ada di lakehouse. */
-let _servingCache: Set<string> | null = null;
-async function servingAda(): Promise<Set<string>> {
-  if (_servingCache) return _servingCache;
-  const rows = await q<{ name: string }>(`SHOW TABLES FROM serving`);
-  _servingCache = new Set(rows.map((r) => r.name));
-  return _servingCache;
+const KATALOG = "gold.mart_katalog_medallion";
+const KATALOG_TTL_MS = 10 * 60 * 1000;
+
+/**
+ * Isi katalog medallion (cache 10 menit). Cache kosong tidak pernah disimpan,
+ * supaya kegagalan sementara tidak membuat explorer kosong selama TTL.
+ */
+let _katalogCache: { at: number; rows: KatalogRow[] } | null = null;
+export async function katalogMedallion(): Promise<KatalogRow[]> {
+  if (_katalogCache && Date.now() - _katalogCache.at < KATALOG_TTL_MS) return _katalogCache.rows;
+  const rows = await q<Record<string, unknown>>(
+    `SELECT layer, namespace, nama_tabel, judul, domain, domain_dasar,
+            toString(jumlah_baris) AS jumlah_baris,
+            toString(terakhir_update) AS terakhir_update,
+            toString(quality_pass) AS quality_pass, toString(quality_warn) AS quality_warn,
+            toString(quality_fail) AS quality_fail, toString(jumlah_karantina) AS jumlah_karantina,
+            upstream_tables, downstream_marts, dipakai_di_halaman
+     FROM ${KATALOG}`,
+  );
+  const hasil = rows.map((r): KatalogRow => ({
+    layer: r.layer as KatalogRow["layer"],
+    namespace: String(r.namespace ?? ""),
+    nama_tabel: String(r.nama_tabel ?? ""),
+    judul: String(r.judul ?? ""),
+    domain: String(r.domain ?? ""),
+    domain_dasar: String(r.domain_dasar ?? ""),
+    jumlah_baris: r.jumlah_baris ? Number(r.jumlah_baris) : null,
+    terakhir_update: r.terakhir_update ? String(r.terakhir_update) : null,
+    quality_pass: Number(r.quality_pass ?? 0),
+    quality_warn: Number(r.quality_warn ?? 0),
+    quality_fail: Number(r.quality_fail ?? 0),
+    jumlah_karantina: Number(r.jumlah_karantina ?? 0),
+    upstream_tables: daftarTeks(r.upstream_tables),
+    downstream_marts: daftarTeks(r.downstream_marts),
+    dipakai_di_halaman: daftarTeks(r.dipakai_di_halaman),
+  }));
+  if (hasil.length) _katalogCache = { at: Date.now(), rows: hasil };
+  return hasil;
+}
+
+/** Array(String) dari ClickHouse bisa datang sebagai array atau teks JSON. */
+function daftarTeks(v: unknown): string[] {
+  if (Array.isArray(v)) return v.map(String);
+  if (typeof v === "string" && v) return safeJsonArray(v);
+  return [];
+}
+
+/** Baris katalog dikelompokkan per nama tabel (satu nama bisa ada di 2 lapis). */
+async function katalogPerTabel(): Promise<Map<string, KatalogRow[]>> {
+  const map = new Map<string, KatalogRow[]>();
+  for (const r of await katalogMedallion()) {
+    let list = map.get(r.nama_tabel);
+    if (!list) map.set(r.nama_tabel, (list = []));
+    list.push(r);
+  }
+  return map;
+}
+
+/** Lapisan tertinggi yang dicapai satu tabel (dari katalog pipeline). */
+function infoMedallion(table: string, rows: KatalogRow[]): MedallionInfo {
+  const sdi = rows.find((r) => r.layer === "silver_sdi");
+  const core = rows.find((r) => r.layer === "silver_core");
+  const bronze = rows.find((r) => r.layer === "bronze");
+  // `downstream_marts` sudah dihitung pipeline (langsung atau lewat satu view).
+  const mart = [sdi, core, bronze].flatMap((r) => r?.downstream_marts ?? [])[0];
+  if (mart) return { level: "gold", table, mart };
+  if (sdi || core) return { level: "silver", table };
+  return { level: "bronze", table };
 }
 
 /**
@@ -241,23 +311,12 @@ async function servingAda(): Promise<Set<string>> {
  *   gold   — sudah dipakai mart penyaji dashboard.
  */
 export async function medallion(): Promise<Map<string, MedallionInfo>> {
-  const [rows, silver, serving] = await Promise.all([catalog(), silverAda(), servingAda()]);
-
-  // tabel dasar → mart yang memakainya (hanya mart yang benar-benar ada)
-  const goldOf = new Map<string, string>();
-  for (const [mart, sources] of Object.entries(GOLD_SOURCES)) {
-    if (!serving.has(mart)) continue;
-    for (const t of sources) if (!goldOf.has(t)) goldOf.set(t, mart);
-  }
-
+  const [rows, kat] = await Promise.all([catalog(), katalogPerTabel()]);
   const map = new Map<string, MedallionInfo>();
   for (const r of rows) {
     const table = r.table_name;
     if (!table) continue;
-    const mart = goldOf.get(table);
-    if (mart) map.set(r.slug, { level: "gold", table, mart });
-    else if (silver.has(table)) map.set(r.slug, { level: "silver", table });
-    else map.set(r.slug, { level: "bronze", table });
+    map.set(r.slug, infoMedallion(table, kat.get(table) ?? []));
   }
   return map;
 }
@@ -276,24 +335,58 @@ export const ATLAS_TABLES: Record<string, string> = {
 export async function medallionForTables(
   tables: string[],
 ): Promise<Map<string, MedallionInfo>> {
-  const [silver, serving] = await Promise.all([silverAda(), servingAda()]);
-  const goldOf = new Map<string, string>();
-  for (const [mart, sources] of Object.entries(GOLD_SOURCES)) {
-    if (!serving.has(mart)) continue;
-    for (const t of sources) if (!goldOf.has(t)) goldOf.set(t, mart);
-  }
+  const kat = await katalogPerTabel();
   const map = new Map<string, MedallionInfo>();
-  for (const table of tables) {
-    const mart = goldOf.get(table);
-    if (mart) map.set(table, { level: "gold", table, mart });
-    else if (silver.has(table)) map.set(table, { level: "silver", table });
-    else map.set(table, { level: "bronze", table });
-  }
+  for (const table of tables) map.set(table, infoMedallion(table, kat.get(table) ?? []));
   return map;
+}
+
+/** Hitungan kumulatif untuk UI Medallion Explorer. */
+export type KatalogRingkas = {
+  lapis: { layer: string; jumlah: number; baris: number }[];
+  domain: { domain: string; jumlah: number }[];
+  kualitas: { layer: string; pass: number; warn: number; fail: number; karantina: number }[];
+};
+
+export async function katalogRingkas(): Promise<KatalogRingkas> {
+  const rows = await katalogMedallion();
+  const lapis = new Map<string, { jumlah: number; baris: number }>();
+  const domain = new Map<string, number>();
+  const kualitas = new Map<string, { pass: number; warn: number; fail: number; karantina: number }>();
+  for (const r of rows) {
+    const l = lapis.get(r.layer) ?? { jumlah: 0, baris: 0 };
+    lapis.set(r.layer, { jumlah: l.jumlah + 1, baris: l.baris + (r.jumlah_baris ?? 0) });
+    domain.set(r.domain, (domain.get(r.domain) ?? 0) + 1);
+    const q = kualitas.get(r.layer) ?? { pass: 0, warn: 0, fail: 0, karantina: 0 };
+    kualitas.set(r.layer, {
+      pass: q.pass + r.quality_pass,
+      warn: q.warn + r.quality_warn,
+      fail: q.fail + r.quality_fail,
+      karantina: q.karantina + r.jumlah_karantina,
+    });
+  }
+  const urutan = ["bronze", "silver_sdi", "silver_core", "gold"];
+  return {
+    lapis: urutan.filter((x) => lapis.has(x)).map((x) => ({ layer: x, ...lapis.get(x)! })),
+    domain: [...domain].map(([d, n]) => ({ domain: d, jumlah: n })).sort((a, b) => a.domain.localeCompare(b.domain, "id")),
+    kualitas: urutan.filter((x) => kualitas.has(x)).map((x) => ({ layer: x, ...kualitas.get(x)! })),
+  };
 }
 
 /** Kolom audit lakehouse — disembunyikan dari tampilan. */
 const AUDIT = new Set(["_ingested_at", "_source_url", "_batch_id", "_row_hash", "_tenant"]);
+/**
+ * Kolom yang ADA di `silver_sdi` tetapi tidak boleh muncul di respons explorer.
+ * `id` sengaja dipertahankan di view (jejak baris sumber) namun dibuang di sini
+ * supaya bentuk respons sama dengan masa `silver.*` (yang tidak punya `id`).
+ */
+const DISEMBUNYIKAN = new Set(["id"]);
+
+/** Daftar kolom eksplisit (urutan tabel) untuk SELECT — bukan `SELECT *`. */
+function proyeksi(schema: Map<string, string>): string {
+  const kolom = [...schema.keys()].map((k) => `\`${k}\``);
+  return kolom.length ? kolom.join(", ") : "*";
+}
 function stripAudit(r: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const k of Object.keys(r)) if (!AUDIT.has(k)) out[k] = r[k];
@@ -304,7 +397,8 @@ function stripAudit(r: Record<string, unknown>): Record<string, unknown> {
 export async function rowsForRaw(slug: string): Promise<Record<string, unknown>[]> {
   const table = await tableFor(slug);
   if (!table || !(await silverAda()).has(table)) return [];
-  const rows = await q<Record<string, unknown>>(`SELECT * FROM silver.\`${table}\``);
+  const schema = await schemaFor(table);
+  const rows = await q<Record<string, unknown>>(`SELECT ${proyeksi(schema)} FROM ${SILVER}.\`${table}\``);
   return rows.map(stripAudit);
 }
 
@@ -320,8 +414,10 @@ const _schemaCache = new Map<string, { at: number; schema: Map<string, string> }
 async function schemaFor(table: string): Promise<Map<string, string>> {
   const hit = _schemaCache.get(table);
   if (hit && Date.now() - hit.at < SCHEMA_TTL_MS) return hit.schema;
-  const rows = await q<{ name: string; type: string }>(`DESCRIBE TABLE silver.\`${table}\``);
-  const schema = new Map(rows.filter((r) => !AUDIT.has(r.name)).map((r) => [r.name, r.type]));
+  const rows = await q<{ name: string; type: string }>(`DESCRIBE TABLE ${SILVER}.\`${table}\``);
+  const schema = new Map(
+    rows.filter((r) => !AUDIT.has(r.name) && !DISEMBUNYIKAN.has(r.name)).map((r) => [r.name, r.type]),
+  );
   _schemaCache.set(table, { at: Date.now(), schema });
   return schema;
 }
@@ -330,7 +426,7 @@ async function schemaFor(table: string): Promise<Map<string, string>> {
 async function silverTable(slug: string): Promise<{ ref: string; schema: Map<string, string> } | null> {
   const table = await tableFor(slug);
   if (!table || !(await silverAda()).has(table)) return null;
-  return { ref: `silver.\`${table}\``, schema: await schemaFor(table) };
+  return { ref: `${SILVER}.\`${table}\``, schema: await schemaFor(table) };
 }
 
 /** Baris dataset dipaginasi dengan pencarian, filter, dan sort, dari SILVER (processed). */
@@ -342,7 +438,7 @@ export async function rowsPage(
   const { where, orderBy, params } = buildClauses(rq, t.schema);
   const [rows, cnt] = await Promise.all([
     q<Record<string, unknown>>(
-      `SELECT * FROM ${t.ref} ${where} ${orderBy} LIMIT {limit:UInt32} OFFSET {offset:UInt32}`,
+      `SELECT ${proyeksi(t.schema)} FROM ${t.ref} ${where} ${orderBy} LIMIT {limit:UInt32} OFFSET {offset:UInt32}`,
       { ...params, limit, offset },
     ),
     q<{ c: string }>(`SELECT toString(count()) AS c FROM ${t.ref} ${where}`, params),
@@ -355,7 +451,9 @@ export async function rowsFiltered(slug: string, rq: RowQuery): Promise<Record<s
   const t = await silverTable(slug);
   if (!t) return [];
   const { where, orderBy, params } = buildClauses(rq, t.schema);
-  const rows = await q<Record<string, unknown>>(`SELECT * FROM ${t.ref} ${where} ${orderBy}`, params);
+  const rows = await q<Record<string, unknown>>(
+    `SELECT ${proyeksi(t.schema)} FROM ${t.ref} ${where} ${orderBy}`, params,
+  );
   return rows.map(stripAudit);
 }
 
