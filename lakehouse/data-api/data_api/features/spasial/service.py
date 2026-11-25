@@ -25,10 +25,10 @@ def _gabungan(k: Konteks) -> dict[str, Any]:
             lake.baris_bronze(k, "golf"),
             lake.baris_bronze(k, "souvenir"),
             lake.baris_bronze(k, "seni_venue"),
-            lake.baris_bronze(k, "gmti_tempat"),
+            lake.baris_gold(k, "gmti_tempat"),
         )
         dari_lake = queries.titik_lake(k)
-        ibadah = lake.baris_bronze(k, "gmti_ibadah")
+        ibadah = lake.baris_gold(k, "gmti_ibadah")
         # Urutan tambahan = hasil `/api/spatial` lalu ibadah (urutan golden; di klien bergantung
         # mana fetch yang selesai dulu).
         points, di_luar = logika.di_dki(logika.gabung(statis, [*dari_lake["points"], *logika.titik_ibadah(ibadah)]))
