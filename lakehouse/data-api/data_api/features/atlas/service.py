@@ -1,7 +1,7 @@
 """Data enam subhalaman atlas (KONTRAK §2.4): baca Gold lalu jalankan logika port platform-v2.
 
-Sumber halaman hotel: `gold.mart_akomodasi` (cakupan registri/tpk/los). Subhalaman
-lain masih membaca Bronze sampai martnya dibangun (sisa Fase 2).
+Seluruh sumber halaman: `gold.mart_*` (akomodasi, event_mice, atlas_spasial,
+kuliner). Tidak ada lagi pembacaan Bronze dari fitur atlas.
 """
 
 from __future__ import annotations
@@ -31,16 +31,16 @@ def direktori_restoran(k: Konteks) -> dict:
 
 def pertunjukan(k: Konteks, tahun: str | None) -> dict:
     return _cache(
-        k, ("pertunjukan", tahun), lambda: logika.pertunjukan(lake.baris_bronze(k, "event_pertunjukan"), tahun)
+        k, ("pertunjukan", tahun), lambda: logika.pertunjukan(lake.baris_gold(k, "event_pertunjukan"), tahun)
     )
 
 
 def golf(k: Konteks) -> dict:
-    return _cache(k, ("golf",), lambda: logika.golf(lake.baris_bronze(k, "golf")))
+    return _cache(k, ("golf",), lambda: logika.golf(lake.baris_gold(k, "golf")))
 
 
 def suvenir(k: Konteks) -> dict:
-    return _cache(k, ("suvenir",), lambda: logika.suvenir(lake.baris_bronze(k, "souvenir")))
+    return _cache(k, ("suvenir",), lambda: logika.suvenir(lake.baris_gold(k, "souvenir")))
 
 
 def hotel(k: Konteks) -> dict:

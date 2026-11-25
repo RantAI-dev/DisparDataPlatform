@@ -1,4 +1,4 @@
-"""Endpoint fitur atlas (KONTRAK §2.4): enam subhalaman statis dari `lake.bronze_file.*`."""
+"""Endpoint fitur atlas (KONTRAK §2.4): enam subhalaman statis dari `gold.mart_*`."""
 
 from __future__ import annotations
 

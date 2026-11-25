@@ -22,9 +22,9 @@ def _gabungan(k: Konteks) -> dict[str, Any]:
         statis = logika.titik_statis(
             hitungan.data_gabungan(k, "restoran_gci")["items"],
             hitungan.data_gabungan(k, "direktori_restoran")["items"],
-            lake.baris_bronze(k, "golf"),
-            lake.baris_bronze(k, "souvenir"),
-            lake.baris_bronze(k, "seni_venue"),
+            lake.baris_gold(k, "golf"),
+            lake.baris_gold(k, "souvenir"),
+            lake.baris_gold(k, "seni_venue"),
             lake.baris_gold(k, "gmti_tempat"),
         )
         dari_lake = queries.titik_lake(k)

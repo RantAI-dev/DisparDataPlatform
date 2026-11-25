@@ -100,6 +100,10 @@ GOLD = {
     ("mart_gmti", "kategori = 'ibadah'"): 8331,
     ("mart_gmti", "kategori = 'tempat'"): 1105,
     ("mart_akomodasi", "cakupan = 'registri'"): 120,
+    # Entri katalog sekunder `gold:<mart>/<cakupan>` (Fase 2.1.4/2.1.6).
+    ("mart_event_mice", "cakupan = 'pertunjukan'"): 308,
+    ("mart_atlas_spasial", "cakupan = 'golf'"): 14,
+    ("mart_atlas_spasial", "cakupan = 'souvenir'"): 67,
 }
 INDIKATOR = [
     {

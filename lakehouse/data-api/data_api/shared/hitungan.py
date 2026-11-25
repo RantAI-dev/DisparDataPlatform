@@ -1,8 +1,8 @@
 """Hitungan baris yang dipakai lebih dari satu fitur (katalog sekunder, dataset-tematik, beranda).
 
 Sumbernya selalu lake, bukan angka tulisan tangan: `dataset_sync.total` untuk dataset katalog,
-`count()` berkas Bronze, atau jumlah item hasil gabung `atlas_gabungan` untuk Restoran GCI dan
-Direktori (lake tidak punya tabel yang sudah tergabung).
+`count()` mart Gold, atau jumlah item hasil gabung `atlas_gabungan` untuk Restoran GCI dan
+Direktori (dihitung dari `gold.mart_kuliner`).
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ class EntriSekunder:
     sumber: str
     href: str
     external: bool
-    # `gold:<tabel>` / `bronze_file:<tabel>` / `gabungan:<nama>`; kosong =
+    # `gold:<mart>` / `gold:<mart>/<cakupan>` / `gabungan:<nama>`; kosong =
     # dataset_sync.total slug di href. `gold:` menandai mart Gold Fase 2.
     hitung: str = ""
     # asal data spesifik untuk tag Sumber Data di tabel; kosong = label kategori `sumber`
@@ -88,7 +88,7 @@ def data_gabungan(k: Konteks, nama: str) -> dict:
     fungsi = atlas_gabungan.restoran_gci if nama == "restoran_gci" else atlas_gabungan.direktori_restoran
 
     def buat() -> dict:
-        return fungsi(*(lake.baris_bronze(k, t) for t in TABEL_GABUNGAN[nama]))
+        return fungsi(*(lake.baris_gold(k, t) for t in TABEL_GABUNGAN[nama]))
 
     return k.cache.ambil(("gabungan", nama), k.konf.cache_ttl_default, buat)
 
@@ -102,11 +102,12 @@ def baris_entri(k: Konteks, e: EntriSekunder) -> int:
     if e.slug_lake is not None:
         return total_sync(k).get(e.slug_lake, 0)
     jenis, _, nama = e.hitung.partition(":")
+    tabel, _, cakupan = nama.partition("/")
     kunci = ("hitungan", e.hitung)
     if jenis == "gold":
-        return k.cache.ambil(kunci, k.konf.cache_ttl_default, lambda: gold.jumlah(k, nama))
-    if jenis == "bronze_file":
-        return k.cache.ambil(kunci, k.konf.cache_ttl_default, lambda: queries.jumlah_bronze_file(k, nama))
+        return k.cache.ambil(
+            kunci, k.konf.cache_ttl_default, lambda: gold.jumlah(k, tabel, cakupan or None)
+        )
     if jenis == "gabungan":
         return k.cache.ambil(kunci, k.konf.cache_ttl_default, lambda: _gabungan(k, nama))
     raise ValueError(f"entri {e.id}: `hitung` tidak dikenal: {e.hitung!r}")

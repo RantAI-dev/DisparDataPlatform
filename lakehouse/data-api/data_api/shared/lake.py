@@ -47,14 +47,6 @@ def baris_gold(k: Konteks, tabel: str) -> list[dict[str, Any]]:
     return k.cache.ambil(("gold", tabel), k.konf.cache_ttl_default, lambda: gold.baris(k, tabel))
 
 
-def baris_bronze(k: Konteks, tabel: str) -> list[dict[str, Any]]:
-    """SISA Fase 2: fitur yang martnya belum dibangun (atlas, spasial, hotel-scraped).
-
-    Akan dihapus pada commit terakhir Fase 2 bersamaan dengan migrasi fitur-fitur itu.
-    """
-    return k.cache.ambil(("bronze_file", tabel), k.konf.cache_ttl_default, lambda: queries.baris_bronze_file(k, tabel))
-
-
 def baris_dataset(k: Konteks, slug: str) -> list[dict[str, Any]]:
     """Seluruh baris Silver sebuah slug; kosong bila slug belum punya tabel Silver."""
     tabel = tabel_untuk(k, slug)

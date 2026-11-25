@@ -7,7 +7,7 @@ Sumber yang diport (diikuti baris per baris, termasuk quirk-nya):
   - `platform-v2/lib/restaurants.ts` (`:330-444`) → `direktori_restoran`: kurasi + OSM, saring DKI, helper URL.
   - `platform-v2/components/Dashboard.tsx` → memo `cuisineOptions`/`cityOptions` (tanpa "All") dan `stats`.
 
-Masukan = baris `lake.bronze_file.*` apa adanya: `list[dict[str, str | None]]`, nama kolom sudah melalui
+Masukan = baris `gold.mart_kuliner` (bentuk kolom lama): `list[dict]`, nama kolom sudah melalui
 `safe_name` ingest (huruf kecil: `placeid`, `reviewcount`, `pricelevel`, `osmid`, `needsverify`, ...),
 angka berupa `str()` Python ("4.5", "1476"), boolean "True"/"False", array berupa string JSON, kolom
 yang tidak dimiliki sebuah baris = `None` (atau tidak ada sama sekali bila tak ada baris yang memilikinya).

@@ -62,7 +62,6 @@ def bronze_palsu(monkeypatch):
         return bronze(tabel.replace("_", "-"))
 
     monkeypatch.setattr(lake, "baris_gold", baca)
-    monkeypatch.setattr(lake, "baris_bronze", baca)
     monkeypatch.setattr(queries, "titik_lake", lambda k: LAKE)
 
 

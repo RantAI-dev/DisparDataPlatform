@@ -16,7 +16,7 @@ router = APIRouter(prefix="/spasial", tags=["spasial"])
 
 KonteksDep = Annotated[Konteks, Depends(ambil_konteks)]
 SUMBER = [
-    "lake.bronze_file.* (atlas, seni_venue, gmti)",
+    "gold.mart_* (atlas_spasial, event_mice, gmti, kuliner)",
     "silver.<tabel berkoordinat>",
     "serving.mart_hotel_scraped_booking",
 ]

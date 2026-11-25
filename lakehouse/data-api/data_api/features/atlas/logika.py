@@ -7,7 +7,7 @@ Di sini:
   - `lib/souvenir.ts` + memo opsi/`stats` `SouvenirView` → `suvenir`
   - `lib/hotel.ts` + memo tren/KPI/daftar `HotelView` → `hotel`
 
-Masukan = baris `lake.bronze_file.*` apa adanya (semua `str | None`, array berupa string JSON), dalam
+Masukan = baris `gold.mart_*` (bentuk kolom lama, lihat `shared/gold.py`), dalam
 urutan berkas sumbernya (sort JS stabil, jadi urutan masukan menentukan hasil saat seri).
 """
 

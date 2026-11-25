@@ -1,4 +1,4 @@
-"""SQL milik `shared/` (katalog lake, hitungan, daftar tabel, berkas Bronze).
+"""SQL milik `shared/` (katalog lake, hitungan, daftar tabel, mart Gold).
 
 Teks SQL disalin dari platform-v2 `lib/ch/store.ts` agar perilakunya sama, termasuk keanehannya.
 Nama tabel tidak pernah berasal dari input pengguna: hanya dari metadata server atau konstanta
@@ -29,10 +29,6 @@ def ident(nama: str) -> str:
     return nama
 
 
-def bronze_file(tabel: str) -> str:
-    return f"lake.`bronze_file.{ident(tabel)}`"
-
-
 def katalog(k: Konteks) -> list[dict[str, Any]]:
     """Katalog SEMUA dataset (primer + sekunder) — `store.catalog`."""
     return k.q(
@@ -56,15 +52,6 @@ def daftar_tabel(k: Konteks, database: str) -> set[str]:
     return {r["name"] for r in k.q(f"SHOW TABLES FROM {database}")}
 
 
-def jumlah_bronze_file(k: Konteks, tabel: str) -> int:
-    return int(k.q(f"SELECT toString(count()) AS c FROM {bronze_file(tabel)}")[0]["c"])
-
-
-def baris_bronze_file(k: Konteks, tabel: str) -> list[dict[str, Any]]:
-    """Seluruh baris berkas Bronze tanpa kolom audit (semua kolom `Nullable(String)`)."""
-    return [buang_audit(r) for r in k.q(f"SELECT * FROM {bronze_file(tabel)}")]
-
-
 def baris_mart(
     tabel: str,
     kolom: tuple[tuple[str, str], ...],
@@ -82,8 +69,15 @@ def baris_mart(
     return f"SELECT {pilih} FROM gold.{ident(tabel)}{where} ORDER BY {kunci}"
 
 
+def detail_mart(tabel: str, saring: str = "", urut: tuple[str, ...] = ("urut",)) -> str:
+    """SELECT kolom `detail` (JSON baris sumber) dari mart gabungan."""
+    where = f" WHERE {saring}" if saring else ""
+    kunci = ", ".join(ident(u) for u in urut)
+    return f"SELECT detail FROM gold.{ident(tabel)}{where} ORDER BY {kunci}"
+
+
 def jumlah_mart(tabel: str, saring: str = "") -> str:
-    """`count()` sebuah mart Gold (bentuk kolom sama dengan `jumlah_bronze_file`)."""
+    """`count()` sebuah mart Gold."""
     where = f" WHERE {saring}" if saring else ""
     return f"SELECT toString(count()) AS c FROM gold.{ident(tabel)}{where}"
 

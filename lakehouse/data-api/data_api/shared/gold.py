@@ -16,6 +16,8 @@ Teks SQL-nya ada di `shared/queries.py` (aturan SPEC §3.2: SQL hanya di sana).
 
 from __future__ import annotations
 
+import json
+import re
 from dataclasses import dataclass
 
 from . import queries
@@ -31,9 +33,136 @@ class Mart:
     kolom: tuple[tuple[str, str], ...]
     saring: str = ""
     urut: tuple[str, ...] = ("urut",)
+    # True = baris diambil dari kolom `detail` (JSON baris sumber apa adanya)
+    # untuk mart gabungan yang konsumennya butuh seluruh kolom asli.
+    detail: bool = False
 
 
 MART: dict[str, Mart] = {
+    # ── Kuliner (2.1.3) ─────────────────────────────────────────────────────
+    # Delapan tabel sumber halaman restoran. Nama kunci = nama tabel Bronze lama
+    # supaya `atlas_gabungan` (port `lib/gci.ts` & `lib/restaurants.ts`) tidak
+    # berubah; `urut` = urutan berkas sumber (dibutuhkan dedup stabil).
+    "gci_venue_kurasi": Mart(
+        "mart_kuliner",
+        (
+            ("id", "id"),
+            ("name", "name"),
+            ("cuisine", "cuisine"),
+            ("area", "area"),
+            ("address", "address"),
+            ("city", "city"),
+            ("hotel", "hotel"),
+            ("tier", "tier"),
+            ("rating", "rating"),
+            ("review_count", "reviewcount"),
+            ("rating_source", "ratingsource"),
+            ("place_id", "placeid"),
+            ("price_level", "pricelevel"),
+            ("price_source", "pricesource"),
+            ("needs_verify", "needsverify"),
+        ),
+        saring="cakupan = 'gci_kurasi'",
+    ),
+    "gci_venue_osm": Mart(
+        "mart_kuliner",
+        (
+            ("id", "id"),
+            ("name", "name"),
+            ("cuisine", "cuisine"),
+            ("area", "area"),
+            ("address", "address"),
+            ("city", "city"),
+            ("hotel", "hotel"),
+            ("tier", "tier"),
+            ("lat", "lat"),
+            ("lng", "lng"),
+            ("osm_id", "osmid"),
+        ),
+        saring="cakupan = 'gci_osm'",
+    ),
+    "gci_venue_rating": Mart(
+        "mart_kuliner",
+        (
+            ("id", "id"),
+            ("found", "found"),
+            ("place_id", "placeid"),
+            ("rating", "rating"),
+            ("review_count", "reviewcount"),
+            ("source", "source"),
+        ),
+        saring="cakupan = 'gci_rating'",
+    ),
+    "gci_venue_alamat": Mart(
+        "mart_kuliner",
+        (
+            ("id", "id"),
+            ("address", "address"),
+            ("found", "found"),
+        ),
+        saring="cakupan = 'gci_alamat'",
+    ),
+    "gci_venue_harga": Mart(
+        "mart_kuliner",
+        (
+            ("id", "id"),
+            ("price_level", "pricelevel"),
+            ("source", "source"),
+            ("found", "found"),
+        ),
+        saring="cakupan = 'gci_harga'",
+    ),
+    "gci_resto_hotel": Mart(
+        "mart_kuliner",
+        (
+            ("id", "id"),
+            ("name", "name"),
+            ("source", "source"),
+        ),
+        saring="cakupan = 'gci_resto_hotel'",
+    ),
+    "restoran_kurasi": Mart(
+        "mart_kuliner",
+        (
+            ("id", "id"),
+            ("name", "name"),
+            ("cuisine", "cuisine"),
+            ("category", "category"),
+            ("area", "area"),
+            ("city", "city"),
+            ("address", "address"),
+            ("price_range", "pricerange"),
+            ("price_note", "pricenote"),
+            ("rating", "rating"),
+            ("review_count", "reviewcount"),
+            ("rating_source", "ratingsource"),
+            ("highlights", "highlights"),
+            ("description", "description"),
+            ("sources", "sources"),
+            ("source", "source"),
+            ("lat", "lat"),
+            ("lng", "lng"),
+        ),
+        saring="cakupan = 'direktori_kurasi'",
+    ),
+    "restoran_osm": Mart(
+        "mart_kuliner",
+        (
+            ("id", "id"),
+            ("name", "name"),
+            ("cuisine", "cuisine"),
+            ("category", "category"),
+            ("area", "area"),
+            ("city", "city"),
+            ("address", "address"),
+            ("lat", "lat"),
+            ("lng", "lng"),
+            ("osm_id", "osmid"),
+            ("phone", "phone"),
+            ("website", "website"),
+        ),
+        saring="cakupan = 'direktori_osm'",
+    ),
     # ── Akomodasi (2.1.1) ───────────────────────────────────────────────────
     "hotel_registri": Mart(
         "mart_akomodasi",
@@ -190,6 +319,28 @@ MART: dict[str, Mart] = {
         ),
         saring="cakupan = 'artis_tampil'",
     ),
+    # ── Event & seni (2.1.4) ────────────────────────────────────────────────
+    "event_pertunjukan": Mart(
+        "mart_event_mice",
+        (
+            ("id", "id"),
+            ("nama", "name"),
+            ("kategori", "category"),
+            ("tanggal", "date"),
+            ("venue", "venue"),
+            ("penyelenggara", "organizer"),
+            ("jenis", "type"),
+            ("pengunjung", "visitors"),
+            ("catatan", "note"),
+            ("sumber", "source"),
+        ),
+        saring="cakupan = 'pertunjukan'",
+    ),
+    # ── Atlas & spasial (2.1.6) ─────────────────────────────────────────────
+    # `area` dan `address` sama-sama dipetakan ke `alamat` karena pemanggil
+    # memakai `address ?? area` (kolom area terpisah tidak disimpan).
+    "golf": Mart("mart_atlas_spasial", (), saring="cakupan = 'golf'", detail=True),
+    "souvenir": Mart("mart_atlas_spasial", (), saring="cakupan = 'souvenir'", detail=True),
     "gmti_capaian": Mart(
         "mart_gmti_capaian",
         (
@@ -214,10 +365,23 @@ def _mart(nama: str) -> Mart:
 def baris(k: Konteks, nama: str) -> list[dict]:
     """Seluruh baris satu mart dalam bentuk kolom lama (urutan sumber)."""
     m = _mart(nama)
+    if m.detail:
+        return [json.loads(r["detail"]) for r in k.q(queries.detail_mart(m.tabel, m.saring, m.urut))]
     return k.q(queries.baris_mart(m.tabel, m.kolom, m.saring, m.urut))
 
 
-def jumlah(k: Konteks, nama: str) -> int:
-    """Jumlah baris satu mart (pengganti `count()` Bronze untuk katalog)."""
-    m = _mart(nama)
-    return int(k.q(queries.jumlah_mart(m.tabel, m.saring))[0]["c"])
+def jumlah(k: Konteks, nama: str, cakupan: str | None = None) -> int:
+    """Jumlah baris satu mart (pengganti `count()` Bronze untuk katalog).
+
+    `cakupan` menambahkan saringan `cakupan = '<nilai>'` untuk mart gabungan
+    (mis. `mart_event_mice/pertunjukan`).
+    """
+    if nama.startswith("mart_"):
+        if cakupan is not None and not re.fullmatch(r"[a-z_]+", cakupan):
+            raise ValueError(f"cakupan tidak sah: {cakupan!r}")
+        tabel = nama
+        saring = f"cakupan = '{cakupan}'" if cakupan else ""
+    else:
+        m = _mart(nama)
+        tabel, saring = m.tabel, (f"cakupan = '{cakupan}'" if cakupan else m.saring)
+    return int(k.q(queries.jumlah_mart(tabel, saring))[0]["c"])

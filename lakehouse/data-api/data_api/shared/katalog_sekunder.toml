@@ -8,7 +8,7 @@
 # Jumlah baris TIDAK disalin (angka tulisan tangan tidak dipakai):
 #   - entri dengan href /sdi/<slug>  → dataset_sync.total slug itu di lake;
 #   - entri lain memakai `hitung`:
-#       bronze_file:<tabel>      → count() tabel lake.`bronze_file.<tabel>`;
+#       gold:<mart>/<cakupan>    → count() mart Gold dengan saringan cakupan;
 #       gabungan:<nama>          → jumlah item hasil gabung shared/atlas_gabungan.py.
 
 [[entri]]
@@ -459,7 +459,7 @@ tags = ["gci", "event", "pertunjukan", "budaya", "sekunder"]
 sumber = "crawling"
 href = "/gci/pariwisata/pertunjukan-budaya"
 external = false
-hitung = "bronze_file:event_pertunjukan"
+hitung = "gold:mart_event_mice/pertunjukan"
 
 [[entri]]
 id = "sec-resto-dir"
@@ -479,7 +479,7 @@ tags = ["golf", "olahraga", "wisata", "sekunder"]
 sumber = "crawling"
 href = "/gpci/lapangan-golf"
 external = false
-hitung = "bronze_file:golf"
+hitung = "gold:mart_atlas_spasial/golf"
 
 [[entri]]
 id = "sec-souvenir-atlas"
@@ -489,7 +489,7 @@ tags = ["suvenir", "oleh-oleh", "gpci", "sekunder"]
 sumber = "crawling"
 href = "/gpci/toko-suvenir"
 external = false
-hitung = "bronze_file:souvenir"
+hitung = "gold:mart_atlas_spasial/souvenir"
 
 [[entri]]
 id = "sec-hotel-statistik"
