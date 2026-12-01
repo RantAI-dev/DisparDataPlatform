@@ -442,3 +442,25 @@ def test_daftar_database_di_cache(k, ch):
     llm = LlmPalsu(*[balas("", alat("run_sql", sql="SELECT 1 FROM silver.x")) for _ in range(3)], balas("ok"))
     jalan(k, llm)
     assert ch.log.count("SHOW DATABASES") == 1
+
+
+def test_isi_queries_riwayat_dipotong():
+    """Tiap entri `queries` dipotong 4.000 karakter seperti `content` (riwayat ikut dikirim ke LLM)."""
+    from data_api.features.ai.router import validasi_body
+
+    _, riwayat, _ = validasi_body(
+        {
+            "messages": [
+                {"role": "assistant", "content": "a", "queries": ["x" * 10_000, {"y": "z" * 10_000}]},
+                {"role": "user", "content": "b"},
+            ]
+        }
+    )
+    assert [len(q) for q in riwayat[0].queries] == [4000, 4000]
+
+
+def test_verifikasi_angka_berhenti_pada_batas():
+    """Jawaban raksasa (mis. LLM mode mandiri) tidak membuat verifikasi angka memeriksa tanpa batas."""
+    jawaban = " ".join(str(1_000_000 + i) for i in range(50_000))
+    assert agen.angka_tak_terverifikasi(jawaban, set(range(5000)), "") == [str(1_000_000 + i) for i in range(12)]
+    assert agen.MAKS_ANGKA_DIPERIKSA == 300

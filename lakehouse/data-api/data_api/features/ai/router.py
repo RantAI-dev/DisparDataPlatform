@@ -39,7 +39,8 @@ _SELESAI = object()
 
 
 def validasi_body(isi: Any) -> tuple[ModeAi, list[PesanRiwayat], str | None]:
-    """Sama dengan v2: pesan tak sah dibuang, `content` ≤ 4.000 karakter, `queries` ≤ 4."""
+    """Sama dengan v2: pesan tak sah dibuang, `content` ≤ 4.000 karakter, `queries` ≤ 4 (tiap entri juga
+    dipotong 4.000 karakter, tambahan portal)."""
     if not isinstance(isi, dict):
         isi = {}
     mode: ModeAi = "bi" if isi.get("mode") == "bi" else "ask"
@@ -53,7 +54,7 @@ def validasi_body(isi: Any) -> tuple[ModeAi, list[PesanRiwayat], str | None]:
             continue
         q = m.get("queries")
         queries = (
-            [x if isinstance(x, str) else json.dumps(x, ensure_ascii=False) for x in q][:4]
+            [(x if isinstance(x, str) else json.dumps(x, ensure_ascii=False))[:4000] for x in q[:4]]
             if isinstance(q, list)
             else None
         )

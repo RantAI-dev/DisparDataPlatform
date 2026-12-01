@@ -289,11 +289,19 @@ def _bacaan(tok: str) -> list[float]:
     return [v for v in dict.fromkeys(hasil) if v not in (float("inf"), float("-inf"))]
 
 
+# Batas pemeriksaan (tambahan portal): jawaban raksasa, mis. dari LLM mode mandiri, tidak boleh
+# membuat verifikasi memakan CPU tanpa batas. Hasil tetap paling banyak 12 angka seperti v2.
+MAKS_ANGKA_DIPERIKSA = 300
+
+
 def angka_tak_terverifikasi(jawaban: str, pool: set[float], pertanyaan: str) -> list[str]:
     teks = re.sub(r"`[^`]*`", " ", re.sub(r"```[\s\S]*?```", " ", jawaban))
     nilai = list(pool)
     salah: list[str] = []
-    for m in _ANGKA.finditer(teks):
+    unik: set[str] = set()
+    for i, m in enumerate(_ANGKA.finditer(teks)):
+        if i >= MAKS_ANGKA_DIPERIKSA or len(unik) >= 12:
+            break
         tok = m[1]
         skala = SKALA.get((m[3] or "").lower(), 1)
         kandidat = [v * skala for v in _bacaan(tok)]
@@ -314,6 +322,7 @@ def angka_tak_terverifikasi(jawaban: str, pool: set[float], pertanyaan: str) -> 
         )
         if not ok:
             salah.append(m[0].strip())
+            unik.add(salah[-1])
     return list(dict.fromkeys(salah))[:12]
 
 
