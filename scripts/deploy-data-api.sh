@@ -7,8 +7,9 @@
 #   3. cek server (hanya baca): network lakenet, port 13040, kredensial ClickHouse di dispar-v2
 #   --cek berhenti di sini; tidak ada yang berubah di server.
 #   4. kirim image (images/load lewat Portainer)
-#   5. buat/swap container: env ClickHouse disalin dari container dispar-v2 (akun dispar_app),
-#      DATA_API_TOKENS dari pemanggil (deploy pertama) atau dari container lama; lama →
+#   5. buat/swap container: env ClickHouse dan LLM_* (Jakpar AI) disalin dari container dispar-v2
+#      (akun dispar_app, akun LLM yang sama), DATA_API_TOKENS dari pemanggil (deploy pertama) atau
+#      dari container lama, AI_* (batas dan klien mandiri) dari container lama; lama →
 #      dispar-data-api-rollback-<sha>; verifikasi dari dalam server; gagal → swap balik
 #
 # Pakai:
@@ -110,6 +111,8 @@ v2 = get("/containers/dispar-v2/json")
 kunci = {e.partition("=")[0] for e in (v2 or {}).get("Config", {}).get("Env", [])}
 if not {"CH_USER", "CH_PASSWORD"} <= kunci:
     masalah.append("dispar-v2 tidak membawa CH_USER/CH_PASSWORD")
+if "LLM_KEY" not in kunci:
+    print("catatan: dispar-v2 tidak membawa LLM_KEY — Jakpar AI akan menjawab 503 AI_TIDAK_DIKONFIGURASI")
 lama = get("/containers/dispar-data-api/json")
 pemakai = [c["Names"][0] for c in get("/containers/json?all=1")
            if any(p.get("PublicPort") == 13040 for p in c.get("Ports", [])) and c["Names"][0] != "/dispar-data-api"]
@@ -174,7 +177,11 @@ def sehat(nama):
 
 v2 = api("GET", "/containers/dispar-v2/json")
 ch = {k: v for k, _, v in (e.partition("=") for e in v2["Config"]["Env"]) if k in ("CH_URL", "CH_USER", "CH_PASSWORD")}
+# Jakpar AI memakai LLM dan kunci yang sama dengan dispar-v2.
+llm = {k: v for k, _, v in (e.partition("=") for e in v2["Config"]["Env"]) if k in ("LLM_URL", "LLM_MODEL", "LLM_KEY")}
 lama = api("GET", f"/containers/{NAMA}/json", ok=(404,))
+# Pengaturan Jakpar AI (AI_MAKS_*, AI_KLIEN_MANDIRI) yang pernah diisi di server dipertahankan.
+ai = {k: v for k, _, v in (e.partition("=") for e in (lama or {}).get("Config", {}).get("Env", [])) if k.startswith("AI_")}
 token = os.environ.get("NEW_TOKENS") or next(
     (e.partition("=")[2] for e in (lama or {}).get("Config", {}).get("Env", []) if e.startswith("DATA_API_TOKENS=")), "")
 if not token:
@@ -183,7 +190,7 @@ if lama and lama["Config"]["Image"] == IMAGE and not os.environ.get("NEW_TOKENS"
     sys.exit(f"{NAMA} sudah memakai {IMAGE} — tidak ada yang di-deploy")
 
 # Koneksi ClickHouse sama dengan dispar-v2 (akun read-only dispar_app); alamat bawaan bila tak ada.
-env = {"CH_URL": "http://lake-clickhouse:8123", **ch, "DATA_API_TOKENS": token, "DATA_API_ENV": "produksi"}
+env = {"CH_URL": "http://lake-clickhouse:8123", **ch, **llm, **ai, "DATA_API_TOKENS": token, "DATA_API_ENV": "produksi"}
 print("env:", ", ".join(sorted(env)))  # nama saja
 spec = {
     "Image": IMAGE,
