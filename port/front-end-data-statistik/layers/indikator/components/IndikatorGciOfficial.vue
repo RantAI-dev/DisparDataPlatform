@@ -35,7 +35,7 @@ const peringkat = computed(() => [
     </div>
     <p class="mt-5 text-[12px] text-white/50">
       Sumber:
-      <a :href="data.ranking.sumber.url" target="_blank" rel="noreferrer" class="hover:underline" :style="{ color: LINK }">{{ data.ranking.sumber.label }} ↗</a>
+      <a :href="urlAman(data.ranking.sumber.url)" target="_blank" rel="noreferrer" class="hover:underline" :style="{ color: LINK }">{{ data.ranking.sumber.label }} ↗</a>
       · {{ data.ranking.catatan }}
     </p>
   </HeroDark>

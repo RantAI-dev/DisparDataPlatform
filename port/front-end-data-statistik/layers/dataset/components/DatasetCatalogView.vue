@@ -236,7 +236,7 @@ const statTiles = computed(() => [
                 <td class="px-4 py-3 text-center">
                   <a
                     v-if="r.external"
-                    :href="r.href"
+                    :href="urlAman(r.href)"
                     target="_blank"
                     rel="noreferrer"
                     :style="{ color: LINK }"

@@ -257,7 +257,7 @@ const SEL =
           <p v-if="p.cert" class="apple-fine text-ink-muted-48 mt-3">Sertifikat halal: <span class="tabular">{{ p.cert }}</span></p>
           <p v-if="noCoord(p)" class="apple-fine text-ink-muted-48 mt-3 italic">Titik peta belum diverifikasi — tidak ditampilkan di peta.</p>
           <div class="mt-auto pt-5 flex items-center justify-between gap-4">
-            <a :href="p.maps_url" target="_blank" rel="noopener noreferrer" class="press-scale link-blue apple-caption-strong inline-flex items-center gap-1">
+            <a :href="urlAman(p.maps_url)" target="_blank" rel="noopener noreferrer" class="press-scale link-blue apple-caption-strong inline-flex items-center gap-1">
               {{ noCoord(p) ? "Cari di Maps" : "Buka di Maps" }} <span aria-hidden="true">↗</span>
             </a>
             <span class="apple-fine text-ink-muted-48 truncate">{{ p.dataset }}</span>
@@ -274,7 +274,7 @@ const SEL =
           <tbody>
             <tr v-for="p in items" :key="p.id" class="border-b border-hairline last:border-0">
               <td class="px-4 py-3 apple-caption-strong text-ink">
-                <a :href="p.maps_url" target="_blank" rel="noopener noreferrer" class="link-blue">{{ p.name }}</a>
+                <a :href="urlAman(p.maps_url)" target="_blank" rel="noopener noreferrer" class="link-blue">{{ p.name }}</a>
               </td>
               <td class="px-4 py-3 apple-caption text-ink-muted-80">{{ p.kind }}</td>
               <td class="px-4 py-3 apple-caption text-ink-muted-80">{{ wilayah(p) }}</td>
@@ -299,7 +299,7 @@ const SEL =
           <h2 class="apple-caption-strong text-ink">Sumber data</h2>
           <p class="apple-caption text-ink-muted-80 mt-2">
             Fasilitas ibadah:
-            <a :href="m.source_url" target="_blank" rel="noopener noreferrer" class="link-blue">{{ m.source }} ↗</a>
+            <a :href="urlAman(m.source_url)" target="_blank" rel="noopener noreferrer" class="link-blue">{{ m.source }} ↗</a>
             — seluruh tipologi masjid &amp; mushalla Provinsi DKI Jakarta, snapshot {{ snapshotDate(m.fetched_at) }}. Ekosistem halal: dataset sekunder
             Dispar yang tayang di katalog <a href="/sdi" class="link-blue">/sdi</a>.
           </p>

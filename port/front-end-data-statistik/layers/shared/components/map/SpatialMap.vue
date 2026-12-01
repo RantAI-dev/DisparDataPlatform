@@ -149,6 +149,7 @@ function pinIcon(p: SpasialTitik): Leaflet.DivIcon {
 
 function popupHTML(p: SpasialDetail): string {
   const category = SPATIAL_CATEGORIES[p.category];
+  const href = urlAman(p.href);
   return `<div style="font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;min-width:200px">
     <div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:${category.color}">${escHtml(category.label)}</div>
     <div style="font-weight:600;font-size:14px;color:#111;margin-top:2px">${escHtml(p.name)}</div>
@@ -156,7 +157,7 @@ function popupHTML(p: SpasialDetail): string {
     <div style="font-size:12px;color:#8b939d;margin-top:4px">${escHtml(p.address || p.city)}</div>
     ${p.source ? `<div style="font-size:11px;color:#8b939d;margin-top:4px">${escHtml(p.source)}</div>` : ""}
     ${p.cert ? `<div style="font-size:11px;color:#8b939d;margin-top:4px">Sertifikat: ${escHtml(p.cert)}</div>` : ""}
-    <a href="${escHtml(p.href)}" style="display:inline-block;margin-top:8px;font-size:12px;color:#0b62d1">Lihat dataset →</a>
+    ${href ? `<a href="${escHtml(href)}" style="display:inline-block;margin-top:8px;font-size:12px;color:#0b62d1">Lihat dataset →</a>` : ""}
     <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noreferrer" style="display:inline-block;margin:8px 0 0 12px;font-size:12px;color:#0b62d1">Buka di Maps ↗</a>
   </div>`;
 }

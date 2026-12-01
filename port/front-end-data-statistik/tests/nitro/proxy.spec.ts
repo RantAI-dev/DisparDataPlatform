@@ -63,7 +63,7 @@ describe("proxy /_api", () => {
 
   it("menolak sistem/* (404) tanpa meneruskan ke Laravel", async () => {
     const sebelum = diterima.length;
-    for (const alamat of ["/_api/sistem/kesehatan", "/_api/sistem/log", "/_api/SISTEM/job", "/_api/%73istem/kesehatan", "/_api/sistem%2Flog"]) {
+    for (const alamat of ["/_api/sistem/kesehatan", "/_api/sistem/log", "/_api/SISTEM/job", "/_api/%73istem/kesehatan", "/_api/sistem%2Flog", "/_api//sistem/kesehatan", "/_api//sistem/log", "/_api/katalog//x", "/_api///sistem/job/"]) {
       expect((await fetch(alamat)).status).toBe(404);
     }
     expect(diterima.length).toBe(sebelum);
