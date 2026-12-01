@@ -254,7 +254,7 @@ const CHEV = "M7 10l5 5 5-5z";
         <ul v-else-if="viewMode === 'cards'" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <li v-for="r in filtered" :key="r.id" class="utility-card group bg-canvas border border-hairline rounded-apple_lg overflow-hidden flex flex-col">
             <a
-              :href="r.maps_url"
+              :href="urlAman(r.maps_url)"
               target="_blank"
               rel="noopener noreferrer"
               :aria-label="`${t('card.open_maps')} — ${r.name}`"
@@ -303,16 +303,16 @@ const CHEV = "M7 10l5 5 5-5z";
               <p v-if="r.description" class="apple-caption text-ink-muted-80 mt-3 line-clamp-3">{{ r.description }}</p>
               <p v-if="r.source === 'osm' && !r.description" class="apple-caption text-ink-muted-48 mt-3 italic">{{ t("card.osm_note") }}</p>
               <div class="mt-auto pt-5 flex items-center justify-between gap-4">
-                <a :href="r.maps_url" target="_blank" rel="noopener noreferrer" class="press-scale link-blue apple-caption-strong inline-flex items-center gap-1">
+                <a :href="urlAman(r.maps_url)" target="_blank" rel="noopener noreferrer" class="press-scale link-blue apple-caption-strong inline-flex items-center gap-1">
                   {{ t("card.open_maps") }} <span aria-hidden="true">↗</span>
                 </a>
                 <a
-                  v-if="r.sources[0]"
-                  :href="r.sources[0].url"
+                  v-if="urlAman(r.sources[0]?.url)"
+                  :href="urlAman(r.sources[0]?.url)"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="press-scale link-blue apple-caption inline-flex items-center gap-1"
-                  :title="r.sources[0].label"
+                  :title="r.sources[0]?.label"
                 >
                   {{ t("card.source") }} <span aria-hidden="true">↗</span>
                 </a>
@@ -363,10 +363,10 @@ const CHEV = "M7 10l5 5 5-5z";
                 <span v-else class="apple-fine text-ink-muted-48">—</span>
               </span>
               <div class="hidden md:flex items-center justify-end gap-3 apple-fine">
-                <a :href="r.maps_url" target="_blank" rel="noopener noreferrer" class="link-blue inline-flex items-center gap-0.5 apple-caption-strong">
+                <a :href="urlAman(r.maps_url)" target="_blank" rel="noopener noreferrer" class="link-blue inline-flex items-center gap-0.5 apple-caption-strong">
                   Maps <span aria-hidden="true">↗</span>
                 </a>
-                <a v-if="r.sources[0]" :href="r.sources[0].url" target="_blank" rel="noopener noreferrer" class="link-blue inline-flex items-center gap-0.5">
+                <a v-if="urlAman(r.sources[0]?.url)" :href="urlAman(r.sources[0]?.url)" target="_blank" rel="noopener noreferrer" class="link-blue inline-flex items-center gap-0.5">
                   {{ t("card.source") }} <span aria-hidden="true">↗</span>
                 </a>
               </div>

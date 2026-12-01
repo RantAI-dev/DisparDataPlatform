@@ -204,7 +204,7 @@ const toggle = (id: string) => (expanded.value = expanded.value === id ? null : 
               <ChevronDown v-else class="size-4 text-gray-400 mt-1 shrink-0" />
               <div class="min-w-0">
                 <a
-                  :href="r.hotel_url"
+                  :href="urlAman(r.hotel_url)"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="text-gray-900 font-semibold hover:text-orange-600 inline-flex items-center gap-1.5 text-[14px]"

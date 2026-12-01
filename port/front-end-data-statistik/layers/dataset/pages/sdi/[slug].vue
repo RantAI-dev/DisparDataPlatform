@@ -203,7 +203,7 @@ const tombolUnduh =
           Menampilkan {{ fmt(rows.length) }} dari {{ fmt(count) }} baris{{ filtered ? ` (terfilter dari ${fmt(meta.total_bronze)})` : "" }}<template v-if="meta.sumber_label">
             · Sumber: {{ meta.sumber_label }}</template
           ><template v-if="meta.portal_url">
-            · <a :href="meta.portal_url" target="_blank" rel="noreferrer" class="underline">lihat di portal ↗</a></template
+            · <a :href="urlAman(meta.portal_url)" target="_blank" rel="noreferrer" class="underline">lihat di portal ↗</a></template
           >
         </p>
       </template>

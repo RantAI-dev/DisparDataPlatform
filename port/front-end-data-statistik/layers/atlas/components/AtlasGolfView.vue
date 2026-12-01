@@ -248,10 +248,10 @@ const selected = computed(() => filtered.value.find((g) => g.id === selectedId.v
               }}<span v-if="g.established" class="text-ink-muted-48"> · {{ t("golf.est") }} {{ g.established }}</span>
             </p>
             <div class="mt-3 flex items-center gap-4 atlas-mono">
-              <a :href="g.maps_url" target="_blank" rel="noopener noreferrer" class="link-blue normal-case tracking-normal text-[12px]" @click.stop>
+              <a :href="urlAman(g.maps_url)" target="_blank" rel="noopener noreferrer" class="link-blue normal-case tracking-normal text-[12px]" @click.stop>
                 {{ t("card.open_maps") }} →
               </a>
-              <a v-if="g.website" :href="g.website" target="_blank" rel="noopener noreferrer" class="link-blue normal-case tracking-normal text-[12px]" @click.stop>
+              <a v-if="urlAman(g.website)" :href="urlAman(g.website)" target="_blank" rel="noopener noreferrer" class="link-blue normal-case tracking-normal text-[12px]" @click.stop>
                 {{ t("golf.website") }} ↗
               </a>
             </div>

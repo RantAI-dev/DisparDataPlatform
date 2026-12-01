@@ -141,7 +141,7 @@ const pil = (aktif: boolean) => `press-scale rounded-full px-3 py-1 apple-captio
               <tr v-for="(e, i) in paged" :key="e.id" class="border-b border-hairline last:border-0 hover:bg-paper transition-colors">
                 <td class="px-3 py-3 text-right atlas-mono text-ink-muted-48 tabular align-top">{{ i + 1 }}</td>
                 <td class="px-3 py-3 align-top max-w-[320px]">
-                  <a v-if="e.source" :href="e.source" target="_blank" rel="noopener noreferrer" class="apple-body-strong text-ink hover:text-[color:var(--accent)]">{{
+                  <a v-if="urlAman(e.source)" :href="urlAman(e.source)" target="_blank" rel="noopener noreferrer" class="apple-body-strong text-ink hover:text-[color:var(--accent)]">{{
                     e.name
                   }}</a>
                   <span v-else class="apple-body-strong text-ink">{{ e.name }}</span>

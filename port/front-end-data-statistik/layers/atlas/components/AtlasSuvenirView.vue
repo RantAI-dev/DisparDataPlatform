@@ -227,7 +227,7 @@ async function exportSouvenir(format: ExportFormat) {
       <ul v-else-if="viewMode === 'grid'" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <li v-for="s in filtered" :key="s.id" class="utility-card group bg-canvas border border-hairline rounded-apple_lg overflow-hidden flex flex-col">
           <a
-            :href="s.maps_url"
+            :href="urlAman(s.maps_url)"
             target="_blank"
             rel="noopener noreferrer"
             :aria-label="`Buka di Google Maps — ${s.name}`"
@@ -266,12 +266,12 @@ async function exportSouvenir(format: ExportFormat) {
             <p v-if="s.address" class="apple-caption text-ink-muted-80 mt-3 line-clamp-2">{{ s.address }}</p>
             <p v-if="s.coord_source === 'Koreksi riset'" class="apple-fine text-ink-muted-48 mt-2 italic">Koordinat telah dikoreksi.</p>
             <div class="mt-auto pt-5 flex items-center justify-between gap-4">
-              <a :href="s.maps_url" target="_blank" rel="noopener noreferrer" class="press-scale link-blue apple-caption-strong inline-flex items-center gap-1">
+              <a :href="urlAman(s.maps_url)" target="_blank" rel="noopener noreferrer" class="press-scale link-blue apple-caption-strong inline-flex items-center gap-1">
                 Buka di Maps <span aria-hidden="true">↗</span>
               </a>
               <a
-                v-if="s.url"
-                :href="s.url"
+                v-if="urlAman(s.url)"
+                :href="urlAman(s.url)"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="press-scale link-blue apple-caption inline-flex items-center gap-1"
@@ -300,7 +300,7 @@ async function exportSouvenir(format: ExportFormat) {
                 <span :class="`shrink-0 apple-fine uppercase tracking-wider px-1.5 py-0.5 rounded ${badge(s).cls}`" :title="badge(s).title">{{ badge(s).text }}</span>
               </td>
               <td class="px-4 py-3">
-                <a :href="s.maps_url" target="_blank" rel="noopener noreferrer" class="press-scale link-blue apple-caption whitespace-nowrap">Maps ↗</a>
+                <a :href="urlAman(s.maps_url)" target="_blank" rel="noopener noreferrer" class="press-scale link-blue apple-caption whitespace-nowrap">Maps ↗</a>
               </td>
             </tr>
           </tbody>

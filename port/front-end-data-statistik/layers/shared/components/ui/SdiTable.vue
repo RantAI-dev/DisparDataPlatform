@@ -188,8 +188,8 @@ const nKolom = computed(() => cols.value.length + 1 + (sumberTag.value ? 1 : 0))
     <p class="mt-3 text-[12px] text-slate-400">
       Menampilkan {{ rows.length.toLocaleString("id-ID") }} dari {{ (total || count).toLocaleString("id-ID") }} baris<template v-if="sumber">
         · Sumber: {{ sumber.label }}</template
-      ><template v-if="sumber?.portalUrl">
-        · <a :href="sumber.portalUrl" target="_blank" rel="noreferrer" class="underline">lihat di portal ↗</a></template
+      ><template v-if="urlAman(sumber?.portalUrl)">
+        · <a :href="urlAman(sumber?.portalUrl)" target="_blank" rel="noreferrer" class="underline">lihat di portal ↗</a></template
       >
     </p>
   </div>

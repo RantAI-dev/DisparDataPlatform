@@ -166,7 +166,7 @@ const pil = (aktif: boolean) => `press-scale rounded-full px-3 py-1 apple-captio
               <tr v-for="(r, i) in paged" :key="r.id" class="border-b border-hairline last:border-0 hover:bg-paper transition-colors">
                 <td class="px-3 py-3 text-right atlas-mono text-ink-muted-48 tabular align-top">{{ i + 1 }}</td>
                 <td class="px-3 py-3 align-top">
-                  <a :href="r.maps_url" target="_blank" rel="noopener noreferrer" class="apple-body-strong text-ink hover:text-[color:var(--accent)]">{{ r.name }}</a>
+                  <a :href="urlAman(r.maps_url)" target="_blank" rel="noopener noreferrer" class="apple-body-strong text-ink hover:text-[color:var(--accent)]">{{ r.name }}</a>
                   <div v-if="r.hotel" class="apple-fine text-ink-muted-48 mt-0.5">{{ r.hotel }}</div>
                 </td>
                 <td class="px-3 py-3 align-top apple-caption text-ink-muted-80">{{ r.cuisine }}</td>

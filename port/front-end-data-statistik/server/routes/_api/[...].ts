@@ -33,14 +33,16 @@ export default defineEventHandler(async (event) => {
   const sisa = masuk.pathname.replace(/^\/_api\/?/, "");
 
   // Periksa segmen SETELAH di-decode (Laravel juga men-decode): tolak `.`/`..`, garis miring
-  // tersembunyi (`..%2f`), dan sistem/* termasuk bentuk ter-encode (`%73istem`).
+  // tersembunyi (`..%2f`), segmen kosong (`//sistem` akan lolos dari cek segmen pertama), dan
+  // sistem/* termasuk bentuk ter-encode (`%73istem`).
   let segmen: string[];
   try {
     segmen = sisa.split("/").map((s) => decodeURIComponent(s));
   } catch {
     return gagal(event, 404, "NOT_FOUND", "Alamat tidak ditemukan.");
   }
-  const berbahaya = segmen.some((d) => d === "." || d === ".." || /[/\\]/.test(d));
+  // Satu garis miring di akhir (`katalog/`) tetap boleh, seperti sebelumnya.
+  const berbahaya = segmen.some((d, i) => (d === "" && i < segmen.length - 1) || d === "." || d === ".." || /[/\\]/.test(d));
   const tujuan = new URL(`/api/v1/${sisa}${masuk.search}`, laravelUrl);
   if (berbahaya || segmen[0]?.toLowerCase() === "sistem" || !tujuan.pathname.startsWith("/api/v1/")) {
     return gagal(event, 404, "NOT_FOUND", "Alamat tidak ditemukan.");
