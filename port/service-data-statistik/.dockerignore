@@ -1,0 +1,19 @@
+# Konteks build deploy/backend.Dockerfile = akar repo. Hanya sumber yang ikut; dependensi dipasang
+# ulang di dalam image, dan berkas lokal (env, cache, log) tidak boleh terbawa.
+**/.env
+**/.env.*
+!**/.env.example
+deploy/*.env
+**/node_modules
+.git
+.gitlab-ci-local
+fixtures
+tools
+
+backend/vendor
+backend/tests
+backend/storage
+backend/bootstrap/cache/*.php
+backend/.phpunit.cache
+backend/.phpunit.result.cache
+

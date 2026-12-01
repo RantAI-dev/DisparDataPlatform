@@ -1,0 +1,104 @@
+# CI backend portal. Perintahnya ada di scripts/ci/*.sh. Image PHP + oci8 dibangun sekali per commit
+# dan disimpan di registry proyek, lalu dipakai job backend dan migrasi. Di branch default image itu
+# juga diberi tag `php-ci:main`, yang dipakai job e2e repo front-end-data-statistik (proyek itu harus
+# ada di allowlist job token repo ini: Settings → CI/CD → Job token permissions).
+stages: [image, uji]
+
+variables:
+  PHP_CI_IMAGE: $CI_REGISTRY_IMAGE/php-ci:$CI_COMMIT_SHORT_SHA
+  # Sandi khusus CI (service Oracle sekali pakai).
+  ORACLE_PASSWORD: portal_ci
+
+image-php:
+  stage: image
+  image: docker:27
+  services: [docker:27-dind]
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build -t "$PHP_CI_IMAGE" backend
+    - docker push "$PHP_CI_IMAGE"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag "$PHP_CI_IMAGE" "$CI_REGISTRY_IMAGE/php-ci:$CI_DEFAULT_BRANCH"
+        docker push "$CI_REGISTRY_IMAGE/php-ci:$CI_DEFAULT_BRANCH"
+      fi
+
+# Image deploy backend (deploy/backend.Dockerfile) hanya dibangun, tidak di-push: registry/rilis diatur saat
+# cara deploy di server Kominfo sudah jelas.
+paket:
+  stage: image
+  image: docker:27
+  services: [docker:27-dind]
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+  script:
+    - sh scripts/ci/paket.sh
+
+.oracle-db:
+  variables:
+    DB_CONNECTION: oracle
+    DB_HOST: oracle
+    DB_PORT: "1521"
+    DB_SERVICE_NAME: XEPDB1
+    DB_SERVER_VERSION: 12c
+
+backend:
+  stage: uji
+  extends: .oracle-db
+  needs: [image-php]
+  image: $PHP_CI_IMAGE
+  services:
+    - name: gvenzl/oracle-xe:18-slim
+      alias: oracle
+      # Tes memaksa skema portal_test (phpunit.xml).
+      variables: { APP_USER: portal_test, APP_USER_PASSWORD: portal_test }
+  script:
+    - bash scripts/ci/backend.sh
+  artifacts:
+    when: always
+    # Laporan JUnit + cakupan dibaca scripts/dokumen/bangun.py (docs/unit-testing.md).
+    paths: [backend/storage/logs/pest-junit.xml, backend/storage/logs/clover.xml]
+    reports:
+      junit: backend/storage/logs/pest-junit.xml
+
+dump-oracle:
+  stage: uji
+  # Image Oracle yang sama dipakai sebagai klien: sudah membawa sqlplus.
+  image:
+    name: gvenzl/oracle-xe:18-slim
+    entrypoint: [""]
+  services:
+    - name: gvenzl/oracle-xe:18-slim
+      alias: oracle
+  variables:
+    ORACLE_SQLPLUS: sqlplus -s -L
+    ORACLE_DSN: //oracle:1521/XEPDB1
+  script:
+    - timeout 600 bash -c 'until echo "select 1 from dual;" | sqlplus -s -L "system/${ORACLE_PASSWORD}@${ORACLE_DSN}" >/dev/null; do sleep 10; done'
+    - scripts/oracle-dump.sh --cek
+    - scripts/cek-oracle-terlarang.sh
+
+migrasi-xe21:
+  stage: uji
+  extends: .oracle-db
+  needs: [image-php]
+  image: $PHP_CI_IMAGE
+  services:
+    - name: gvenzl/oracle-xe:21-slim
+      alias: oracle
+      variables: { APP_USER: portal_ci, APP_USER_PASSWORD: portal_ci }
+  variables:
+    DB_USERNAME: portal_ci
+    DB_PASSWORD: portal_ci
+  script:
+    - bash scripts/ci/migrasi.sh
+
+# Pemutar dan perekam fixture Data API (dipakai Pest di sini dan e2e di repo frontend).
+fixture-server:
+  stage: uji
+  needs: []
+  image: node:22-bookworm
+  script:
+    - node --test tools/fixture-server/*.test.mjs

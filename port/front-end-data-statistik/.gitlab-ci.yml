@@ -1,0 +1,78 @@
+# CI frontend portal. Perintahnya ada di scripts/ci/*.sh.
+#
+# Job e2e butuh Laravel, Oracle, dan fixture-server dari repo service-data-statistik. Dua hal harus
+# disiapkan sekali oleh Maintainer repo service (Settings → CI/CD → Job token permissions): tambahkan
+# proyek ini ke allowlist, supaya CI_JOB_TOKEN di sini boleh meng-clone repo service dan menarik
+# image `php-ci:main` dari registry-nya. Image itu didorong job `image-php` repo service setiap
+# pipeline di branch default, jadi pipeline main repo service harus sudah pernah lulus.
+stages: [persiapan, uji]
+
+variables:
+  SERVICE_PROJECT: kskpsi/service-data-statistik
+  # Ref repo service yang dipakai e2e. Ubah saat menguji pasangan branch tertentu.
+  SERVICE_REF: main
+  SERVICE_PHP_IMAGE: $CI_REGISTRY/kskpsi/service-data-statistik/php-ci:main
+
+# Image deploy (Dockerfile) hanya dibangun, tidak di-push.
+paket:
+  stage: persiapan
+  image: docker:27
+  services: [docker:27-dind]
+  variables:
+    DOCKER_TLS_CERTDIR: /certs
+  script:
+    - sh scripts/ci/paket.sh
+
+# Checkout repo service untuk e2e (image PHP tidak membawa git), sekaligus memastikan salinan
+# ekspor OpenAPI Laravel di repo ini sama dengan repo service.
+ambil-service:
+  stage: persiapan
+  image: node:22-bookworm
+  script:
+    - git clone --depth 1 --branch "$SERVICE_REF" "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${SERVICE_PROJECT}.git" .service
+    - rm -rf .service/.git
+    - diff -u .service/docs/api/laravel-openapi.json layers/docs/data/laravel-openapi.json
+  artifacts:
+    paths: [.service/]
+    expire_in: 1 day
+
+frontend:
+  stage: uji
+  needs: []
+  image: node:22-bookworm
+  script:
+    - bash scripts/ci/frontend.sh
+  artifacts:
+    when: always
+    # Laporan JUnit + cakupan dibaca scripts/dokumen/bangun.py repo service (docs/unit-testing.md).
+    paths: [test-results/vitest-junit.xml, coverage/coverage-summary.json]
+    reports:
+      junit: test-results/vitest-junit.xml
+
+e2e:
+  stage: uji
+  needs: [ambil-service]
+  # Image PHP (oci8) repo service sebagai dasar: Laravel + Node 22 (pasang-node.sh) + Chromium.
+  image: $SERVICE_PHP_IMAGE
+  services:
+    - name: gvenzl/oracle-xe:18-slim
+      alias: oracle
+      # Tes memaksa skema portal_test (phpunit.xml repo service).
+      variables: { APP_USER: portal_test, APP_USER_PASSWORD: portal_test }
+  variables:
+    # Sandi khusus CI (service Oracle sekali pakai), bukan sandi server.
+    ORACLE_PASSWORD: portal_ci
+    DB_CONNECTION: oracle
+    DB_HOST: oracle
+    DB_PORT: "1521"
+    DB_SERVICE_NAME: XEPDB1
+    DB_SERVER_VERSION: 12c
+    SERVICE_REPO: $CI_PROJECT_DIR/.service
+  script:
+    - bash scripts/ci/pasang-node.sh
+    - bash scripts/ci/e2e.sh
+  artifacts:
+    when: always
+    paths: [test-results, playwright-report]
+    reports:
+      junit: test-results/e2e-junit.xml

@@ -609,6 +609,14 @@ bila knowledge base mereka berbeda.
 
 ## 9. Repo portal dan alur kerja
 
+> **Pembaruan Des 2026.** Klien menyediakan **dua** repo GitLab, bukan satu monorepo:
+> `kskpsi/service-data-statistik` (backend, dokumen, deploy) dan `kskpsi/front-end-data-statistik`
+> (frontend). Kode masuk sebagai impor awal tanpa riwayat; riwayat tetap di repo ini, di
+> `port/service-data-statistik/` dan `port/front-end-data-statistik/` yang isinya sama dengan kedua
+> repo itu. Job CI dibagi per repo; e2e berjalan di repo frontend dengan meng-clone repo service.
+> Rincian: `port/service-data-statistik/docs/adr/0001-arsitektur.md` (*Pemisahan repo*) dan
+> `docs/ci-gitlab.md` di folder yang sama. Butir di bawah adalah rancangan awal.
+
 - Nama **[K-11]** `dispar-portal`, monorepo `backend/` + `frontend/` + `docs/` + `deploy/`.
 - Repo GitHub private dibuat pemilik sebelum plan 10; executor tidak membuat repo publik.
 - Kemudian dipindah ke GitLab Disparekraf (plan 19). Riwayat commit ikut, lewat
