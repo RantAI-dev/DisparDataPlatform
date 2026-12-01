@@ -44,9 +44,11 @@ Bila kelak image deploy di-push ke registry lain, tambahkan di Settings → CI/C
 
 - **Executor Docker**, `privileged = true` (job `image-php` dan `paket` memakai `docker:27-dind`),
   dan `volumes = ["/certs/client", "/cache"]` supaya TLS dind (`DOCKER_TLS_CERTDIR: /certs`) jalan.
-- **Service Oracle XE**: `gvenzl/oracle-xe:18-slim` (job `backend`, `dump-oracle`, dan `e2e` repo
-  frontend) dan `gvenzl/oracle-xe:21-slim` (`migrasi-xe21`). Masing-masing butuh ±2 GB RAM dan
-  beberapa menit sampai siap; image ±2 GB.
+- **Service Oracle XE**: `gvenzl/oracle-xe:18-slim-faststart` (job `backend`, `dump-oracle`, dan
+  `e2e` repo frontend) dan `gvenzl/oracle-xe:21-slim-faststart` (`migrasi-xe21`). Varian
+  `faststart` membawa database yang sudah diinisialisasi, jadi siap dalam ±1 menit; varian biasa
+  menginisialisasi ulang setiap job dan di shared runner kecil GitLab.com bisa lebih dari 10 menit
+  (melewati batas tunggu `tunggu-oracle.sh`). Masing-masing butuh ±2 GB RAM; image ±1,2–1,5 GB.
 - **Memori**: job terberat `e2e` (Oracle + PHP + Node + Chromium) ±4–6 GB. Sarankan runner ≥ 8 GB
   RAM dengan `concurrent = 1` (atau ≥ 16 GB untuk 2), disk ≥ 40 GB untuk image dan cache.
 - **Kuota menit**: job Oracle lama (beberapa menit hanya untuk start). Bila memakai shared runner

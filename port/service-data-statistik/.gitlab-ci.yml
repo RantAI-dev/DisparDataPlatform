@@ -50,7 +50,7 @@ backend:
   needs: [image-php]
   image: $PHP_CI_IMAGE
   services:
-    - name: gvenzl/oracle-xe:18-slim
+    - name: gvenzl/oracle-xe:18-slim-faststart
       alias: oracle
       # Tes memaksa skema portal_test (phpunit.xml).
       variables: { APP_USER: portal_test, APP_USER_PASSWORD: portal_test }
@@ -67,10 +67,10 @@ dump-oracle:
   stage: uji
   # Image Oracle yang sama dipakai sebagai klien: sudah membawa sqlplus.
   image:
-    name: gvenzl/oracle-xe:18-slim
+    name: gvenzl/oracle-xe:18-slim-faststart
     entrypoint: [""]
   services:
-    - name: gvenzl/oracle-xe:18-slim
+    - name: gvenzl/oracle-xe:18-slim-faststart
       alias: oracle
   variables:
     ORACLE_SQLPLUS: sqlplus -s -L
@@ -86,7 +86,7 @@ migrasi-xe21:
   needs: [image-php]
   image: $PHP_CI_IMAGE
   services:
-    - name: gvenzl/oracle-xe:21-slim
+    - name: gvenzl/oracle-xe:21-slim-faststart
       alias: oracle
       variables: { APP_USER: portal_ci, APP_USER_PASSWORD: portal_ci }
   variables:
