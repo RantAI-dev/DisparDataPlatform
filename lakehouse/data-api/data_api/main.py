@@ -19,6 +19,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from data_api.features.ai.router import router as ai
 from data_api.features.atlas.router import router as atlas
 from data_api.features.beranda.router import router as beranda
 from data_api.features.dashboard.router import router as dashboard
@@ -84,7 +85,8 @@ def buat_app(konf: Konfigurasi | None = None, ch: ClickHouse | None = None) -> F
         mulai = time.perf_counter()
         respons = await call_next(request)
         respons.headers["X-Request-Id"] = rid
-        # Satu baris JSON per request; token tidak pernah dicatat, hanya nama klien.
+        # Satu baris JSON per request; token tidak pernah dicatat, hanya nama klien. Header request
+        # (termasuk X-LLM-* mode mandiri Jakpar AI) dan query string tidak ikut dicatat.
         _log_json(
             request_id=rid,
             metode=request.method,
@@ -133,7 +135,7 @@ def buat_app(konf: Konfigurasi | None = None, ch: ClickHouse | None = None) -> F
         return sukses({"dikosongkan": app.state.cache.kosongkan()}, request.state.rid, [])
 
     app.include_router(admin)
-    for r in (dataset, beranda, dashboard, indikator, atlas, gmti, spasial, hotel_scraped):
+    for r in (dataset, beranda, dashboard, indikator, atlas, gmti, spasial, hotel_scraped, ai):
         app.include_router(r, prefix="/v1", dependencies=[Depends(wajib_token)])
     return app
 

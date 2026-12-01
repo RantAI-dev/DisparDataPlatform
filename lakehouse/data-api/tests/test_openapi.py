@@ -70,10 +70,28 @@ PATH_KONTRAK = [
     # §2.7 sistem (Data API)
     "/v1/health",
     "/v1/admin/cache/flush",
+    # Jakpar AI (plans/2026-12-01-portal-jakpar-ai-SPEC.md §3.2)
+    "/v1/ai/chat",
+    "/v1/ai/status",
 ]
 
 METODE = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
-KODE_ERROR = {"NOT_FOUND", "INVALID_PARAM", "INVALID_FILTER", "TOO_LARGE", "UNAUTHORIZED", "UPSTREAM_UNAVAILABLE"}
+# SPEC §3.3 portal + kode Jakpar AI (SPEC Jakpar AI §3.2–3.5), dengan status HTTP-nya.
+STATUS_KODE = {
+    "NOT_FOUND": "404",
+    "INVALID_PARAM": "400",
+    "INVALID_FILTER": "400",
+    "TOO_LARGE": "413",
+    "UNAUTHORIZED": "401",
+    "UPSTREAM_UNAVAILABLE": "503",
+    "AI_TIDAK_DIKONFIGURASI": "503",
+    "AI_SIBUK": "429",
+    "KUOTA_AI_HABIS": "429",
+    "AI_MANDIRI_DITOLAK": "403",
+    "LLM_HEADER_TIDAK_LENGKAP": "400",
+    "LLM_URL_DITOLAK": "400",
+}
+KODE_ERROR = set(STATUS_KODE)
 
 
 @pytest.fixture(scope="module")
@@ -99,6 +117,13 @@ def resolve(spec: dict, obj: dict) -> dict:
     return node
 
 
+def kode_contoh(media: dict) -> list:
+    """Kode error dari `example`, atau dari setiap `examples` bila satu status punya beberapa kode."""
+    if "examples" in media:
+        return [e["value"].get("error", {}).get("code") for e in media["examples"].values()]
+    return [media.get("example", {}).get("error", {}).get("code")]
+
+
 def test_spesifikasi_valid(spec):
     validate(spec, cls=OpenAPIV31SpecValidator)
     assert spec["openapi"].startswith("3.1")
@@ -118,9 +143,9 @@ def test_tidak_ada_path_di_luar_kontrak(spec):
     assert asing == [], f"path tidak tercantum di KONTRAK §2: {asing}"
 
 
-def test_hanya_get_kecuali_flush(spec):
+def test_hanya_get_kecuali_flush_dan_chat_ai(spec):
     bukan_get = [(p, m) for p, m, _ in operasi(spec) if m != "get"]
-    assert bukan_get == [("/v1/admin/cache/flush", "post")]
+    assert bukan_get == [("/v1/admin/cache/flush", "post"), ("/v1/ai/chat", "post")]
 
 
 def test_operation_id_unik(spec):
@@ -150,24 +175,24 @@ def test_respons_error_memakai_skema_error(spec):
             skema = r["content"]["application/json"]["schema"]
             if skema.get("$ref") != "#/components/schemas/Error":
                 salah.append(f"{metode.upper()} {path} {kode}")
-            contoh = r["content"]["application/json"].get("example", {})
-            if contoh.get("error", {}).get("code") not in KODE_ERROR:
+            if any(c not in KODE_ERROR for c in kode_contoh(r["content"]["application/json"])):
                 salah.append(f"{metode.upper()} {path} {kode}: kode error contoh tidak dikenal")
     assert salah == [], salah
 
 
 def test_kode_error_sesuai_status(spec):
-    """SPEC §3.3: NOT_FOUND 404, INVALID_* 400, TOO_LARGE 413, UNAUTHORIZED 401, UPSTREAM 503."""
-    status = {
-        "NOT_FOUND": "404", "INVALID_PARAM": "400", "INVALID_FILTER": "400",
-        "TOO_LARGE": "413", "UNAUTHORIZED": "401", "UPSTREAM_UNAVAILABLE": "503",
-    }
+    """SPEC §3.3: NOT_FOUND 404, INVALID_* 400, TOO_LARGE 413, UNAUTHORIZED 401, UPSTREAM 503; AI: `STATUS_KODE`."""
     for path, metode, op in operasi(spec):
         for kode, r in op["responses"].items():
             if kode[0] not in "45":
                 continue
-            code = resolve(spec, r)["content"]["application/json"]["example"]["error"]["code"]
-            assert status[code] == kode, f"{metode.upper()} {path}: {code} di status {kode}"
+            for code in kode_contoh(resolve(spec, r)["content"]["application/json"]):
+                assert STATUS_KODE[code] == kode, f"{metode.upper()} {path}: {code} di status {kode}"
+
+
+def test_enum_kode_error_lengkap(spec):
+    enum = spec["components"]["schemas"]["Error"]["properties"]["error"]["properties"]["code"]["enum"]
+    assert set(enum) == KODE_ERROR
 
 
 def test_health_tanpa_token_lainnya_wajib_token(spec):
@@ -181,6 +206,7 @@ def test_health_tanpa_token_lainnya_wajib_token(spec):
 
 def test_batas_parameter(spec):
     """Plan 01: size maks 200 untuk baris, 500 untuk katalog; top maks 50."""
+
     def param(path, nama):
         for p in spec["paths"][path]["get"]["parameters"]:
             p = resolve(spec, p)

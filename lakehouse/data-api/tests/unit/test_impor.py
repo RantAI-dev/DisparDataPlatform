@@ -6,6 +6,9 @@ import re
 from pathlib import Path
 
 AKAR = Path(__file__).resolve().parents[2] / "data_api"
+# Teks fitur AI yang menyebut SELECT/GROUP BY tetapi bukan SQL yang dijalankan: prompt LLM disalin
+# apa adanya dari v2, dan penjaga SQL yang pesan galat serta pembungkus LIMIT-nya sama dengan v2.
+BUKAN_SQL = ("features/ai/prompt.py", "features/ai/penjaga_sql.py")
 SQL = re.compile(r"\b(SELECT|SHOW TABLES|DESCRIBE TABLE|UNION ALL|GROUP BY)\b")
 
 
@@ -39,6 +42,8 @@ def sql_di_luar_queries(akar: Path) -> list[str]:
     salah = []
     for berkas in akar.rglob("*.py"):
         if berkas.name == "queries.py" or berkas == akar / "shared" / "filters.py":
+            continue
+        if berkas.relative_to(akar).as_posix() in BUKAN_SQL:
             continue
         pohon = ast.parse(berkas.read_text())
         docstring = {
