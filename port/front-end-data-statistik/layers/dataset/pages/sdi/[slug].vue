@@ -183,7 +183,7 @@ const tombolUnduh =
                       class="hover:underline whitespace-nowrap font-medium"
                     >{{ labelTautan(c.key, row[c.key]) }}</a>
                     <SumberTag v-else-if="labelSumber(c.key, row[c.key])" :label="String(row[c.key])" />
-                    <template v-else>{{ fmtSel(row[c.key]) }}</template>
+                    <template v-else>{{ fmtSel(c.key, row[c.key]) }}</template>
                   </td>
                   <td v-if="sumberTag" class="px-4 py-3"><SumberTag :label="sumberTag" /></td>
                 </tr>
