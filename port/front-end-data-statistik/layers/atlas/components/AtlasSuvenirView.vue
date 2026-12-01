@@ -235,7 +235,8 @@ async function exportSouvenir(format: ExportFormat) {
           >
             <div class="aspect-[16/9] w-full">
               <iframe
-                :src="s.embed_url"
+                v-if="urlPetaAman(s.embed_url)"
+                :src="urlPetaAman(s.embed_url)"
                 loading="lazy"
                 referrerpolicy="no-referrer-when-downgrade"
                 class="w-full h-full pointer-events-none select-none"

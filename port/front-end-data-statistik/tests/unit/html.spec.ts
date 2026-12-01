@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escHtml, urlAman } from "../../layers/shared/utils/html";
+import { escHtml, urlAman, urlPetaAman } from "../../layers/shared/utils/html";
 
 describe("urlAman", () => {
   it("meneruskan URL http(s) dan jalur internal apa adanya", () => {
@@ -34,5 +34,24 @@ describe("urlAman", () => {
 
   it("hasilnya tetap di-escape di HTML popup", () => {
     expect(escHtml(urlAman('https://contoh.id/?q="x"&y=<b>')!)).toBe("https://contoh.id/?q=&quot;x&quot;&amp;y=&lt;b&gt;");
+  });
+});
+
+describe("urlPetaAman", () => {
+  it("hanya meloloskan embed Google Maps lewat https", () => {
+    const embed = "https://www.google.com/maps?q=Toscana%2C%20Jl.%20Kemang%20Raya&output=embed";
+    expect(urlPetaAman(embed)).toBe(embed);
+    expect(urlPetaAman("https://maps.google.com/maps?q=-6.2,106.8&z=16&output=embed")).toBe("https://maps.google.com/maps?q=-6.2,106.8&z=16&output=embed");
+    for (const v of [
+      "javascript:alert(1)",
+      "http://www.google.com/maps?q=x",
+      "https://www.google.com/search?q=x",
+      "https://evil.example/maps?q=x",
+      "https://www.google.com.evil.example/maps",
+      "/maps?q=x",
+      null,
+    ]) {
+      expect(urlPetaAman(v)).toBeUndefined();
+    }
   });
 });

@@ -262,7 +262,8 @@ const CHEV = "M7 10l5 5 5-5z";
             >
               <div class="aspect-[16/9] w-full">
                 <iframe
-                  :src="r.embed_url"
+                  v-if="urlPetaAman(r.embed_url)"
+                  :src="urlPetaAman(r.embed_url)"
                   loading="lazy"
                   referrerpolicy="no-referrer-when-downgrade"
                   class="w-full h-full pointer-events-none select-none"

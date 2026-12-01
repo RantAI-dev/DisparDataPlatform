@@ -242,7 +242,7 @@ const statTiles = computed(() => [
                     :style="{ color: LINK }"
                     class="text-[13px] font-medium hover:underline whitespace-nowrap"
                   >Lihat data ↗</a>
-                  <NuxtLink v-else :to="r.href" :style="{ color: LINK }" class="text-[13px] font-medium hover:underline whitespace-nowrap">Lihat data →</NuxtLink>
+                  <NuxtLink v-else-if="urlAman(r.href)" :to="urlAman(r.href)" :style="{ color: LINK }" class="text-[13px] font-medium hover:underline whitespace-nowrap">Lihat data →</NuxtLink>
                 </td>
               </tr>
               <tr v-if="filtered.length === 0">

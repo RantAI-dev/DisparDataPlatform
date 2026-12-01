@@ -25,3 +25,16 @@ export function urlAman(v: string | null | undefined): string | undefined {
     return undefined;
   }
 }
+
+const HOST_PETA = new Set(["www.google.com", "maps.google.com"]);
+
+/**
+ * Alamat `src` iframe peta dari data: hanya Google Maps (https, host Google, jalur `/maps…`).
+ * Iframe menjalankan `javascript:` di origin portal, jadi aturannya lebih sempit dari `urlAman`.
+ */
+export function urlPetaAman(v: string | null | undefined): string | undefined {
+  const s = urlAman(v);
+  if (!s || s.startsWith("/")) return undefined;
+  const u = new URL(s);
+  return u.protocol === "https:" && HOST_PETA.has(u.hostname) && u.pathname.startsWith("/maps") ? s : undefined;
+}

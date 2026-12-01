@@ -46,12 +46,12 @@ const peringkat = computed(() => [
     </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <component
-        :is="it.href ? resolveComponent('NuxtLink') : 'div'"
+        :is="urlAman(it.href) ? resolveComponent('NuxtLink') : 'div'"
         v-for="it in data.kartu"
         :key="it.label"
-        :to="it.href ?? undefined"
+        :to="urlAman(it.href)"
         :class="
-          it.href
+          urlAman(it.href)
             ? 'utility-card flex flex-col p-5 transition-shadow hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#ed6b23]/40'
             : 'utility-card flex flex-col p-5'
         "
@@ -75,7 +75,7 @@ const peringkat = computed(() => [
             <span class="text-ink font-medium text-right truncate ml-2" :title="it.sumber">{{ it.sumber }}</span>
           </div>
         </div>
-        <div v-if="it.href" class="mt-3 flex items-center gap-1 apple-fine font-semibold" :style="{ color: ACCENT }">
+        <div v-if="urlAman(it.href)" class="mt-3 flex items-center gap-1 apple-fine font-semibold" :style="{ color: ACCENT }">
           Lihat detail
           <span aria-hidden="true">→</span>
         </div>
