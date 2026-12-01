@@ -13,9 +13,9 @@ const { data } = await useAsyncData(`tematik-${props.framework}`, () => datasetT
     <h2 class="atlas-display-md text-ink">Dataset {{ framework }}</h2>
     <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
       <NuxtLink
-        v-for="s in data?.items ?? []"
+        v-for="s in (data?.items ?? []).filter((x) => urlAman(x.href))"
         :key="s.href"
-        :to="s.href"
+        :to="urlAman(s.href)"
         class="group utility-card press-scale flex flex-col p-6 hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-[#ed6b23]/40"
       >
         <div class="flex items-start justify-between">

@@ -36,7 +36,7 @@ const GOLD = "#f0a13a";
             </span>
             <span>
               <span class="text-[11px] uppercase tracking-wider text-white/50">Sumber: </span>
-              <a v-if="sumberHref" :href="sumberHref" target="_blank" rel="noreferrer" class="font-medium hover:underline" style="color: #8ab4ff">
+              <a v-if="urlAman(sumberHref)" :href="urlAman(sumberHref)" target="_blank" rel="noreferrer" class="font-medium hover:underline" style="color: #8ab4ff">
                 {{ sumber }} ↗
               </a>
               <span v-else class="font-medium" :style="{ color: GOLD }">{{ sumber }}</span>
