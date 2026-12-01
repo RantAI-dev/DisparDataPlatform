@@ -234,8 +234,22 @@ function collectNumbers(ctx: Ctx, rows: Record<string, unknown>[]) {
     }
 }
 
+// Daftar database untuk penjaga SQL: setiap database selain silver/serving ditolak.
+const DATABASES_TTL_MS = 10 * 60_000;
+let databasesCache: { at: number; names: Promise<ReadonlySet<string>> } | null = null;
+
+function databases(): Promise<ReadonlySet<string>> {
+  if (!databasesCache || Date.now() - databasesCache.at > DATABASES_TTL_MS) {
+    const names = q<{ name: string }>("SHOW DATABASES").then((rows) => new Set(rows.map((r) => r.name)));
+    databasesCache = { at: Date.now(), names };
+    // Gagal → jangan disimpan; panggilan berikutnya mencoba lagi (galat tetap sampai ke run_sql).
+    names.catch(() => { if (databasesCache?.names === names) databasesCache = null; });
+  }
+  return databasesCache.names;
+}
+
 async function runSelect(sql: string, limit: number) {
-  const g = guardSql(sql, limit);
+  const g = guardSql(sql, limit, await databases());
   if (!g.ok) throw new Error(g.error);
   const raw = await q<Record<string, unknown>>(g.sql);
   // Kolom audit Bronze (_ingested_at, _source_url, …) tidak pernah ditampilkan.

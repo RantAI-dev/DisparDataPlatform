@@ -6,7 +6,8 @@
     "dev": "next dev -p 3032",
     "build": "next build",
     "start": "next start -p 3032",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --test 'lib/**/*.test.ts'"
   },
   "dependencies": {
     "@clickhouse/client": "^1.12.0",
