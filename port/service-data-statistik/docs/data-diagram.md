@@ -1516,6 +1516,29 @@ Skema `data` tidak dirinci di kontrak.
 | `data` | object | — |  |
 | `data.dikosongkan` | integer | — | `0` |
 
+### `POST /v1/ai/chat`
+
+- Laravel: `POST /api/v1/ai/chat`
+- Kelas: S
+- Sumber lake: `silver.*`, `serving.*`, `lake.bronze_meta.dataset_catalog`, `lake.bronze_meta_sec.dataset_catalog`
+- Ringkas: Percakapan Jakpar AI (agen data), dialirkan sebagai NDJSON
+
+Respons berkas/aliran (application/x-ndjson); tidak ada field JSON.
+
+### `GET /v1/ai/status`
+
+- Laravel: `GET /api/v1/ai/status`
+- Kelas: —
+- Sumber lake: —
+- Ringkas: Model dan mode Jakpar AI (tanpa kunci)
+
+| Field | Tipe | Arti | Contoh |
+|---|---|---|---|
+| `data` | object | — |  |
+| `data.model` | string | — | `"deepseek-v4.1-flash"` |
+| `data.configured` | boolean | — | `true` |
+| `data.mode` | dataapi \| mandiri | — | `"dataapi"` |
+
 ### Endpoint yang hanya ada di Laravel
 
 Tidak punya padanan langsung di Data API (gabungan atau rute sistem):

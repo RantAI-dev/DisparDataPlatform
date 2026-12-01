@@ -47,4 +47,5 @@ useHead({
       </div>
     </div>
   </NuxtLayout>
+  <AiDock />
 </template>

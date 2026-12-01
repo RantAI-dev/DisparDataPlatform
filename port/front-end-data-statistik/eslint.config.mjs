@@ -5,7 +5,7 @@ import vueParser from "vue-eslint-parser";
 import importPlugin from "eslint-plugin-import";
 
 /** Layer fitur (SPEC §5.2). Layer baru wajib ditambahkan di sini. */
-export const LAYER_FITUR = ["beranda", "dataset", "dashboard", "indikator", "atlas", "gmti", "spasial", "hotel-scraped", "docs"];
+export const LAYER_FITUR = ["beranda", "dataset", "dashboard", "indikator", "atlas", "gmti", "spasial", "hotel-scraped", "docs", "ai"];
 
 /**
  * Zona `import/no-restricted-paths`: fitur hanya boleh mengimpor dirinya sendiri dan `shared`;

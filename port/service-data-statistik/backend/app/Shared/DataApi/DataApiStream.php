@@ -4,10 +4,11 @@ namespace App\Shared\DataApi;
 
 use Illuminate\Http\Client\ConnectionException;
 use Psr\Http\Message\ResponseInterface;
+use SensitiveParameter;
 
 /**
- * Klien ekspor (kelas aliran, SPEC §4.6): timeout panjang, tanpa retry, body tidak dibaca ke memori.
- * Pemakainya (fitur Dataset, plan 11) meneruskan body ke browser sebagai StreamedResponse.
+ * Klien aliran (kelas S, SPEC §4.6): timeout panjang, tanpa retry, body tidak dibaca ke memori.
+ * Pemakainya (ekspor Dataset, chat Ai) meneruskan body ke browser sebagai StreamedResponse.
  */
 class DataApiStream
 {
@@ -26,6 +27,31 @@ class DataApiStream
         }
         if (! $res->successful()) {
             throw DataApiClient::exceptionDari($res);
+        }
+
+        return $res->toPsrResponse();
+    }
+
+    /**
+     * POST JSON lalu buka respons sebagai aliran (mis. NDJSON /v1/ai/chat). Galat sebelum aliran
+     * dimulai diteruskan dengan status dan pesan Data API (DataApiClient::exceptionDari, teruskan).
+     *
+     * @param  array<string, mixed>  $body
+     * @param  array<string, string>  $header  header tambahan; tidak pernah dicatat
+     */
+    public function kirim(string $path, array $body, #[SensitiveParameter] array $header = []): ResponseInterface
+    {
+        try {
+            $res = $this->klien->http()
+                ->timeout((int) config('dataapi.timeout_stream'))
+                ->withHeaders($header)
+                ->withOptions(['stream' => true])
+                ->post($this->klien->url($path), $body);
+        } catch (ConnectionException) {
+            throw DataApiException::tidakTersedia();
+        }
+        if (! $res->successful()) {
+            throw DataApiClient::exceptionDari($res, teruskan: true);
         }
 
         return $res->toPsrResponse();

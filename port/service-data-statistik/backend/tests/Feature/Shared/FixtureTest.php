@@ -13,10 +13,13 @@ use Illuminate\Support\Facades\Http;
 function berkasFixture(): array
 {
     $dir = dirname(__DIR__, 4).'/fixtures/data-api'; // fixtures/ di akar repo, dari backend/tests/Feature/Shared
-    // Hanya rekaman JSON: ekspor (CSV) diuji di tests/Feature/Dataset.
-    $daftar = array_values(array_filter(glob($dir.'/*.json') ?: [], fn ($b) => str_contains(
-        json_decode(file_get_contents($b), true)['headers']['content-type'] ?? 'application/json', 'json'
-    )));
+    // Hanya rekaman GET JSON: ekspor (CSV) diuji di tests/Feature/Dataset, POST /v1/ai/chat (NDJSON)
+    // di tests/Feature/Ai.
+    $daftar = array_values(array_filter(glob($dir.'/*.json') ?: [], function ($b) {
+        $r = json_decode(file_get_contents($b), true);
+
+        return ! isset($r['metode']) && str_contains($r['headers']['content-type'] ?? 'application/json', 'json');
+    }));
 
     return array_combine(array_map('basename', $daftar), array_map(fn ($b) => [$b], $daftar));
 }

@@ -21,7 +21,7 @@ data_api/
     katalog_sekunder.toml  49 entri katalog sekunder (teks app, baris dari lake)
   features/<fitur>/    router.py, service.py, models.py (response_model), queries.py (satu-satunya
                        tempat SQL fitur), logika.py (port logika Next.js murni, bila ada)
-                       fitur: dataset, beranda, dashboard, indikator, atlas, gmti, spasial, hotel_scraped
+                       fitur: dataset, beranda, dashboard, indikator, atlas, gmti, spasial, hotel_scraped, ai
 tests/
   unit/ contract/      gate default, ClickHouse palsu
   panggung/            read-only ke ClickHouse panggung, dibandingkan dengan golden live (-m panggung)
@@ -43,10 +43,21 @@ Fitur tidak mengimpor fitur lain, `shared/` tidak mengimpor fitur, dan SQL hanya
 | `DATA_API_ENV` | `produksi` menolak `INDIKATOR_BERKAS` | — |
 | `INDIKATOR_BERKAS` | panggung saja: path `gci-gpci-indicators.json` pengganti Bronze yang basi | — |
 | `PORT` | port uvicorn | `8080` |
+| `LLM_URL` | Jakpar AI mode `dataapi`: base URL LLM OpenAI-compatible (sama dengan stack v2) | `https://opencode.ai/inference/go/openai/v1` |
+| `LLM_MODEL` | model LLM mode `dataapi` | `deepseek-v4.1-flash` |
+| `LLM_KEY` | kunci LLM mode `dataapi`. Kosong = `/v1/ai/status` `configured=false`, `/v1/ai/chat` 503 `AI_TIDAK_DIKONFIGURASI`. Hanya di env server, tidak pernah di repo | kosong |
+| `AI_MAKS_SERENTAK` | percakapan AI berjalan bersamaan per klien token (kedua mode); selebihnya 429 `AI_SIBUK` | `4` |
+| `AI_MAKS_HARIAN` | pertanyaan AI per klien per hari WIB, hanya mode `dataapi`; selebihnya 429 `KUOTA_AI_HABIS` | `300` |
+| `AI_KLIEN_MANDIRI` | nama klien token (dipisah koma) yang boleh memakai LLM sendiri lewat header `X-LLM-URL`/`X-LLM-Model`/`X-LLM-Key` (mode `mandiri`); klien lain 403 | kosong |
 
 Hash token dibuat dengan `printf %s "$TOKEN" | sha256sum`. Token mentah tidak pernah disimpan
 atau dicatat; log hanya memuat nama klien. Token bernama `dagster` adalah satu-satunya yang boleh
 memanggil flush cache.
+
+Jakpar AI (`/v1/ai/*`, plans/2026-12-01-portal-jakpar-ai-SPEC.md §3): kunci LLM, baik `LLM_KEY` maupun
+`X-LLM-Key` mode `mandiri`, tidak pernah dicatat, di-cache, atau dikirim balik. URL mode `mandiri`
+wajib https dan setiap alamat DNS-nya publik; koneksi dipatok ke alamat yang sudah diperiksa. Penghitung
+batas serentak/harian ada di memori proses (restart = hitungan hari itu nol).
 
 ## Jalan lokal
 

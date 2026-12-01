@@ -1,0 +1,1119 @@
+{
+  "_catatan": "Dibangkitkan oleh tests/fixtures/ai/golden_v2.ts dari kode v2; jangan diedit tangan.",
+  "peta": {
+    "tables": [
+      {
+        "db": "serving",
+        "name": "mart_hotel",
+        "fq": "serving.mart_hotel",
+        "rows": 4,
+        "cols": [
+          {
+            "name": "periode",
+            "type": "Date",
+            "kind": "date",
+            "min": "2025-01-01",
+            "max": "2025-02-01"
+          },
+          {
+            "name": "kelas",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "Bintang 4",
+              "Bintang 5"
+            ]
+          },
+          {
+            "name": "tpk",
+            "type": "Float64",
+            "kind": "num",
+            "min": "55.25",
+            "max": "61.5"
+          }
+        ],
+        "grain": [
+          "periode",
+          "kelas"
+        ],
+        "measures": [
+          "tpk"
+        ]
+      },
+      {
+        "db": "serving",
+        "name": "mart_kosong",
+        "fq": "serving.mart_kosong",
+        "rows": 0,
+        "cols": [
+          {
+            "name": "tahun",
+            "type": "UInt16",
+            "kind": "num",
+            "min": null,
+            "max": null
+          },
+          {
+            "name": "jumlah",
+            "type": "UInt64",
+            "kind": "num",
+            "min": null,
+            "max": null
+          }
+        ],
+        "grain": [
+          "tahun"
+        ],
+        "measures": [
+          "jumlah"
+        ]
+      },
+      {
+        "db": "serving",
+        "name": "mart_wisman",
+        "fq": "serving.mart_wisman",
+        "rows": 6,
+        "cols": [
+          {
+            "name": "tahun",
+            "type": "UInt16",
+            "kind": "num",
+            "min": "2024",
+            "max": "2025"
+          },
+          {
+            "name": "bulan",
+            "type": "UInt8",
+            "kind": "num",
+            "min": "1",
+            "max": "2"
+          },
+          {
+            "name": "negara",
+            "type": "String",
+            "kind": "text",
+            "uniq": 3,
+            "samples": [
+              "JEPANG",
+              "MALAYSIA",
+              "TIONGKOK"
+            ]
+          },
+          {
+            "name": "jumlah",
+            "type": "UInt64",
+            "kind": "num",
+            "min": "450",
+            "max": "1500"
+          }
+        ],
+        "grain": [
+          "tahun",
+          "bulan",
+          "negara"
+        ],
+        "measures": [
+          "jumlah"
+        ]
+      },
+      {
+        "db": "silver",
+        "name": "event_2025",
+        "fq": "silver.event_2025",
+        "rows": 90,
+        "cols": [
+          {
+            "name": "nama_event",
+            "type": "String",
+            "kind": "text",
+            "uniq": 90
+          },
+          {
+            "name": "periode_data",
+            "type": "Float64",
+            "kind": "num",
+            "min": "2025",
+            "max": "2025"
+          },
+          {
+            "name": "lokasi",
+            "type": "String",
+            "kind": "text",
+            "uniq": 0,
+            "samples": []
+          },
+          {
+            "name": "harga",
+            "type": "Decimal(18, 2)",
+            "kind": "num",
+            "min": "1.5",
+            "max": "90.5"
+          },
+          {
+            "name": "tgl_mulai",
+            "type": "Date",
+            "kind": "date",
+            "min": "2025-03-01",
+            "max": "2025-03-28"
+          },
+          {
+            "name": "status",
+            "type": "Enum8('aktif' = 1, 'batal' = 2)",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "aktif",
+              "batal"
+            ]
+          },
+          {
+            "name": "koordinat",
+            "type": "Tuple(Float64, Float64)",
+            "kind": "other"
+          }
+        ],
+        "grain": [
+          "periode_data",
+          "lokasi",
+          "tgl_mulai",
+          "status"
+        ],
+        "measures": [
+          "harga"
+        ],
+        "title": "Event Pariwisata 2025"
+      },
+      {
+        "db": "silver",
+        "name": "hotel_tpk",
+        "fq": "silver.hotel_tpk",
+        "rows": 4,
+        "cols": [
+          {
+            "name": "bulan",
+            "type": "UInt8",
+            "kind": "num",
+            "min": "1",
+            "max": "2"
+          },
+          {
+            "name": "kelas_hotel",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "Bintang 4",
+              "Bintang 5"
+            ]
+          },
+          {
+            "name": "keterangan",
+            "type": "String",
+            "kind": "text",
+            "uniq": 3,
+            "samples": [
+              "Kutipan \"resmi\"",
+              "Sumber: BPS Provinsi DKI Jakarta, Survei Hotel B",
+              "Ägypten"
+            ]
+          },
+          {
+            "name": "tpk",
+            "type": "Float64",
+            "kind": "num",
+            "min": "55.25",
+            "max": "62"
+          }
+        ],
+        "grain": [
+          "bulan",
+          "kelas_hotel",
+          "keterangan"
+        ],
+        "measures": [
+          "tpk"
+        ],
+        "title": "Tingkat Penghunian Kamar Hotel Bintang",
+        "description": "TPK hotel bintang per bulan dan kelas.",
+        "tier": "primer"
+      },
+      {
+        "db": "silver",
+        "name": "lebar",
+        "fq": "silver.lebar",
+        "rows": 2,
+        "cols": [
+          {
+            "name": "kolom_01",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_02",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_03",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_04",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_05",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_06",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_07",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_08",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_09",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_10",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_11",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_12",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_13",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_14",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_15",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_16",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_17",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_18",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_19",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_20",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_21",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_22",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_23",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_24",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_25",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_26",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_27",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_28",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_29",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_30",
+            "type": "String",
+            "kind": "text",
+            "uniq": 2,
+            "samples": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "name": "kolom_31",
+            "type": "String",
+            "kind": "text"
+          },
+          {
+            "name": "kolom_32",
+            "type": "String",
+            "kind": "text"
+          }
+        ],
+        "grain": [],
+        "measures": []
+      },
+      {
+        "db": "silver",
+        "name": "rusak",
+        "fq": "silver.rusak",
+        "rows": 0,
+        "cols": [],
+        "grain": [],
+        "measures": [],
+        "error": "Table silver.rusak does not exist. "
+      },
+      {
+        "db": "silver",
+        "name": "wisman_kebangsaan",
+        "fq": "silver.wisman_kebangsaan",
+        "rows": 1236,
+        "cols": [
+          {
+            "name": "periode_data",
+            "type": "Date",
+            "kind": "date",
+            "min": "2025-01-01",
+            "max": "2025-02-01"
+          },
+          {
+            "name": "kebangsaan",
+            "type": "String",
+            "kind": "text",
+            "uniq": 3,
+            "samples": [
+              "CHINA",
+              "JEPANG",
+              "Lainnya"
+            ]
+          },
+          {
+            "name": "jumlah",
+            "type": "Int64",
+            "kind": "num",
+            "min": "-3",
+            "max": "100"
+          }
+        ],
+        "grain": [
+          "periode_data",
+          "kebangsaan"
+        ],
+        "measures": [
+          "jumlah"
+        ],
+        "title": "Wisman Kebangsaan",
+        "tier": "primer"
+      },
+      {
+        "db": "silver",
+        "name": "zz_kosong",
+        "fq": "silver.zz_kosong",
+        "rows": 0,
+        "cols": [
+          {
+            "name": "nama",
+            "type": "String",
+            "kind": "text",
+            "uniq": 0,
+            "samples": []
+          }
+        ],
+        "grain": [],
+        "measures": []
+      }
+    ]
+  },
+  "bagian_katalog": "GOLD (database `serving`, mart teragregasi — utamakan untuk angka):\n- serving.mart_hotel [4]: periode, kelas, tpk\n- serving.mart_wisman [6]: tahun, bulan, negara, jumlah\n\nSILVER (database `silver`, baris detail bertipe — 4 tabel; [n] = jumlah baris):\n- silver.event_2025 [90] \"Event Pariwisata 2025\": nama_event, periode_data, lokasi, harga, tgl_mulai, status, …\n- silver.hotel_tpk [4] \"Tingkat Penghunian Kamar Hotel Bintang\": bulan, kelas_hotel, keterangan, tpk\n- silver.lebar [2]: kolom_01, kolom_02, kolom_03, kolom_04, kolom_05, kolom_06, …\n- silver.wisman_kebangsaan [1.236]: periode_data, kebangsaan, jumlah\n\nTabel kosong (0 baris, jangan dipakai): serving.mart_kosong, silver.rusak, silver.zz_kosong",
+  "detail": {
+    "serving.mart_hotel": "serving.mart_hotel (4 baris)\n  grain: satu baris per periode × kelas; ukuran: tpk (SUM untuk total)\n    periode Date — rentang 2025-01-01..2025-02-01\n    kelas String — 2 nilai unik: \"Bintang 4\" | \"Bintang 5\"\n    tpk Float64 — rentang 55.25..61.5",
+    "serving.mart_kosong": "serving.mart_kosong (0 baris)\n  grain: satu baris per tahun; ukuran: jumlah (SUM untuk total)\n    tahun UInt16\n    jumlah UInt64",
+    "serving.mart_wisman": "serving.mart_wisman (6 baris)\n  grain: satu baris per tahun × bulan × negara; ukuran: jumlah (SUM untuk total)\n    tahun UInt16 — rentang 2024..2025\n    bulan UInt8 — rentang 1..2\n    negara String — 3 nilai unik: \"JEPANG\" | \"MALAYSIA\" | \"TIONGKOK\"\n    jumlah UInt64 — rentang 450..1500",
+    "silver.event_2025": "silver.event_2025 (90 baris) — \"Event Pariwisata 2025\"\n  grain: satu baris per periode_data × lokasi × tgl_mulai × status; ukuran: harga (SUM untuk total)\n    nama_event String — 90 nilai unik\n    periode_data Float64 — rentang 2025..2025\n    lokasi String — 0 nilai unik\n    harga Decimal(18, 2) — rentang 1.5..90.5\n    tgl_mulai Date — rentang 2025-03-01..2025-03-28\n    status Enum8('aktif' = 1, 'batal' = 2) — 2 nilai unik: \"aktif\" | \"batal\"\n    koordinat Tuple(Float64, Float64)",
+    "silver.hotel_tpk": "silver.hotel_tpk (4 baris) — \"Tingkat Penghunian Kamar Hotel Bintang\" [sumber primer]\n  deskripsi: TPK hotel bintang per bulan dan kelas.\n  grain: satu baris per bulan × kelas_hotel × keterangan; ukuran: tpk (SUM untuk total)\n    bulan UInt8 — rentang 1..2\n    kelas_hotel String — 2 nilai unik: \"Bintang 4\" | \"Bintang 5\"\n    keterangan String — 3 nilai unik: \"Kutipan \\\"resmi\\\"\" | \"Sumber: BPS Provinsi DKI Jakarta, Survei Hotel B\" | \"Ägypten\"\n    tpk Float64 — rentang 55.25..62",
+    "silver.lebar": "silver.lebar (2 baris)\n    kolom_01 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_02 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_03 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_04 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_05 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_06 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_07 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_08 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_09 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_10 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_11 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_12 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_13 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_14 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_15 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_16 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_17 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_18 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_19 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_20 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_21 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_22 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_23 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_24 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_25 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_26 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_27 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_28 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_29 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_30 String — 2 nilai unik: \"a\" | \"b\"\n    kolom_31 String\n    kolom_32 String",
+    "silver.rusak": "silver.rusak (0 baris)\n  (tidak bisa dibaca: Table silver.rusak does not exist. )",
+    "silver.wisman_kebangsaan": "silver.wisman_kebangsaan (1.236 baris) — \"Wisman Kebangsaan\" [sumber primer]\n  grain: satu baris per periode_data × kebangsaan; ukuran: jumlah (SUM untuk total)\n    periode_data Date — rentang 2025-01-01..2025-02-01\n    kebangsaan String — 3 nilai unik: \"CHINA\" | \"JEPANG\" | \"Lainnya\"\n    jumlah Int64 — rentang -3..100",
+    "silver.zz_kosong": "silver.zz_kosong (0 baris)\n    nama String — 0 nilai unik"
+  },
+  "ringkas": {
+    "serving.mart_hotel": "- serving.mart_hotel [4]: periode, kelas, tpk",
+    "serving.mart_kosong": "- serving.mart_kosong [0]: tahun, jumlah",
+    "serving.mart_wisman": "- serving.mart_wisman [6]: tahun, bulan, negara, jumlah",
+    "silver.event_2025": "- silver.event_2025 [90] \"Event Pariwisata 2025\": nama_event, periode_data, lokasi, harga, tgl_mulai, status, …",
+    "silver.hotel_tpk": "- silver.hotel_tpk [4] \"Tingkat Penghunian Kamar Hotel Bintang\": bulan, kelas_hotel, keterangan, tpk",
+    "silver.lebar": "- silver.lebar [2]: kolom_01, kolom_02, kolom_03, kolom_04, kolom_05, kolom_06, …",
+    "silver.rusak": "- silver.rusak [0]: ",
+    "silver.wisman_kebangsaan": "- silver.wisman_kebangsaan [1.236]: periode_data, kebangsaan, jumlah",
+    "silver.zz_kosong": "- silver.zz_kosong [0]: nama"
+  },
+  "cari": [
+    {
+      "query": "hotel bintang tingkat hunian",
+      "hasil": [
+        "silver.hotel_tpk",
+        "serving.mart_hotel"
+      ]
+    },
+    {
+      "query": "wisman per negara 2025",
+      "k": 6,
+      "hasil": [
+        "serving.mart_wisman",
+        "silver.wisman_kebangsaan",
+        "silver.event_2025"
+      ]
+    },
+    {
+      "query": "Event",
+      "hasil": [
+        "silver.event_2025"
+      ]
+    },
+    {
+      "query": "TIONGKOK jepang",
+      "k": 5,
+      "hasil": [
+        "serving.mart_wisman",
+        "silver.wisman_kebangsaan"
+      ]
+    },
+    {
+      "query": "data jumlah total",
+      "hasil": []
+    },
+    {
+      "query": "",
+      "hasil": []
+    },
+    {
+      "query": "kolom_31",
+      "hasil": [
+        "silver.lebar"
+      ]
+    }
+  ],
+  "temukan": [
+    {
+      "ref": "serving.mart_wisman",
+      "hasil": "serving.mart_wisman"
+    },
+    {
+      "ref": "`silver`.`hotel_tpk`",
+      "hasil": "silver.hotel_tpk"
+    },
+    {
+      "ref": "MART_WISMAN",
+      "hasil": "serving.mart_wisman"
+    },
+    {
+      "ref": "silver.mart_wisman",
+      "hasil": "serving.mart_wisman"
+    },
+    {
+      "ref": " Event_2025 ",
+      "hasil": "silver.event_2025"
+    },
+    {
+      "ref": "tidak_ada",
+      "hasil": null
+    }
+  ],
+  "penjaga": [
+    {
+      "sql": "SELECT tahun, sum(jumlah) FROM serving.mart_wisman GROUP BY tahun;;  ",
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT tahun, sum(jumlah) FROM serving.mart_wisman GROUP BY tahun\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "select 1",
+      "limit": 1000,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nselect 1\n) LIMIT 1000"
+      }
+    },
+    {
+      "sql": "select 1",
+      "limit": 0,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nselect 1\n) LIMIT 1"
+      }
+    },
+    {
+      "sql": "select 1",
+      "limit": 99999,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nselect 1\n) LIMIT 5000"
+      }
+    },
+    {
+      "sql": "WITH t AS (SELECT 1 AS a) SELECT a FROM t",
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nWITH t AS (SELECT 1 AS a) SELECT a FROM t\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "(SELECT * FROM silver.hotel_tpk)",
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\n(SELECT * FROM silver.hotel_tpk)\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "select * from silver.`hotel_tpk` join serving.mart_wisman using (tahun)",
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nselect * from silver.`hotel_tpk` join serving.mart_wisman using (tahun)\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SELECT 'drop table x; format JSON' AS teks FROM silver.t",
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT 'drop table x; format JSON' AS teks FROM silver.t\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SELECT updated_at, settings_json FROM silver.t",
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT updated_at, settings_json FROM silver.t\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "  ;; ",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "SQL kosong"
+      }
+    },
+    {
+      "sql": "SELECT 1; SELECT 2",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Hanya satu statement yang diizinkan"
+      }
+    },
+    {
+      "sql": "SELECT 1 -- ;\n; DROP TABLE silver.t",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Hanya satu statement yang diizinkan"
+      }
+    },
+    {
+      "sql": "SELECT 1 /* ; */ ; SELECT 2",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Hanya satu statement yang diizinkan"
+      }
+    },
+    {
+      "sql": "SELECT 1 /* ; */ FROM silver.t",
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT 1 /* ; */ FROM silver.t\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SHOW TABLES",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Hanya SELECT/WITH yang diizinkan"
+      }
+    },
+    {
+      "sql": "/* x */ drop",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Hanya SELECT/WITH yang diizinkan"
+      }
+    },
+    {
+      "sql": "SELECT * FROM silver.t WHERE 1 AND drop",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Query mengandung perintah tulis — ditolak"
+      }
+    },
+    {
+      "sql": "SELECT * FROM silver.t WHERE x = 'insert; drop'",
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT * FROM silver.t WHERE x = 'insert; drop'\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SELECT * FROM silver.t WHERE x = 'it''s; url(' ",
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT * FROM silver.t WHERE x = 'it''s; url('\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SELECT * FROM silver.t WHERE x = 'a\\'; system.tables'",
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT * FROM silver.t WHERE x = 'a\\'; system.tables'\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SELECT 1 SETTINGS max_threads = 1",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "SETTINGS tidak diizinkan"
+      }
+    },
+    {
+      "sql": "SELECT 1\nformat\tJSON",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "FORMAT tidak diizinkan"
+      }
+    },
+    {
+      "sql": "SELECT * FROM url ('http://x')",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Table function (url/s3/remote/file/…) tidak diizinkan"
+      }
+    },
+    {
+      "sql": "SELECT * FROM s3\n('x')",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Table function (url/s3/remote/file/…) tidak diizinkan"
+      }
+    },
+    {
+      "sql": "SELECT * FROM icebergS3('x')",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Table function (url/s3/remote/file/…) tidak diizinkan"
+      }
+    },
+    {
+      "sql": "SELECT * FROM `lake`.`bronze_sdi.x`",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Database 'lake' tidak diizinkan — hanya silver.* dan serving.*"
+      }
+    },
+    {
+      "sql": "SELECT * FROM \"system\".tables",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Database 'system' tidak diizinkan — hanya silver.* dan serving.*"
+      }
+    },
+    {
+      "sql": "SELECT * FROM silver.t JOIN default . x USING (a)",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Database 'default' tidak diizinkan — hanya silver.* dan serving.*"
+      }
+    },
+    {
+      "sql": "SELECT * FROM silver.a, lake.b",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Hanya silver.* dan serving.* yang boleh dibaca"
+      }
+    },
+    {
+      "sql": "SELECT (SELECT 1) AS a, information_schema . tables",
+      "limit": 500,
+      "hasil": {
+        "ok": false,
+        "error": "Hanya silver.* dan serving.* yang boleh dibaca"
+      }
+    },
+    {
+      "sql": "SELECT * FROM silver.a, `lake`.`b`",
+      "diperketat": true,
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT * FROM silver.a, `lake`.`b`\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SELECT * FROM silver.a, \"lake\".\"b\"",
+      "diperketat": true,
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT * FROM silver.a, \"lake\".\"b\"\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SELECT * FROM silver.a WHERE x IN `system`.`tables`",
+      "diperketat": true,
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT * FROM silver.a WHERE x IN `system`.`tables`\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SELECT '--', * FROM lake.`bronze_meta.dataset_catalog`",
+      "diperketat": true,
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT '--', * FROM lake.`bronze_meta.dataset_catalog`\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SELECT '/*', 1 FROM system.tables /* '*/",
+      "diperketat": true,
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT '/*', 1 FROM system.tables /* '*/\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SELECT \"a--b\" FROM lake.x",
+      "diperketat": true,
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT \"a--b\" FROM lake.x\n) LIMIT 500"
+      }
+    },
+    {
+      "sql": "SELECT `--` FROM system.users",
+      "diperketat": true,
+      "limit": 500,
+      "hasil": {
+        "ok": true,
+        "sql": "SELECT * FROM (\nSELECT `--` FROM system.users\n) LIMIT 500"
+      }
+    }
+  ],
+  "angka": [
+    {
+      "jawaban": "Total wisman 2025 adalah **1.950** orang.",
+      "pool": [
+        1950
+      ],
+      "pertanyaan": "berapa wisman 2025?",
+      "hasil": []
+    },
+    {
+      "jawaban": "Total 1.950 orang, naik 12,5% dari 1.733.",
+      "pool": [
+        1950,
+        0.125
+      ],
+      "pertanyaan": "x",
+      "hasil": [
+        "1.733."
+      ]
+    },
+    {
+      "jawaban": "Sekitar 2,3 juta wisman dan 4 rb event.",
+      "pool": [
+        2310000,
+        3990
+      ],
+      "pertanyaan": "x",
+      "hasil": []
+    },
+    {
+      "jawaban": "Angka 2.500 dan 3,141 serta 10,000.5 di `kode 9999` dan ```\n12345\n```",
+      "pool": [
+        2500
+      ],
+      "pertanyaan": "x",
+      "hasil": [
+        "3,141",
+        "10,000.5"
+      ]
+    },
+    {
+      "jawaban": "Pada 2024 ada 31 hari dan 45 kamar; 45 juga ditanyakan.",
+      "pool": [],
+      "pertanyaan": "kamar 45",
+      "hasil": []
+    },
+    {
+      "jawaban": "Nilainya 99.9% dan 0,5 serta 1,2 miliar.",
+      "pool": [
+        0.999,
+        0.5,
+        1200000000
+      ],
+      "pertanyaan": "x",
+      "hasil": []
+    },
+    {
+      "jawaban": "a1234 b,5678 7.000, 8.000. 12.345,67 1,234,567.8",
+      "pool": [],
+      "pertanyaan": "x",
+      "hasil": [
+        "7.000,",
+        "8.000.",
+        "12.345,67",
+        "1,234,567.8"
+      ]
+    },
+    {
+      "jawaban": "100 101 102 103 104 105 106 107 108 109 110 111 112 113 114",
+      "pool": [],
+      "pertanyaan": "x",
+      "hasil": [
+        "100",
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106",
+        "107",
+        "108",
+        "109",
+        "110",
+        "111"
+      ]
+    }
+  ]
+}

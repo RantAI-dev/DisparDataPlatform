@@ -5,6 +5,7 @@ namespace App\Shared\Http;
 use App\Shared\DataApi\DataApiException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,7 @@ final class ExceptionRenderer
             $e instanceof AuthorizationException,
             $e instanceof AccessDeniedHttpException => ApiResponse::gagal('FORBIDDEN', 'Token tidak memiliki izin untuk akses ini.', 403),
             $e instanceof ThrottleRequestsException => self::terlaluSering($e),
+            $e instanceof PostTooLargeException => ApiResponse::gagal('TOO_LARGE', 'Isi permintaan terlalu besar.', 413),
             $e instanceof NotFoundHttpException => ApiResponse::gagal('NOT_FOUND', 'Alamat tidak ditemukan.', 404),
             $e instanceof MethodNotAllowedHttpException => ApiResponse::gagal('METHOD_NOT_ALLOWED', 'Metode tidak diizinkan.', 405),
             $e instanceof HttpExceptionInterface => ApiResponse::gagal('HTTP_ERROR', 'Permintaan tidak dapat diproses.', $e->getStatusCode()),

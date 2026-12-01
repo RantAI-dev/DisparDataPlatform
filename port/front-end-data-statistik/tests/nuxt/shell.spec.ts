@@ -1,4 +1,4 @@
-// Shell bersama di runtime Nuxt: AppNav (tanpa AI, item aktif, tombol kembali) dan useLang.
+// Shell bersama di runtime Nuxt: AppNav (item Jakpar AI di posisi v2, item aktif, tombol kembali) dan useLang.
 import { beforeAll, describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
@@ -14,12 +14,12 @@ beforeAll(() => {
 });
 
 describe("AppNav", () => {
-  it("di beranda: tanpa tombol kembali, tanpa item AI, item sama dengan produksi", async () => {
+  it("di beranda: tanpa tombol kembali, item sama dengan produksi (Jakpar AI terakhir, seperti Nav.tsx v2)", async () => {
     const w = await mountSuspended(AppNav, { route: "/" });
     expect(w.find('button[aria-label="Kembali ke halaman sebelumnya"]').exists()).toBe(false);
     const nav = w.findAll("nav a").map((a) => label(a.element));
-    expect(nav).toEqual(["Katalog Data", "SDI", "GCI", "GPCI", "GMTI", "Spatial", "Hotel POC", "API"]);
-    expect(w.findAll("a").map((a) => a.attributes("href"))).not.toContain("/ai");
+    expect(nav).toEqual(["Katalog Data", "SDI", "GCI", "GPCI", "GMTI", "Spatial", "Hotel POC", "API", "Jakpar AI"]);
+    expect(w.findAll("nav a").map((a) => a.attributes("href")).at(-1)).toBe("/ai");
   });
 
   it("menandai item aktif dengan awalan path dan menampilkan tombol kembali", async () => {

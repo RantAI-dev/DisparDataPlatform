@@ -10,6 +10,69 @@
         }
     ],
     "paths": {
+        "/ai/chat": {
+            "post": {
+                "operationId": "ai.chat",
+                "description": "Asisten data pariwisata DKI. Jawaban dialirkan sebagai NDJSON (`application/x-ndjson`), satu\nevent per baris: `status`, `step`, `step_done`, `chart`, `answer`, `done`, `error`, dan `ping`\n(tiap 15 detik selama menunggu). Galat setelah aliran dimulai dikirim sebagai event `error`.\nDibatasi 6 pertanyaan per menit dan 60 per hari per IP; body paling besar 64 KB.",
+                "summary": "Tanya Jakpar AI",
+                "tags": [
+                    "Ai"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChatRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/ai/status": {
+            "get": {
+                "operationId": "ai.status",
+                "description": "Model yang dipakai, apakah LLM sudah dikonfigurasi, dan mode LLM (`dataapi` atau `mandiri`).\nKunci LLM tidak pernah dikirim. Di-cache 60 detik.",
+                "summary": "Status Jakpar AI",
+                "tags": [
+                    "Ai"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/atlas/restoran-gci": {
             "get": {
                 "operationId": "atlas.restoran-gci",
@@ -2406,6 +2469,74 @@
         }
     },
     "components": {
+        "schemas": {
+            "ChatRequest": {
+                "type": "object",
+                "description": "Body chat, divalidasi ulang dengan batas yang sama dengan Data API (SPEC Jakpar AI \u00a73.2):\nisi pesan dipotong 4.000 karakter, `queries` paling banyak 4, pesan terakhir pertanyaan user.",
+                "properties": {
+                    "mode": {
+                        "type": "string",
+                        "description": "Mode jawaban: `ask` (Tanya) atau `bi` (analisis BI).",
+                        "enum": [
+                            "ask",
+                            "bi"
+                        ]
+                    },
+                    "messages": {
+                        "type": "array",
+                        "description": "Riwayat percakapan, urut dari yang terlama; pesan terakhir harus pertanyaan user.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "role": {
+                                    "type": "string",
+                                    "description": "Peran pengirim: `user` atau `assistant`.",
+                                    "enum": [
+                                        "user",
+                                        "assistant"
+                                    ]
+                                },
+                                "content": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Isi pesan; dipotong 4.000 karakter. Boleh kosong untuk jawaban assistant (string kosong\nmenjadi null lewat ConvertEmptyStringsToNull)."
+                                },
+                                "queries": {
+                                    "type": [
+                                        "array",
+                                        "null"
+                                    ],
+                                    "items": {
+                                        "type": "string",
+                                        "description": "SQL yang dijalankan untuk jawaban assistant sebelumnya; hanya 4 pertama yang dipakai."
+                                    }
+                                }
+                            },
+                            "required": [
+                                "role",
+                                "content"
+                            ]
+                        },
+                        "minItems": 1
+                    },
+                    "session": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "ID percakapan dari browser: huruf, angka, `_`, atau `-`, paling panjang 64.",
+                        "pattern": "^[\\w-]{1,64}$"
+                    }
+                },
+                "required": [
+                    "mode",
+                    "messages"
+                ],
+                "title": "ChatRequest"
+            }
+        },
         "responses": {
             "AuthenticationException": {
                 "description": "Unauthenticated",

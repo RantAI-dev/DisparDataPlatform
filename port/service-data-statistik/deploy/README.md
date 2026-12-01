@@ -142,7 +142,8 @@ tertahan sampai 1 jam; sinkron berikutnya (cron 11:00 atau manual) menunggu kunc
   Lalu langkah 3–6 di atas tanpa awalan `docker compose run --rm backend`. `storage/` dan
   `bootstrap/cache` harus bisa ditulis user php-fpm. Konfigurasi nginx dan php-fpm di `backend/`
   bisa dipakai dengan menyesuaikan `root`, `listen`, dan `fastcgi_pass`; pertahankan lokasi ekspor
-  (timeout 300 s, `fastcgi_buffering off`), `request_terminate_timeout`, dan `output_buffering = Off`.
+  dan `/api/v1/ai/chat` (timeout 300 s, `fastcgi_buffering off`), `request_terminate_timeout`, dan
+  `output_buffering = Off`.
 - **Frontend** (checkout repo `front-end-data-statistik` di `/srv/portal/frontend`): Node `^22.22.3`, `^24.15.0`, atau `>=26` (syarat Nuxt 4.6.3; image memakai 22.23.4).
   ```bash
   cd /srv/portal/frontend
@@ -151,13 +152,49 @@ tertahan sampai 1 jam; sinkron berikutnya (cron 11:00 atau manual) menunggu kunc
     HOST=127.0.0.1 PORT=3000 node .output/server/index.mjs     # jalankan lewat systemd
   ```
 
-## Timeout ekspor
+## Timeout ekspor dan Jakpar AI
 
 Ekspor dataset adalah kelas aliran (SPEC §4.6): Data API boleh 300 s (`DATA_API_TIMEOUT_STREAM`).
 Rantainya: nginx `fastcgi_read_timeout 300s` + `fastcgi_buffering off` di
 `^/api/v1/dataset/<slug>/ekspor`, php-fpm `request_terminate_timeout 320s`, proxy Nuxt 330 s.
 Rute lain dibatasi 90 s (Data API paling lama 60 s). Reverse proxy klien di depan Nuxt juga harus
 mengizinkan ±330 s dan tidak menahan body untuk `/_api/dataset/*/ekspor`.
+
+Jawaban Jakpar AI (`POST /api/v1/ai/chat`) juga aliran: NDJSON, satu event per baris, dengan
+lokasi nginx dan timeout yang sama. Satu jawaban bisa lebih dari satu menit; selama agen berpikir
+Data API mengirim baris `ping` tiap 15 s, jadi koneksi tidak pernah diam lebih dari itu. Reverse proxy klien
+juga tidak boleh menahan body `/_api/ai/chat` (di nginx: `proxy_buffering off`), kalau tidak
+langkah-langkah jawaban muncul sekaligus di akhir.
+
+## Jakpar AI (`AI_*`)
+
+Agen Jakpar AI berjalan di Data API; backend hanya meneruskan pertanyaan dan aliran jawabannya,
+membatasi 6 pertanyaan per menit dan 60 per hari per IP, dan mencatat LOG_HISTORY modul `ai`
+(mode, jumlah pesan, status akhir, jumlah langkah, durasi; teks pertanyaan dan jawaban tidak
+dicatat). Pilih mode LLM di `backend.env`:
+
+| `AI_MODE` | LLM yang dipakai | Yang perlu diisi |
+|---|---|---|
+| `dataapi` (bawaan) | LLM dan kunci milik pengelola Data API; kuota harian berlaku per token layanan | tidak ada |
+| `mandiri` | LLM milik Dinas | `AI_LLM_URL`, `AI_LLM_MODEL`, `AI_LLM_KEY` |
+
+Di mode `mandiri`, backend mengirim ketiga nilai itu ke Data API sebagai header di setiap
+pertanyaan. Kunci hanya dipakai selama satu percakapan: tidak disimpan dan tidak dicatat, baik di
+backend maupun di Data API. Syaratnya:
+
+- token layanan Data API (`DATA_API_TOKEN`) harus didaftarkan pengelola Data API sebagai klien
+  mode mandiri; bila belum, pertanyaan dijawab 403 `AI_MANDIRI_DITOLAK`;
+- `AI_LLM_URL` adalah alamat dasar API **OpenAI-compatible** (endpoint `/chat/completions` ada di
+  bawahnya), wajib `https`, dan harus bisa dijangkau dari internet publik. Alamat jaringan dalam
+  (privat, loopback) ditolak Data API dengan 400 `LLM_URL_DITOLAK`;
+- model `AI_LLM_MODEL` wajib mendukung **tool calling** (function calling). Model tanpa tool calling
+  tidak bisa menjalankan kueri, dan galatnya tampil sebagai pesan error di percakapan. Kualitas
+  jawaban bergantung pada model yang dipilih.
+
+Bila `AI_MODE=mandiri` tetapi salah satu `AI_LLM_*` kosong, `GET /api/v1/ai/status` menjawab
+`configured: false` dan pertanyaan dijawab 503 `AI_TIDAK_DIKONFIGURASI`. Setelah mengubah nilai
+`AI_*`, jalankan `docker compose up -d` (container) atau `php artisan config:cache` (bare metal).
+Status di-cache 60 detik.
 
 ## IP asli pengunjung (`PORTAL_PROXY_TEPERCAYA`)
 

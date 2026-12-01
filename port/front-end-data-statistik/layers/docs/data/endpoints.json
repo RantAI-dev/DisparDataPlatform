@@ -1,5 +1,41 @@
 [
   {
+    "id": "ai-chat",
+    "method": "POST",
+    "path": "/api/v1/ai/chat",
+    "title": "Tanya Jakpar AI",
+    "desc": "Asisten data pariwisata DKI. Jawaban dialirkan sebagai NDJSON (`application/x-ndjson`), satu event per baris: `status`, `step`, `step_done`, `chart`, `answer`, `done`, `error`, dan `ping` (tiap 15 detik selama menunggu). Galat setelah aliran dimulai dikirim sebagai event `error`. Dibatasi 6 pertanyaan per menit dan 60 per hari per IP; body paling besar 64 KB.",
+    "params": [],
+    "contoh": "/api/v1/ai/chat",
+    "respons": "json",
+    "errors": [
+      {
+        "code": "401",
+        "when": "Token tidak ada atau tidak valid."
+      },
+      {
+        "code": "422",
+        "when": "Parameter tidak sesuai aturan (rincian per parameter di errors.fields)."
+      }
+    ]
+  },
+  {
+    "id": "ai-status",
+    "method": "GET",
+    "path": "/api/v1/ai/status",
+    "title": "Status Jakpar AI",
+    "desc": "Model yang dipakai, apakah LLM sudah dikonfigurasi, dan mode LLM (`dataapi` atau `mandiri`). Kunci LLM tidak pernah dikirim. Di-cache 60 detik.",
+    "params": [],
+    "contoh": "/api/v1/ai/status",
+    "respons": "json",
+    "errors": [
+      {
+        "code": "401",
+        "when": "Token tidak ada atau tidak valid."
+      }
+    ]
+  },
+  {
     "id": "atlas-restoran-gci",
     "method": "GET",
     "path": "/api/v1/atlas/restoran-gci",

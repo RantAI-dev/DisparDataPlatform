@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 class KonfigurasiError(RuntimeError):
@@ -22,6 +22,14 @@ class Konfigurasi:
     docs: bool
     produksi: bool
     indikator_berkas: str | None
+    # Jakpar AI (plans/2026-12-01-portal-jakpar-ai-SPEC.md §3.3–3.5). Kunci tidak ikut `repr`.
+    llm_url: str
+    llm_model: str
+    llm_key: str = field(repr=False)
+    ai_maks_serentak: int
+    ai_maks_harian: int
+    # nama klien token yang boleh memakai LLM sendiri (mode `mandiri`)
+    ai_klien_mandiri: frozenset[str]
 
 
 def _token(mentah: str) -> dict[str, str]:
@@ -57,4 +65,10 @@ def muat(env: dict[str, str] | None = None) -> Konfigurasi:
         docs=e.get("DATA_API_DOCS") == "1",
         produksi=produksi,
         indikator_berkas=indikator_berkas,
+        llm_url=e.get("LLM_URL", "https://opencode.ai/inference/go/openai/v1").rstrip("/"),
+        llm_model=e.get("LLM_MODEL", "deepseek-v4.1-flash"),
+        llm_key=e.get("LLM_KEY", ""),
+        ai_maks_serentak=int(e.get("AI_MAKS_SERENTAK", "4")),
+        ai_maks_harian=int(e.get("AI_MAKS_HARIAN", "300")),
+        ai_klien_mandiri=frozenset(n.strip() for n in e.get("AI_KLIEN_MANDIRI", "").split(",") if n.strip()),
     )

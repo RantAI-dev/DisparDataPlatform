@@ -2,9 +2,27 @@
 
 # Skenario tes Data API
 
-Dihasilkan dari `lakehouse/data-api/tests` (fungsi `test_*` dan baris pertama docstring-nya).
+Dihasilkan dari `lakehouse/data-api/tests` repo lakehouse (fungsi `test_*` dan baris pertama docstring-nya).
 `unit` dan `contract` jalan tanpa jaringan (`pytest -q`); `panggung` read-only melawan ClickHouse
 (`pytest -m panggung`).
+
+## `tests/contract/test_ai_kontrak.py`
+
+| Tes | Keterangan |
+|---|---|
+| `test_chat_200_aliran_ndjson` | — |
+| `test_body_diteruskan_seperti_v2` | — |
+| `test_400_body` | — |
+| `test_401_tanpa_token` | — |
+| `test_503_tanpa_kunci_dan_status` | — |
+| `test_status_tanpa_kunci` | — |
+| `test_429_serentak_dan_slot_dilepas` | — |
+| `test_slot_dikembalikan_bila_persiapan_gagal` | Galat sesudah slot diambil tetapi sebelum thread pekerja jalan tidak boleh mengunci klien. |
+| `test_429_kuota_harian` | — |
+| `test_400_body_tidak_memakai_kuota` | — |
+| `test_ping_selama_llm_berpikir` | — |
+| `test_galat_llm_jadi_event_error_tanpa_kunci` | — |
+| `test_putus_menghentikan_agen` | Generator aliran yang ditutup (klien memutus) men-set `batal`. |
 
 ## `tests/contract/test_atlas_kontrak.py`
 
@@ -85,13 +103,133 @@ Dihasilkan dari `lakehouse/data-api/tests` (fungsi `test_*` dan baris pertama do
 | `test_tidak_ada_patch` | — |
 | `test_semua_path_kontrak_ada` | — |
 | `test_tidak_ada_path_di_luar_kontrak` | — |
-| `test_hanya_get_kecuali_flush` | — |
+| `test_hanya_get_kecuali_flush_dan_chat_ai` | — |
 | `test_operation_id_unik` | — |
 | `test_setiap_operasi_punya_contoh_sukses` | — |
 | `test_respons_error_memakai_skema_error` | — |
-| `test_kode_error_sesuai_status` | SPEC §3.3: NOT_FOUND 404, INVALID_* 400, TOO_LARGE 413, UNAUTHORIZED 401, UPSTREAM 503. |
+| `test_kode_error_sesuai_status` | SPEC §3.3: NOT_FOUND 404, INVALID_* 400, TOO_LARGE 413, UNAUTHORIZED 401, UPSTREAM 503; AI: `STATUS_KODE`. |
+| `test_enum_kode_error_lengkap` | — |
 | `test_health_tanpa_token_lainnya_wajib_token` | — |
 | `test_batas_parameter` | Plan 01: size maks 200 untuk baris, 500 untuk katalog; top maks 50. |
+
+## `tests/unit/ai/test_agen.py`
+
+| Tes | Keterangan |
+|---|---|
+| `test_urutan_event_tool_berurutan` | — |
+| `test_prompt_sistem_dan_pesan_user` | — |
+| `test_riwayat_dipotong_12` | — |
+| `test_pesan_terakhir_harus_user` | — |
+| `test_max_iter_memaksa_jawaban` | — |
+| `test_anggaran_waktu_habis_memaksa_jawaban` | Proxy di depan Data API memotong aliran di ±300 dtk; lewat anggaran, iterasi berikutnya wajib menjawab. |
+| `test_tool_call_di_iterasi_terakhir_diabaikan` | — |
+| `test_hasil_tool_dipotong` | — |
+| `test_catatan_lebih_dari_100_baris` | — |
+| `test_sql_ditolak_penjaga_jadi_step_done_gagal` | — |
+| `test_galat_clickhouse_diteruskan_ke_llm` | — |
+| `test_make_chart_galat_dan_batas` | — |
+| `test_balasan_kosong_diminta_ulang` | — |
+| `test_angka_tak_terverifikasi_satu_putaran_perbaikan` | — |
+| `test_pembatalan_menghentikan_loop` | — |
+| `test_batal_sebelum_mulai_tanpa_query` | — |
+| `test_argumen_rusak_dan_tool_tak_dikenal` | — |
+| `test_describe_table` | — |
+| `test_angka_tak_terverifikasi_sama_dengan_v2` | — |
+| `test_prompt_sistem_identik_dengan_v2` | — |
+| `test_tools_identik_dengan_v2` | — |
+| `test_konstanta_identik_dengan_v2` | — |
+| `test_teks_instruksi_loop_ada_di_v2` | — |
+| `test_teks_event_dan_tool_sama_dengan_v2` | — |
+| `test_database_lain_ditolak_dengan_daftar_dari_clickhouse` | — |
+| `test_show_databases_gagal_semua_query_ditolak` | — |
+| `test_daftar_database_di_cache` | — |
+
+## `tests/unit/ai/test_llm.py`
+
+| Tes | Keterangan |
+|---|---|
+| `test_konfigurasi_env_bawaan_dan_repr_tanpa_kunci` | — |
+| `test_repr_konfig_llm_tanpa_kunci` | — |
+| `test_permintaan_dan_balasan` | — |
+| `test_tanpa_tools_tidak_mengirim_tool_choice` | — |
+| `test_sesi_cadangan_hanya_mode_dataapi` | — |
+| `test_ulang_pada_kode_sementara` | — |
+| `test_menyerah_sesudah_dua_ulang` | — |
+| `test_tidak_ulang_pada_galat_lain` | — |
+| `test_ulang_pada_galat_jaringan` | — |
+| `test_kunci_disaring_dari_galat_dan_tidak_dicatat` | — |
+| `test_balasan_tanpa_pesan` | — |
+| `test_batal_sebelum_panggilan` | — |
+| `test_batal_saat_menunggu_ulang` | — |
+
+## `tests/unit/ai/test_mandiri.py`
+
+| Tes | Keterangan |
+|---|---|
+| `test_tanpa_header_mode_dataapi` | — |
+| `test_tiga_header_mode_mandiri` | — |
+| `test_klien_tak_terdaftar_403` | — |
+| `test_header_sebagian_400` | — |
+| `test_alamat_bukan_publik` | — |
+| `test_alamat_publik` | — |
+| `test_url_ditolak` | — |
+| `test_url_tak_ter_resolve_ditolak` | — |
+| `test_url_publik_dipatok_ke_ip_terperiksa` | — |
+| `test_transport_terpatok_host_dan_sni` | — |
+| `test_llm_palsu_menerima_url_model_kunci_dari_header` | — |
+| `test_router_403_dan_400` | — |
+| `test_router_url_ditolak` | — |
+| `test_redirect_tidak_diikuti` | — |
+| `test_kuota_harian_tidak_berlaku_di_mandiri` | — |
+| `test_serentak_berlaku_di_mandiri` | — |
+| `test_status_mandiri_tanpa_memanggil_llm` | — |
+| `test_kunci_tidak_di_log_maupun_event` | — |
+
+## `tests/unit/ai/test_penjaga_sql.py`
+
+| Tes | Keterangan |
+|---|---|
+| `test_select_dibungkus_limit` | — |
+| `test_limit_dijepit` | — |
+| `test_diterima` | — |
+| `test_kosong` | — |
+| `test_lebih_dari_satu_statement` | — |
+| `test_komentar_tidak_menyembunyikan_titik_koma` | — |
+| `test_hanya_select_with` | — |
+| `test_kata_tulis` | — |
+| `test_kata_kunci_di_string_literal_diabaikan` | — |
+| `test_settings_dan_format` | — |
+| `test_table_function` | — |
+| `test_db_di_from_join` | — |
+| `test_db_terlarang_di_mana_pun` | — |
+| `test_sama_dengan_v2` | Setiap kasus golden (keluaran `guardSql` v2) menghasilkan hasil yang sama, kecuali pengetatan |
+| `test_bypass_komentar_di_dalam_literal` | — |
+| `test_literal_atau_komentar_tak_tertutup_ditolak` | — |
+| `test_komentar_bersarang_dan_heredoc_ditolak` | — |
+| `test_pemindai_tetap_menerima_sql_sah` | — |
+| `test_titik_koma_di_luar_string_tetap_ditolak` | — |
+| `test_database_lain_di_posisi_mana_pun` | — |
+| `test_information_schema_huruf_besar` | — |
+| `test_daftar_tetap_berlaku_tanpa_show_databases` | — |
+| `test_alias_kolom_tetap_lolos` | — |
+| `test_fungsi_pembaca_lewat_nama_ditolak` | — |
+| `test_fungsi_lain_tetap_boleh` | — |
+| `test_fungsi_di_posisi_tabel_ditolak` | — |
+| `test_fungsi_biasa_tetap_boleh` | — |
+
+## `tests/unit/ai/test_peta_data.py`
+
+| Tes | Keterangan |
+|---|---|
+| `test_tabel_sama_dengan_v2` | — |
+| `test_render_sama_dengan_v2` | — |
+| `test_cari_sama_dengan_v2` | — |
+| `test_temukan_sama_dengan_v2` | — |
+| `test_statistik_kolom` | — |
+| `test_hanya_mart_dan_silver` | — |
+| `test_katalog_opsional_dan_tabel_rusak_tidak_menggagalkan` | — |
+| `test_cache_30_menit` | — |
+| `test_konstanta_identik_dengan_v2` | — |
 
 ## `tests/unit/atlas/test_atlas.py`
 

@@ -166,3 +166,8 @@
 /v1/dataset/jumlah-tenaga-kerja-pariwisata-dan-ekonomi-kreatif-yang-tersertifikasi
 /v1/dataset/jumlah-tenaga-kerja-pariwisata-dan-ekonomi-kreatif-yang-tersertifikasi/kolom
 /v1/dataset/jumlah-tenaga-kerja-pariwisata-dan-ekonomi-kreatif-yang-tersertifikasi/baris?page=1&size=50
+
+# Jakpar AI (plan Jakpar AI A7). Rekaman chat awal diambil dari dispar.rantai.dev/api/ai/chat (agen
+# yang sama dengan Data API) karena /v1/ai belum ada saat direkam. Merekam ulang chat memanggil LLM.
+/v1/ai/status
+POST /v1/ai/chat {"mode":"ask","messages":[{"role":"user","content":"Berapa jumlah kunjungan wisman ke Jakarta per tahun? Tampilkan grafiknya."}],"session":"rekam-fixture"}

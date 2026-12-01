@@ -3,8 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { normalkan, namaBerkas } from "./kunci.mjs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { normalkan, namaBerkas, kunciRekaman } from "./kunci.mjs";
 import { muatRekaman, buatServer } from "./putar.mjs";
 
 test("kunci tidak bergantung urutan parameter, parameter kosong, atau gaya encoding spasi", () => {
@@ -26,7 +27,7 @@ test("nama berkas unik per query dan aman untuk sistem berkas", () => {
 
 async function denganServer(rekaman, fn) {
   const dir = mkdtempSync(join(tmpdir(), "fixture-"));
-  for (const r of rekaman) writeFileSync(join(dir, namaBerkas(r.kunci)), JSON.stringify(r));
+  for (const r of rekaman) writeFileSync(join(dir, namaBerkas(kunciRekaman(r.metode, r.kunci))), JSON.stringify(r));
   const server = buatServer(muatRekaman(dir)).listen(0);
   await new Promise((r) => server.once("listening", r));
   try {
@@ -82,4 +83,61 @@ test("sakelar uji: /__uji/mati memutus koneksi GET, /__uji/hidup memulihkannya",
     assert.deepEqual(await (await fetch(`${url}/__uji/hidup`, { method: "POST" })).json(), { mati: false });
     assert.equal((await fetch(`${url}/v1/x`)).status, 200);
   });
+});
+
+const NDJSON = '{"type":"status","text":"a"}\n{"type":"step","id":"s1","tool":"run_sql","label":"q"}\n{"type":"done","unverified":[],"steps":1,"ms":5}\n';
+const REKAMAN_AI = [
+  { kunci: "/v1/ai/chat", metode: "POST", status: 200, headers: { "content-type": "application/x-ndjson" }, body: NDJSON },
+  { kunci: "/v1/ai/status", status: 200, headers: { "content-type": "application/json" }, body: '{"data":{"configured":true}}' },
+];
+const BEARER = { Authorization: "Bearer token-fixture" };
+
+test("POST /v1/ai/chat mengalirkan NDJSON terekam per baris, bertahap, tanpa melihat body", async () => {
+  await denganServer(REKAMAN_AI, async (url) => {
+    const res = await fetch(`${url}/v1/ai/chat`, { method: "POST", headers: BEARER, body: '{"apa":"saja"}' });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("content-type"), "application/x-ndjson");
+    const potongan = [];
+    const pembaca = res.body.getReader();
+    for (;;) {
+      const { done, value } = await pembaca.read();
+      if (done) break;
+      potongan.push({ t: Date.now(), teks: new TextDecoder().decode(value) });
+    }
+    assert.equal(potongan.map((p) => p.teks).join(""), NDJSON);
+    assert.ok(potongan.length >= 3, `baris tiba terpisah, bukan sekaligus (${potongan.length} potongan)`);
+    assert.ok(potongan.at(-1).t - potongan[0].t >= 80, "ada jeda antarbaris");
+  });
+});
+
+test("rute AI tanpa token Bearer dijawab 401", async () => {
+  await denganServer(REKAMAN_AI, async (url) => {
+    assert.equal((await fetch(`${url}/v1/ai/chat`, { method: "POST", body: "{}" })).status, 401);
+    const res = await fetch(`${url}/v1/ai/status`);
+    assert.equal(res.status, 401);
+    assert.equal((await res.json()).error.code, "UNAUTHORIZED");
+  });
+});
+
+test("GET /v1/ai/status diputar seperti rekaman GET lain; POST rute lain tetap 405", async () => {
+  await denganServer(REKAMAN_AI, async (url) => {
+    const res = await fetch(`${url}/v1/ai/status`, { headers: BEARER });
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { data: { configured: true } });
+    assert.equal((await fetch(`${url}/v1/ai/status`, { method: "POST", headers: BEARER })).status, 405);
+  });
+});
+
+test("rekaman AI di fixtures/data-api lengkap: langkah, tabel, grafik, jawaban, tanpa ping", () => {
+  const rekaman = muatRekaman(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "fixtures", "data-api"));
+  const chat = rekaman.get("POST /v1/ai/chat");
+  assert.equal(chat.headers["content-type"], "application/x-ndjson");
+  const event = chat.body.trim().split("\n").map((b) => JSON.parse(b));
+  const tipe = new Set(event.map((e) => e.type));
+  for (const t of ["step", "chart", "answer", "done"]) assert.ok(tipe.has(t), `ada event ${t}`);
+  assert.ok(!tipe.has("ping"));
+  assert.ok(event.some((e) => e.type === "step_done" && e.rows?.length > 0), "step_done berisi rows");
+  assert.equal(event.at(-1).type, "done");
+  const status = JSON.parse(rekaman.get("/v1/ai/status").body);
+  assert.deepEqual(status.data, { model: "deepseek-v4.1-flash", configured: true, mode: "dataapi" });
 });

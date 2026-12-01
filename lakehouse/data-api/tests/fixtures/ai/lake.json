@@ -1,0 +1,248 @@
+{
+  "_catatan": "Lakehouse kecil untuk uji peta data AI. Dibaca tests/palsu_ai.py (Python) dan tests/fixtures/ai/golden_v2.ts (server ClickHouse palsu untuk v2). `ulang` = daftar baris diulang n kali. Katalog null = query katalog gagal.",
+  "katalog": {
+    "bronze_meta": [
+      {"table_name": "silver.hotel_tpk", "title": "Tingkat Penghunian Kamar Hotel Bintang", "description": "TPK  hotel bintang\nper bulan   dan kelas.", "tier": "primer"},
+      {"table_name": "wisman_kebangsaan", "title": "Wisman Kebangsaan", "description": "", "tier": "primer"},
+      {"table_name": "event_2025", "title": "Event Pariwisata 2025", "description": null, "tier": null},
+      {"table_name": "hotel_tpk", "title": "Judul ganda diabaikan", "description": "x", "tier": "sekunder"}
+    ],
+    "bronze_meta_sec": null
+  },
+  "tabel": {
+    "serving": {
+      "mart_hotel": {
+        "kolom": [
+          ["periode", "Date"],
+          ["kelas", "LowCardinality(String)"],
+          ["tpk", "Nullable(Float64)"]
+        ],
+        "baris": [
+          {"periode": "2025-01-01", "kelas": "Bintang 5", "tpk": 61.5},
+          {"periode": "2025-01-01", "kelas": "Bintang 4", "tpk": 55.25},
+          {"periode": "2025-02-01", "kelas": "Bintang 5", "tpk": null},
+          {"periode": "2025-02-01", "kelas": "Bintang 4", "tpk": 58}
+        ]
+      },
+      "mart_kosong": {
+        "kolom": [
+          ["tahun", "UInt16"],
+          ["jumlah", "UInt64"]
+        ],
+        "baris": []
+      },
+      "mart_lama_baru": {
+        "kolom": [
+          ["tahun", "UInt16"]
+        ],
+        "baris": [
+          {"tahun": 2020}
+        ]
+      },
+      "mart_wisman": {
+        "kolom": [
+          ["tahun", "UInt16"],
+          ["bulan", "UInt8"],
+          ["negara", "LowCardinality(String)"],
+          ["jumlah", "UInt64"],
+          ["_ingested_at", "String"]
+        ],
+        "baris": [
+          {"tahun": 2024, "bulan": 1, "negara": "TIONGKOK", "jumlah": 1200, "_ingested_at": "x"},
+          {"tahun": 2024, "bulan": 1, "negara": "JEPANG", "jumlah": 800, "_ingested_at": "x"},
+          {"tahun": 2024, "bulan": 2, "negara": "TIONGKOK", "jumlah": 1100, "_ingested_at": "x"},
+          {"tahun": 2024, "bulan": 2, "negara": "JEPANG", "jumlah": 900, "_ingested_at": "x"},
+          {"tahun": 2025, "bulan": 1, "negara": "TIONGKOK", "jumlah": 1500, "_ingested_at": "x"},
+          {"tahun": 2025, "bulan": 1, "negara": "MALAYSIA", "jumlah": 450, "_ingested_at": "x"}
+        ]
+      },
+      "ringkasan_lain": {
+        "kolom": [
+          ["a", "UInt8"]
+        ],
+        "baris": [
+          {"a": 1}
+        ]
+      }
+    },
+    "silver": {
+      "event_2025": {
+        "kolom": [
+          ["nama_event", "String"],
+          ["periode_data", "Nullable(Float64)"],
+          ["lokasi", "Nullable(String)"],
+          ["harga", "Decimal(18, 2)"],
+          ["tgl_mulai", "Date"],
+          ["status", "Enum8('aktif' = 1, 'batal' = 2)"],
+          ["koordinat", "Tuple(Float64, Float64)"]
+        ],
+        "baris": [
+          {"nama_event": "Event 01", "periode_data": 2025, "lokasi": null, "harga": 1.5, "tgl_mulai": "2025-03-02", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 02", "periode_data": 2025, "lokasi": null, "harga": 2.5, "tgl_mulai": "2025-03-03", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 03", "periode_data": 2025, "lokasi": null, "harga": 3.5, "tgl_mulai": "2025-03-04", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 04", "periode_data": 2025, "lokasi": null, "harga": 4.5, "tgl_mulai": "2025-03-05", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 05", "periode_data": 2025, "lokasi": null, "harga": 5.5, "tgl_mulai": "2025-03-06", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 06", "periode_data": 2025, "lokasi": null, "harga": 6.5, "tgl_mulai": "2025-03-07", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 07", "periode_data": 2025, "lokasi": null, "harga": 7.5, "tgl_mulai": "2025-03-08", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 08", "periode_data": 2025, "lokasi": null, "harga": 8.5, "tgl_mulai": "2025-03-09", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 09", "periode_data": 2025, "lokasi": null, "harga": 9.5, "tgl_mulai": "2025-03-10", "status": "batal", "koordinat": null},
+          {"nama_event": "Event 10", "periode_data": 2025, "lokasi": null, "harga": 10.5, "tgl_mulai": "2025-03-11", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 11", "periode_data": 2025, "lokasi": null, "harga": 11.5, "tgl_mulai": "2025-03-12", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 12", "periode_data": 2025, "lokasi": null, "harga": 12.5, "tgl_mulai": "2025-03-13", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 13", "periode_data": 2025, "lokasi": null, "harga": 13.5, "tgl_mulai": "2025-03-14", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 14", "periode_data": 2025, "lokasi": null, "harga": 14.5, "tgl_mulai": "2025-03-15", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 15", "periode_data": 2025, "lokasi": null, "harga": 15.5, "tgl_mulai": "2025-03-16", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 16", "periode_data": 2025, "lokasi": null, "harga": 16.5, "tgl_mulai": "2025-03-17", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 17", "periode_data": 2025, "lokasi": null, "harga": 17.5, "tgl_mulai": "2025-03-18", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 18", "periode_data": 2025, "lokasi": null, "harga": 18.5, "tgl_mulai": "2025-03-19", "status": "batal", "koordinat": null},
+          {"nama_event": "Event 19", "periode_data": 2025, "lokasi": null, "harga": 19.5, "tgl_mulai": "2025-03-20", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 20", "periode_data": 2025, "lokasi": null, "harga": 20.5, "tgl_mulai": "2025-03-21", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 21", "periode_data": 2025, "lokasi": null, "harga": 21.5, "tgl_mulai": "2025-03-22", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 22", "periode_data": 2025, "lokasi": null, "harga": 22.5, "tgl_mulai": "2025-03-23", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 23", "periode_data": 2025, "lokasi": null, "harga": 23.5, "tgl_mulai": "2025-03-24", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 24", "periode_data": 2025, "lokasi": null, "harga": 24.5, "tgl_mulai": "2025-03-25", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 25", "periode_data": 2025, "lokasi": null, "harga": 25.5, "tgl_mulai": "2025-03-26", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 26", "periode_data": 2025, "lokasi": null, "harga": 26.5, "tgl_mulai": "2025-03-27", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 27", "periode_data": 2025, "lokasi": null, "harga": 27.5, "tgl_mulai": "2025-03-28", "status": "batal", "koordinat": null},
+          {"nama_event": "Event 28", "periode_data": 2025, "lokasi": null, "harga": 28.5, "tgl_mulai": "2025-03-01", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 29", "periode_data": 2025, "lokasi": null, "harga": 29.5, "tgl_mulai": "2025-03-02", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 30", "periode_data": 2025, "lokasi": null, "harga": 30.5, "tgl_mulai": "2025-03-03", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 31", "periode_data": 2025, "lokasi": null, "harga": 31.5, "tgl_mulai": "2025-03-04", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 32", "periode_data": 2025, "lokasi": null, "harga": 32.5, "tgl_mulai": "2025-03-05", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 33", "periode_data": 2025, "lokasi": null, "harga": 33.5, "tgl_mulai": "2025-03-06", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 34", "periode_data": 2025, "lokasi": null, "harga": 34.5, "tgl_mulai": "2025-03-07", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 35", "periode_data": 2025, "lokasi": null, "harga": 35.5, "tgl_mulai": "2025-03-08", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 36", "periode_data": 2025, "lokasi": null, "harga": 36.5, "tgl_mulai": "2025-03-09", "status": "batal", "koordinat": null},
+          {"nama_event": "Event 37", "periode_data": 2025, "lokasi": null, "harga": 37.5, "tgl_mulai": "2025-03-10", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 38", "periode_data": 2025, "lokasi": null, "harga": 38.5, "tgl_mulai": "2025-03-11", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 39", "periode_data": 2025, "lokasi": null, "harga": 39.5, "tgl_mulai": "2025-03-12", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 40", "periode_data": 2025, "lokasi": null, "harga": 40.5, "tgl_mulai": "2025-03-13", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 41", "periode_data": 2025, "lokasi": null, "harga": 41.5, "tgl_mulai": "2025-03-14", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 42", "periode_data": 2025, "lokasi": null, "harga": 42.5, "tgl_mulai": "2025-03-15", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 43", "periode_data": 2025, "lokasi": null, "harga": 43.5, "tgl_mulai": "2025-03-16", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 44", "periode_data": 2025, "lokasi": null, "harga": 44.5, "tgl_mulai": "2025-03-17", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 45", "periode_data": 2025, "lokasi": null, "harga": 45.5, "tgl_mulai": "2025-03-18", "status": "batal", "koordinat": null},
+          {"nama_event": "Event 46", "periode_data": 2025, "lokasi": null, "harga": 46.5, "tgl_mulai": "2025-03-19", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 47", "periode_data": 2025, "lokasi": null, "harga": 47.5, "tgl_mulai": "2025-03-20", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 48", "periode_data": 2025, "lokasi": null, "harga": 48.5, "tgl_mulai": "2025-03-21", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 49", "periode_data": 2025, "lokasi": null, "harga": 49.5, "tgl_mulai": "2025-03-22", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 50", "periode_data": 2025, "lokasi": null, "harga": 50.5, "tgl_mulai": "2025-03-23", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 51", "periode_data": 2025, "lokasi": null, "harga": 51.5, "tgl_mulai": "2025-03-24", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 52", "periode_data": 2025, "lokasi": null, "harga": 52.5, "tgl_mulai": "2025-03-25", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 53", "periode_data": 2025, "lokasi": null, "harga": 53.5, "tgl_mulai": "2025-03-26", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 54", "periode_data": 2025, "lokasi": null, "harga": 54.5, "tgl_mulai": "2025-03-27", "status": "batal", "koordinat": null},
+          {"nama_event": "Event 55", "periode_data": 2025, "lokasi": null, "harga": 55.5, "tgl_mulai": "2025-03-28", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 56", "periode_data": 2025, "lokasi": null, "harga": 56.5, "tgl_mulai": "2025-03-01", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 57", "periode_data": 2025, "lokasi": null, "harga": 57.5, "tgl_mulai": "2025-03-02", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 58", "periode_data": 2025, "lokasi": null, "harga": 58.5, "tgl_mulai": "2025-03-03", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 59", "periode_data": 2025, "lokasi": null, "harga": 59.5, "tgl_mulai": "2025-03-04", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 60", "periode_data": 2025, "lokasi": null, "harga": 60.5, "tgl_mulai": "2025-03-05", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 61", "periode_data": 2025, "lokasi": null, "harga": 61.5, "tgl_mulai": "2025-03-06", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 62", "periode_data": 2025, "lokasi": null, "harga": 62.5, "tgl_mulai": "2025-03-07", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 63", "periode_data": 2025, "lokasi": null, "harga": 63.5, "tgl_mulai": "2025-03-08", "status": "batal", "koordinat": null},
+          {"nama_event": "Event 64", "periode_data": 2025, "lokasi": null, "harga": 64.5, "tgl_mulai": "2025-03-09", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 65", "periode_data": 2025, "lokasi": null, "harga": 65.5, "tgl_mulai": "2025-03-10", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 66", "periode_data": 2025, "lokasi": null, "harga": 66.5, "tgl_mulai": "2025-03-11", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 67", "periode_data": 2025, "lokasi": null, "harga": 67.5, "tgl_mulai": "2025-03-12", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 68", "periode_data": 2025, "lokasi": null, "harga": 68.5, "tgl_mulai": "2025-03-13", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 69", "periode_data": 2025, "lokasi": null, "harga": 69.5, "tgl_mulai": "2025-03-14", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 70", "periode_data": 2025, "lokasi": null, "harga": 70.5, "tgl_mulai": "2025-03-15", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 71", "periode_data": 2025, "lokasi": null, "harga": 71.5, "tgl_mulai": "2025-03-16", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 72", "periode_data": 2025, "lokasi": null, "harga": 72.5, "tgl_mulai": "2025-03-17", "status": "batal", "koordinat": null},
+          {"nama_event": "Event 73", "periode_data": 2025, "lokasi": null, "harga": 73.5, "tgl_mulai": "2025-03-18", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 74", "periode_data": 2025, "lokasi": null, "harga": 74.5, "tgl_mulai": "2025-03-19", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 75", "periode_data": 2025, "lokasi": null, "harga": 75.5, "tgl_mulai": "2025-03-20", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 76", "periode_data": 2025, "lokasi": null, "harga": 76.5, "tgl_mulai": "2025-03-21", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 77", "periode_data": 2025, "lokasi": null, "harga": 77.5, "tgl_mulai": "2025-03-22", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 78", "periode_data": 2025, "lokasi": null, "harga": 78.5, "tgl_mulai": "2025-03-23", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 79", "periode_data": 2025, "lokasi": null, "harga": 79.5, "tgl_mulai": "2025-03-24", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 80", "periode_data": 2025, "lokasi": null, "harga": 80.5, "tgl_mulai": "2025-03-25", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 81", "periode_data": 2025, "lokasi": null, "harga": 81.5, "tgl_mulai": "2025-03-26", "status": "batal", "koordinat": null},
+          {"nama_event": "Event 82", "periode_data": 2025, "lokasi": null, "harga": 82.5, "tgl_mulai": "2025-03-27", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 83", "periode_data": 2025, "lokasi": null, "harga": 83.5, "tgl_mulai": "2025-03-28", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 84", "periode_data": 2025, "lokasi": null, "harga": 84.5, "tgl_mulai": "2025-03-01", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 85", "periode_data": 2025, "lokasi": null, "harga": 85.5, "tgl_mulai": "2025-03-02", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 86", "periode_data": 2025, "lokasi": null, "harga": 86.5, "tgl_mulai": "2025-03-03", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 87", "periode_data": 2025, "lokasi": null, "harga": 87.5, "tgl_mulai": "2025-03-04", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 88", "periode_data": 2025, "lokasi": null, "harga": 88.5, "tgl_mulai": "2025-03-05", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 89", "periode_data": 2025, "lokasi": null, "harga": 89.5, "tgl_mulai": "2025-03-06", "status": "aktif", "koordinat": null},
+          {"nama_event": "Event 90", "periode_data": 2025, "lokasi": null, "harga": 90.5, "tgl_mulai": "2025-03-07", "status": "batal", "koordinat": null}
+        ]
+      },
+      "hotel_tpk": {
+        "kolom": [
+          ["bulan", "UInt8"],
+          ["kelas_hotel", "String"],
+          ["keterangan", "Nullable(String)"],
+          ["tpk", "Float64"]
+        ],
+        "baris": [
+          {"bulan": 1, "kelas_hotel": "Bintang 5", "keterangan": "Sumber: BPS Provinsi DKI Jakarta, Survei Hotel Bintang (VHTS) bulanan", "tpk": 61.5},
+          {"bulan": 1, "kelas_hotel": "Bintang 4", "keterangan": "Kutipan \"resmi\"", "tpk": 55.25},
+          {"bulan": 2, "kelas_hotel": "Bintang 5", "keterangan": "Ägypten", "tpk": 62},
+          {"bulan": 2, "kelas_hotel": "Bintang 4", "keterangan": null, "tpk": 57}
+        ]
+      },
+      "lebar": {
+        "baris": [
+          {"kolom_01": "a", "kolom_02": "a", "kolom_03": "a", "kolom_04": "a", "kolom_05": "a", "kolom_06": "a", "kolom_07": "a", "kolom_08": "a", "kolom_09": "a", "kolom_10": "a", "kolom_11": "a", "kolom_12": "a", "kolom_13": "a", "kolom_14": "a", "kolom_15": "a", "kolom_16": "a", "kolom_17": "a", "kolom_18": "a", "kolom_19": "a", "kolom_20": "a", "kolom_21": "a", "kolom_22": "a", "kolom_23": "a", "kolom_24": "a", "kolom_25": "a", "kolom_26": "a", "kolom_27": "a", "kolom_28": "a", "kolom_29": "a", "kolom_30": "a", "kolom_31": "a", "kolom_32": "a"},
+          {"kolom_01": "b", "kolom_02": "b", "kolom_03": "b", "kolom_04": "b", "kolom_05": "b", "kolom_06": "b", "kolom_07": "b", "kolom_08": "b", "kolom_09": "b", "kolom_10": "b", "kolom_11": "b", "kolom_12": "b", "kolom_13": "b", "kolom_14": "b", "kolom_15": "b", "kolom_16": "b", "kolom_17": "b", "kolom_18": "b", "kolom_19": "b", "kolom_20": "b", "kolom_21": "b", "kolom_22": "b", "kolom_23": "b", "kolom_24": "b", "kolom_25": "b", "kolom_26": "b", "kolom_27": "b", "kolom_28": "b", "kolom_29": "b", "kolom_30": "b", "kolom_31": "b", "kolom_32": "b"}
+        ],
+        "kolom": [
+          ["kolom_01", "String"],
+          ["kolom_02", "String"],
+          ["kolom_03", "String"],
+          ["kolom_04", "String"],
+          ["kolom_05", "String"],
+          ["kolom_06", "String"],
+          ["kolom_07", "String"],
+          ["kolom_08", "String"],
+          ["kolom_09", "String"],
+          ["kolom_10", "String"],
+          ["kolom_11", "String"],
+          ["kolom_12", "String"],
+          ["kolom_13", "String"],
+          ["kolom_14", "String"],
+          ["kolom_15", "String"],
+          ["kolom_16", "String"],
+          ["kolom_17", "String"],
+          ["kolom_18", "String"],
+          ["kolom_19", "String"],
+          ["kolom_20", "String"],
+          ["kolom_21", "String"],
+          ["kolom_22", "String"],
+          ["kolom_23", "String"],
+          ["kolom_24", "String"],
+          ["kolom_25", "String"],
+          ["kolom_26", "String"],
+          ["kolom_27", "String"],
+          ["kolom_28", "String"],
+          ["kolom_29", "String"],
+          ["kolom_30", "String"],
+          ["kolom_31", "String"],
+          ["kolom_32", "String"]
+        ]
+      },
+      "rusak": {"rusak": true},
+      "wisman_kebangsaan": {
+        "kolom": [
+          ["periode_data", "Date"],
+          ["kebangsaan", "Nullable(String)"],
+          ["jumlah", "Nullable(Int64)"]
+        ],
+        "baris": [
+          {"periode_data": "2025-01-01", "kebangsaan": "CHINA", "jumlah": 100},
+          {"periode_data": "2025-01-01", "kebangsaan": "JEPANG", "jumlah": 50},
+          {"periode_data": "2025-02-01", "kebangsaan": "Lainnya", "jumlah": -3}
+        ],
+        "ulang": 412
+      },
+      "zz_kosong": {
+        "kolom": [
+          ["nama", "String"]
+        ],
+        "baris": []
+      }
+    }
+  }
+}

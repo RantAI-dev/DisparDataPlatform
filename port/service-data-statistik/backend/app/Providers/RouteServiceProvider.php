@@ -32,6 +32,13 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute((int) config('portal.batas_per_menit'))->by($klien.'|'.$request->ip());
         });
 
+        // throttle:ai (Jakpar AI, J-2) per IP, hanya untuk ai/chat. Kunci dibedakan: batas dengan
+        // kunci yang sama akan berbagi satu penghitung.
+        RateLimiter::for('ai', fn (Request $request) => [
+            Limit::perMinute((int) config('ai.batas_per_menit'))->by('menit|'.$request->ip()),
+            Limit::perDay((int) config('ai.batas_per_hari'))->by('hari|'.$request->ip()),
+        ]);
+
         // Rute /api/v1 milik tiap fitur, dimuat <Fitur>ServiceProvider lewat Route::portal().
         $this->routes(function () {
 

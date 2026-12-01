@@ -56,7 +56,7 @@ final class LogRequest
         $rute = $request->route();
         $query = self::normalkan($request->query());
         $rahasia = array_flip(config('loghistory.param_rahasia'));
-        $ringkas = json_encode(array_diff_key($query, $rahasia), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $ringkas = json_encode($this->konteks->ringkasan ?? array_diff_key($query, $rahasia), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         return [
             'request_id' => $this->konteks->requestId(),
@@ -65,7 +65,7 @@ final class LogRequest
             'metode' => $request->method(),
             'path' => self::potong('/'.ltrim($request->path(), '/'), 500),
             'param_hash' => hash('sha256', json_encode($query) ?: ''),
-            'param_ringkas' => $query ? self::potong((string) $ringkas, (int) config('loghistory.param_maks')) : null,
+            'param_ringkas' => $query || $this->konteks->ringkasan !== null ? self::potong((string) $ringkas, (int) config('loghistory.param_maks')) : null,
             'klien' => $request->user()?->name,
             'ip' => $request->ip(),
             'user_agent' => self::potong((string) $request->userAgent(), 500) ?: null,
