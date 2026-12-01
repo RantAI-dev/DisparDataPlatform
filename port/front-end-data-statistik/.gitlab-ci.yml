@@ -55,7 +55,7 @@ e2e:
   # Image PHP (oci8) repo service sebagai dasar: Laravel + Node 22 (pasang-node.sh) + Chromium.
   image: $SERVICE_PHP_IMAGE
   services:
-    - name: gvenzl/oracle-xe:18-slim
+    - name: gvenzl/oracle-xe:18-slim-faststart
       alias: oracle
       # Tes memaksa skema portal_test (phpunit.xml repo service).
       variables: { APP_USER: portal_test, APP_USER_PASSWORD: portal_test }
