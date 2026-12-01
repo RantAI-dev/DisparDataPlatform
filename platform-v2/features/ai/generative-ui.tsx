@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { safeHref } from "@/lib/safe-href";
 import { JekateAvatar } from "./jekate-avatar";
 
 /* OpenUI-style generative-UI renderer: agent emits a fenced ```ui block
@@ -280,15 +281,22 @@ function escapeHtml(s: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function unescapeHtml(s: string): string {
+  return s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e: string) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[e]!);
+}
+
 function inlineMd(s: string): string {
   let out = escapeHtml(s);
   // Inline code first to protect content
   out = out.replace(/`([^`]+)`/g, (_, code) => `<code class="md-code">${code}</code>`);
-  // Links [text](url)
+  // Links [text](url). URL selain http(s)/jalur internal (mis. `javascript:` hasil prompt
+  // injection): tautan tanpa href, tampil sebagai teks.
   out = out.replace(
     /\[([^\]]+)\]\(([^)\s]+)\)/g,
     (_, text, url) =>
-      `<a class="md-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${text}</a>`,
+      safeHref(unescapeHtml(url))
+        ? `<a class="md-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${text}</a>`
+        : `<a class="md-link" target="_blank" rel="noopener noreferrer">${text}</a>`,
   );
   // Bold then italic (italic must run after bold to avoid eating **)
   out = out.replace(/\*\*([^*\n]+)\*\*/g, '<strong class="md-bold">$1</strong>');
