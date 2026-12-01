@@ -46,9 +46,15 @@ Bila kelak image deploy di-push ke registry lain, tambahkan di Settings → CI/C
   dan `volumes = ["/certs/client", "/cache"]` supaya TLS dind (`DOCKER_TLS_CERTDIR: /certs`) jalan.
 - **Service Oracle XE**: `gvenzl/oracle-xe:18-slim-faststart` (job `backend`, `dump-oracle`, dan
   `e2e` repo frontend) dan `gvenzl/oracle-xe:21-slim-faststart` (`migrasi-xe21`). Varian
-  `faststart` membawa database yang sudah diinisialisasi, jadi siap dalam ±1 menit; varian biasa
-  menginisialisasi ulang setiap job dan di shared runner kecil GitLab.com bisa lebih dari 10 menit
-  (melewati batas tunggu `tunggu-oracle.sh`). Masing-masing butuh ±2 GB RAM; image ±1,2–1,5 GB.
+  `faststart` membawa database yang sudah diinisialisasi, jadi siap dalam hitungan detik.
+  Masing-masing butuh ±2 GB RAM; image ±1,2–1,5 GB.
+- **Runner dengan IPv6** (termasuk shared runner GitLab.com): setiap service Oracle memakai
+  `entrypoint: *oracle-entrypoint` (`.oracle-entrypoint` di `.gitlab-ci.yml`). Tanpa itu database
+  mendaftar ke listener lewat hostname container yang resolve ke IPv6, sedangkan listener hanya
+  mendengar IPv4; database tidak pernah terdaftar dan job gagal menunggu Oracle dengan
+  `ORA-12514: listener does not currently know of service`. Entrypoint itu menulis skrip
+  `/container-entrypoint-startdb.d/listener-ipv4.sql` (`LOCAL_LISTENER` ke `127.0.0.1`) lalu
+  menjalankan entrypoint asli image. Pertahankan saat mengganti image atau versi Oracle.
 - **Memori**: job terberat `e2e` (Oracle + PHP + Node + Chromium) ±4–6 GB. Sarankan runner ≥ 8 GB
   RAM dengan `concurrent = 1` (atau ≥ 16 GB untuk 2), disk ≥ 40 GB untuk image dan cache.
 - **Kuota menit**: job Oracle lama (beberapa menit hanya untuk start). Bila memakai shared runner

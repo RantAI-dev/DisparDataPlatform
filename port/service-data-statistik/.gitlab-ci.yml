@@ -36,6 +36,17 @@ paket:
   script:
     - sh scripts/ci/paket.sh
 
+# Entrypoint service Oracle. Saat start, database mendaftarkan dirinya ke listener lewat hostname
+# container; di runner GitLab.com (Docker dengan IPv6) hostname itu resolve ke IPv6, sedangkan
+# listener hanya mendengar IPv4, sehingga pendaftaran gagal dan koneksi ditolak ORA-12514. Skrip
+# startdb ini mengarahkan pendaftaran ke 127.0.0.1 sebelum entrypoint asli image dijalankan.
+.oracle-entrypoint: &oracle-entrypoint
+  - bash
+  - -c
+  - >-
+    printf '%s\n' "ALTER SYSTEM SET LOCAL_LISTENER='(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))' SCOPE=MEMORY;" 'ALTER SYSTEM REGISTER;'
+    > /container-entrypoint-startdb.d/listener-ipv4.sql && exec container-entrypoint.sh
+
 .oracle-db:
   variables:
     DB_CONNECTION: oracle
@@ -52,6 +63,7 @@ backend:
   services:
     - name: gvenzl/oracle-xe:18-slim-faststart
       alias: oracle
+      entrypoint: *oracle-entrypoint
       # Tes memaksa skema portal_test (phpunit.xml).
       variables: { APP_USER: portal_test, APP_USER_PASSWORD: portal_test }
   script:
@@ -72,6 +84,7 @@ dump-oracle:
   services:
     - name: gvenzl/oracle-xe:18-slim-faststart
       alias: oracle
+      entrypoint: *oracle-entrypoint
   variables:
     ORACLE_SQLPLUS: sqlplus -s -L
     ORACLE_DSN: //oracle:1521/XEPDB1
@@ -88,6 +101,7 @@ migrasi-xe21:
   services:
     - name: gvenzl/oracle-xe:21-slim-faststart
       alias: oracle
+      entrypoint: *oracle-entrypoint
       variables: { APP_USER: portal_ci, APP_USER_PASSWORD: portal_ci }
   variables:
     DB_USERNAME: portal_ci

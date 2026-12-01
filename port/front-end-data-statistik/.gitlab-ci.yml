@@ -49,6 +49,17 @@ frontend:
     reports:
       junit: test-results/vitest-junit.xml
 
+# Entrypoint service Oracle (sama dengan repo service). Saat start, database mendaftarkan dirinya ke
+# listener lewat hostname container; di runner GitLab.com (Docker dengan IPv6) hostname itu resolve
+# ke IPv6, sedangkan listener hanya mendengar IPv4, sehingga pendaftaran gagal dan koneksi ditolak
+# ORA-12514. Skrip startdb ini mengarahkan pendaftaran ke 127.0.0.1 sebelum entrypoint asli image.
+.oracle-entrypoint: &oracle-entrypoint
+  - bash
+  - -c
+  - >-
+    printf '%s\n' "ALTER SYSTEM SET LOCAL_LISTENER='(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))' SCOPE=MEMORY;" 'ALTER SYSTEM REGISTER;'
+    > /container-entrypoint-startdb.d/listener-ipv4.sql && exec container-entrypoint.sh
+
 e2e:
   stage: uji
   needs: [ambil-service]
@@ -57,6 +68,7 @@ e2e:
   services:
     - name: gvenzl/oracle-xe:18-slim-faststart
       alias: oracle
+      entrypoint: *oracle-entrypoint
       # Tes memaksa skema portal_test (phpunit.xml repo service).
       variables: { APP_USER: portal_test, APP_USER_PASSWORD: portal_test }
   variables:
