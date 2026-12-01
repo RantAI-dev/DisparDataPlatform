@@ -21,17 +21,6 @@ export function fmtRentangPeriode(p: { min: string; max: string }): string {
   return a === b ? a : `${a} – ${b}`;
 }
 
-/** Sel teks: kosong → "—"; deret digit > 4 → format id-ID (tahun 4 digit dibiarkan). */
-export function fmtSel(v: unknown): string {
-  if (v === null || v === undefined || v === "") return "—";
-  const s = String(v);
-  if (/^\d{4,}$/.test(s)) {
-    const n = Number(s);
-    if (!isNaN(n) && s.length > 4) return n.toLocaleString("id-ID");
-  }
-  return s;
-}
-
 /** Label tautan bila sel berisi URL (renderCell v2), selain itu null. */
 export function labelTautan(key: string, v: unknown): string | null {
   if (v === null || v === undefined || !/^https?:\/\//i.test(String(v))) return null;

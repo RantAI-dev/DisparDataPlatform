@@ -3,6 +3,9 @@
 import type { GciResmi } from "../composables/useIndikator";
 
 const props = defineProps<{ data: GciResmi }>();
+// Di-resolve di sini, bukan di template: komponen Nuxt diimpor saat kompilasi dan tidak terdaftar
+// global, sehingga resolveComponent di ekspresi template jatuh ke elemen <nuxtlink> mentah.
+const NuxtLink = resolveComponent("NuxtLink");
 const ACCENT = "#ed6b23";
 const LINK = "#8ab4ff";
 function tren(y2024: number, y2025: number) {
@@ -46,7 +49,7 @@ const peringkat = computed(() => [
     </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <component
-        :is="urlAman(it.href) ? resolveComponent('NuxtLink') : 'div'"
+        :is="urlAman(it.href) ? NuxtLink : 'div'"
         v-for="it in data.kartu"
         :key="it.label"
         :to="urlAman(it.href)"

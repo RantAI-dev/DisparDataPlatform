@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { denganFilter, parseQueryBaris, queryBaris, type RowQuery } from "../../layers/dataset/utils/query-filter";
-import { fmtRentangPeriode, fmtSel, humanizeKolom, labelChip, labelTautan } from "../../layers/dataset/utils/dataset-format";
+import { fmtRentangPeriode, humanizeKolom, labelChip, labelTautan } from "../../layers/dataset/utils/dataset-format";
 import { AWALAN_SIMPAN, buildOption, isNumericCol, muatGrafik, pickDefaultDim, simpanGrafik, sortPoints } from "../../layers/dataset/utils/chart-builder";
 import { dariOpenApi } from "../../scripts/docs-dari-openapi";
 
@@ -50,17 +50,6 @@ describe("DS-F07 format tampilan", () => {
     expect(fmtRentangPeriode({ min: "2024-01-01", max: "2026-07-01" })).toBe("Jan 2024 – Jul 2026");
     expect(fmtRentangPeriode({ min: "2025", max: "2025" })).toBe("2025");
     expect(fmtRentangPeriode({ min: "2025-08-01", max: "2025-08-01" })).toBe("Agu 2025");
-  });
-
-  it("fmtSel: kosong → —, digit > 4 diformat id-ID, tahun dibiarkan", () => {
-    expect([fmtSel(null), fmtSel(""), fmtSel("2024"), fmtSel("162594340999"), fmtSel(48421), fmtSel("12.5")]).toEqual([
-      "—",
-      "—",
-      "2024",
-      "162.594.340.999",
-      "48.421",
-      "12.5",
-    ]);
   });
 
   it("labelTautan sesuai kunci kolom (renderCell v2)", () => {

@@ -10,6 +10,22 @@ export type Point = { label: string; value: number };
 /** 1234567 → "1.234.567", 51.85 → "51,85" (formatter semua chart; `idNum` lib/gmti.ts). */
 export const idfmt = (v: number) => v.toLocaleString("id-ID");
 
+/** Kolom pengenal yang tampil apa adanya di tabel dataset (lib/format-sel.ts v2). */
+const KOLOM_PENGENAL = /(^|_)(nib|kbli|kode|telepon|telp|hp|kontak|nik|npwp|id)(_|$)/i;
+
+/**
+ * Sel tabel dataset (SdiTable dan /sdi/[slug]): kosong → "—"; deret digit > 4 diberi pemisah
+ * ribuan id-ID, kecuali pengenal: nilai berawalan 0 (telepon, kode ber-nol depan) dan kolom
+ * pengenal (NIB, telepon, kode, KBLI, NIK, NPWP). Tanpa ini NIB "0222010232817" tampil
+ * "222.010.232.817".
+ */
+export function fmtSel(key: string, v: unknown): string {
+  if (v === null || v === undefined || v === "") return "—";
+  const s = String(v);
+  if (/^\d{5,}$/.test(s) && !s.startsWith("0") && !KOLOM_PENGENAL.test(key)) return Number(s).toLocaleString("id-ID");
+  return s;
+}
+
 /** Angka dengan d desimal tetap (Kit.tsx). */
 export const idNum = (v: number, d = 0) => v.toLocaleString("id-ID", { maximumFractionDigits: d, minimumFractionDigits: d });
 

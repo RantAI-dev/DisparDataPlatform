@@ -23,16 +23,6 @@ const HIDDEN = new Set(["id", "user_id", "uid_upload", "batch_upload", "jadwal_r
 
 const humanize = (key: string) => key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-function fmtCell(v: unknown): string {
-  if (v === null || v === undefined || v === "") return "—";
-  const s = String(v);
-  if (/^\d{4,}$/.test(s)) {
-    const n = Number(s);
-    if (!isNaN(n) && s.length > 4) return n.toLocaleString("id-ID");
-  }
-  return s;
-}
-
 const api = useApi();
 const rows = ref<Baris[]>([]);
 const metaCols = ref<Kolom[]>([]);
@@ -169,7 +159,7 @@ const nKolom = computed(() => cols.value.length + 1 + (sumberTag.value ? 1 : 0))
               <td class="px-4 py-3 tabular-nums text-slate-400">{{ i + 1 }}</td>
               <td v-for="c in kolomTabel" :key="c.key" class="px-4 py-3 tabular-nums text-slate-700">
                 <SumberTag v-if="labelSumber(c.key, row[c.key])" :label="String(row[c.key])" />
-                <template v-else>{{ fmtCell(row[c.key]) }}</template>
+                <template v-else>{{ fmtSel(c.key, row[c.key]) }}</template>
               </td>
               <td v-if="sumberTag" class="px-4 py-3"><SumberTag :label="sumberTag" /></td>
             </tr>
