@@ -18,7 +18,7 @@ Satu tes per ID, nama tes diawali ID-nya. Pola: `docs/pola-fitur.md`. Sumber tam
 
 Data API (`lakehouse/data-api/tests/unit/indikator`): detail membawa `indikator` dan `konteks`.
 
-## Frontend — Vitest (`frontend/tests/unit/indikator.spec.ts`)
+## Frontend — Vitest (`front-end-data-statistik/tests/unit/indikator.spec.ts`)
 
 | ID | Skenario |
 |---|---|
@@ -26,7 +26,7 @@ Data API (`lakehouse/data-api/tests/unit/indikator`): detail membawa `indikator`
 | IN-F02 | Sel peringkat artis "Nama ✓ · Negara" diurai |
 | IN-F03 | `bulanLabel` |
 
-## E2E — Playwright (`frontend/tests/e2e/indikator.spec.ts`)
+## E2E — Playwright (`front-end-data-statistik/tests/e2e/indikator.spec.ts`)
 
 | ID | Skenario |
 |---|---|
@@ -37,7 +37,7 @@ Data API (`lakehouse/data-api/tests/unit/indikator`): detail membawa `indikator`
 | IN-E05 | Peta arketipe A (CI-MU) |
 | IN-E06 | Seni pertunjukan: pilih tahun (`?tahun=`), pilih venue di peta → panel kanan berganti (desktop; di mobile peta v2 setinggi 0 px, ditiru) |
 
-## Paritas (`frontend/tests/parity/indikator.spec.ts`)
+## Paritas (`front-end-data-statistik/tests/parity/indikator.spec.ts`)
 
 | ID | Halaman | Catatan |
 |---|---|---|
@@ -50,7 +50,7 @@ Data API (`lakehouse/data-api/tests/unit/indikator`): detail membawa `indikator`
 | IN-P07 | `/gci/pariwisata/seni-pertunjukan?tahun=2025` | idem |
 | IN-P08 | `/gci/pariwisata/seni-pertunjukan?tahun=2024` | idem (semua tahun event tersedia) |
 
-### Paritas interaksi dan ekspor (`frontend/tests/parity/{interaksi,ekspor}.spec.ts`)
+### Paritas interaksi dan ekspor (`front-end-data-statistik/tests/parity/{interaksi,ekspor}.spec.ts`)
 
 | ID | Halaman | Langkah |
 |---|---|---|

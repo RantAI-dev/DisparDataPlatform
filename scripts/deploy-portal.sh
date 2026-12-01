@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Deploy portal (port/: Laravel + Nuxt) ke server 192.168.18.148 untuk uji coba, sebelum pindah ke
+# Deploy portal (port/service-data-statistik: Laravel + port/front-end-data-statistik: Nuxt) ke server 192.168.18.148 untuk uji coba, sebelum pindah ke
 # server Kominfo. Pola sama dengan scripts/deploy-data-api.sh:
 #   1. build image dispar-portal-backend:<sha> dan dispar-portal-frontend:<sha> di LAPTOP dari HEAD
-#      (konteks port/, Dockerfile di port/deploy/)
+#      (backend: deploy/backend.Dockerfile folder service; frontend: Dockerfile folder frontend)
 #   2. cek server (hanya baca): network lakenet, container dispar-data-api, port 13041, token Data API
 #      --cek berhenti di sini; tidak ada yang berubah di server.
 #   3. kirim kedua image (images/load lewat Portainer)
@@ -68,8 +68,8 @@ echo "commit $SHA, image $IMG_BE + $IMG_FE, Portainer $PORTAINER_URL (endpoint $
 step "1. Build image lokal dari commit $SHA"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 git archive "$SHA" port | tar -x -C "$TMP"
-docker build -q -t "$IMG_BE" -f "$TMP/port/deploy/backend.Dockerfile" "$TMP/port"
-docker build -q -t "$IMG_FE" -f "$TMP/port/deploy/frontend.Dockerfile" "$TMP/port"
+docker build -q -t "$IMG_BE" -f "$TMP/port/service-data-statistik/deploy/backend.Dockerfile" "$TMP/port/service-data-statistik"
+docker build -q -t "$IMG_FE" "$TMP/port/front-end-data-statistik"
 
 step "2. Cek server (hanya baca)"
 python3 - <<'PY'

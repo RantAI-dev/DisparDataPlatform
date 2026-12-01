@@ -1,19 +1,16 @@
 # deploy/ — paket deploy portal
 
-Paket untuk server Kominfo (SPEC §9). Cara deploy di sana belum diketahui, jadi paket ini netral:
-**container** (`compose.yaml`) atau **bare metal**. Untuk pengembangan lokal pakai
-`../compose.dev.yaml`, bukan isi folder ini.
+Paket untuk server Kominfo (SPEC §9). Paket ini netral: **container** (`compose.yaml`) atau
+**bare metal**. Untuk pengembangan lokal pakai `../compose.dev.yaml`, bukan isi folder ini.
 
-Uji coba sebelum server Kominfo siap: `scripts/deploy-portal.sh` (root repo) memakai kedua
-Dockerfile ini untuk men-deploy portal ke server 192.168.18.148 lewat Portainer, dengan Oracle XE
-sebagai container di server itu dan Data API `dispar-data-api` di jaringan yang sama. Frontend di
-port 13041; hostname publik ditambah lewat dashboard Cloudflare.
+Portal terdiri atas dua repo: backend (repo ini) dan frontend (`front-end-data-statistik`, dengan
+`Dockerfile` di akarnya). Panduan ini mencakup keduanya.
 
 | Berkas | Isi |
 |---|---|
 | `backend.Dockerfile` | Laravel di php-fpm 8.2 + nginx dalam satu container, Oracle Instant Client 19 (basic) + oci8, port 8080, non-root |
 | `backend/` | konfigurasi nginx, php-fpm, php.ini, dan entrypoint image backend |
-| `frontend.Dockerfile` | Nuxt hasil `nuxt build`, Node 22, `node .output/server/index.mjs`, port 3000, non-root |
+| `Dockerfile` di repo frontend | Nuxt hasil `nuxt build`, Node 22, `node .output/server/index.mjs`, port 3000, non-root |
 | `compose.yaml` | contoh: `backend`, `scheduler`, `frontend`. **Tanpa Oracle** (milik server klien) |
 | `backend.env.example`, `frontend.env.example` | env berisi placeholder saja; salinan terisi tidak pernah di-commit |
 
@@ -33,11 +30,12 @@ Browser → (reverse proxy/LB klien) → frontend :3000 → backend :8080 → Da
 - **Egress browser pengunjung** ke `services.arcgisonline.com` untuk peta dasar. Bila diblokir,
   peta otomatis memakai tile OpenStreetMap (K-9, `useBasemap.ts`).
 - Container: Docker Engine + Compose v2. Bare metal: lihat bagian di bawah.
-- Image dibangun dari folder `port/` (konteks build), bukan dari `deploy/`.
+- Image backend dibangun dari akar repo ini (konteks build), bukan dari `deploy/`. Image frontend
+  dibangun dari akar repo `front-end-data-statistik`.
 
 ## Pertama kali (container)
 
-Perintah dijalankan dari `port/deploy`. Semua `docker compose run` memakai image backend; boot
+Perintah dijalankan dari `deploy/` repo ini. Semua `docker compose run` memakai image backend; boot
 Laravel membuka koneksi Oracle (store cache), jadi **isi `DB_*` dulu** dan pastikan Oracle
 terjangkau sebelum langkah 3.
 
@@ -48,7 +46,11 @@ terjangkau sebelum langkah 3.
    chmod 600 backend.env frontend.env
    ```
    Isi semua nilai `<...>` di `backend.env` kecuali `APP_KEY`.
-2. Bangun image: `docker compose build`.
+2. Bangun image:
+   ```bash
+   docker compose build                                              # backend (dan scheduler)
+   docker build -t dispar-portal-frontend:latest <checkout front-end-data-statistik>
+   ```
 3. Kunci aplikasi: `docker compose run --rm backend php artisan key:generate --show`, salin
    keluarannya (`base64:...`) ke `APP_KEY` di `backend.env`.
 4. Skema: `docker compose run --rm backend php artisan migrate --force`
@@ -84,6 +86,7 @@ dan route cache dibuat ulang otomatis tiap container start, karena nilai env bar
 
 ```bash
 docker compose build
+docker build -t dispar-portal-frontend:latest <checkout front-end-data-statistik>
 docker compose run --rm backend php artisan migrate --force
 docker compose up -d
 ```
@@ -140,7 +143,7 @@ tertahan sampai 1 jam; sinkron berikutnya (cron 11:00 atau manual) menunggu kunc
   `bootstrap/cache` harus bisa ditulis user php-fpm. Konfigurasi nginx dan php-fpm di `backend/`
   bisa dipakai dengan menyesuaikan `root`, `listen`, dan `fastcgi_pass`; pertahankan lokasi ekspor
   (timeout 300 s, `fastcgi_buffering off`), `request_terminate_timeout`, dan `output_buffering = Off`.
-- **Frontend**: Node `^22.22.3`, `^24.15.0`, atau `>=26` (syarat Nuxt 4.6.3; image memakai 22.23.4).
+- **Frontend** (checkout repo `front-end-data-statistik` di `/srv/portal/frontend`): Node `^22.22.3`, `^24.15.0`, atau `>=26` (syarat Nuxt 4.6.3; image memakai 22.23.4).
   ```bash
   cd /srv/portal/frontend
   npm ci && npx nuxt build

@@ -13,7 +13,7 @@ Satu tes per ID. Nama tes diawali ID-nya. Pola penulisan: `docs/pola-fitur.md`.
 | AT-B05 | LOG_HISTORY modul `atlas`, aksi = nama rute |
 | AT-B06 | Tanpa token → 401 |
 
-## E2E — Playwright (`frontend/tests/e2e/atlas.spec.ts`)
+## E2E — Playwright (`front-end-data-statistik/tests/e2e/atlas.spec.ts`)
 
 | ID | Skenario |
 |---|---|
@@ -24,7 +24,7 @@ Satu tes per ID. Nama tes diawali ID-nya. Pola penulisan: `docs/pola-fitur.md`.
 | AT-E05 | Suvenir: relevansi bawaan 35/67, "Semua", mode tabel, ekspor XLSX |
 | AT-E06 | Hotel dan pertunjukan merender data |
 
-## Paritas (`frontend/tests/parity/atlas.spec.ts`)
+## Paritas (`front-end-data-statistik/tests/parity/atlas.spec.ts`)
 
 | ID | Halaman | Mask / pengecualian |
 |---|---|---|
@@ -35,7 +35,7 @@ Satu tes per ID. Nama tes diawali ID-nya. Pola penulisan: `docs/pola-fitur.md`.
 | AT-P05 | `/gpci/hotel` | — |
 | AT-P06 | `/gci/pariwisata/pertunjukan-budaya` | tile peta, iframe |
 
-### Paritas interaksi dan ekspor (`frontend/tests/parity/{interaksi,ekspor}.spec.ts`)
+### Paritas interaksi dan ekspor (`front-end-data-statistik/tests/parity/{interaksi,ekspor}.spec.ts`)
 
 | ID | Halaman | Langkah |
 |---|---|---|

@@ -1,7 +1,8 @@
 # Contoh deploy portal dengan container (SPEC §9). Oracle TIDAK ada di sini: milik server klien,
 # alamatnya diisi lewat backend.env. Langkah pertama kali ada di deploy/README.md.
 #
-#   cd port/deploy
+#   docker build -t dispar-portal-frontend:latest <checkout front-end-data-statistik>
+#   cd deploy
 #   cp backend.env.example backend.env && cp frontend.env.example frontend.env   # lalu isi
 #   docker compose up -d --build
 name: dispar-portal-prod
@@ -34,10 +35,8 @@ services:
         condition: service_healthy
 
   frontend:
+    # Dibangun dari repo front-end-data-statistik (Dockerfile di akarnya), bukan dari repo ini.
     image: ${PORTAL_FRONTEND_IMAGE:-dispar-portal-frontend:latest}
-    build:
-      context: ..
-      dockerfile: deploy/frontend.Dockerfile
     env_file: ${PORTAL_FRONTEND_ENV:-frontend.env}
     restart: unless-stopped
     ports:

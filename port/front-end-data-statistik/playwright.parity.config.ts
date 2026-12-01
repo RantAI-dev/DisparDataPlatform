@@ -5,7 +5,8 @@
 //
 //   PORTAL_URL=http://127.0.0.1:3000 npm run paritas
 //
-// Hasil: docs/paritas/laporan-<tanggal>.md (reporter tests/parity/laporan.ts) + HTML Playwright.
+// Hasil: docs/paritas/laporan-<tanggal>.md di checkout repo service-data-statistik (reporter
+// tests/parity/laporan.ts, lihat SERVICE_REPO) + HTML Playwright.
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({

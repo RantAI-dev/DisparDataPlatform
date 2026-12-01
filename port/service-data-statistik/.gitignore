@@ -5,3 +5,7 @@
 docs/_build/
 # Env deploy yang sudah terisi (berisi sandi/token); hanya *.env.example yang di-commit.
 deploy/*.env
+
+# Keluaran scripts/ci/backend.sh (ekspor Scramble pembanding docs/api) dan cache Python bangun.py.
+backend/storage/api.json
+__pycache__/

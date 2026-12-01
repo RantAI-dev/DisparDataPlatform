@@ -128,7 +128,7 @@ describe("DS-F06 chart builder", () => {
 });
 
 describe("DS-F08 isi /docs dari OpenAPI", () => {
-  const api = JSON.parse(readFileSync(new URL("../../../docs/api/laravel-openapi.json", import.meta.url), "utf8"));
+  const api = JSON.parse(readFileSync(new URL("../../layers/docs/data/laravel-openapi.json", import.meta.url), "utf8"));
   const endpoints = JSON.parse(readFileSync(new URL("../../layers/docs/data/endpoints.json", import.meta.url), "utf8"));
 
   it("endpoints.json = hasil skrip atas ekspor Scramble yang di-commit (jalankan `npm run docs:api`)", () => {

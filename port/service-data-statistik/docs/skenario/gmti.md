@@ -14,7 +14,7 @@ Satu tes per ID. Nama tes diawali ID-nya. Pola penulisan: `docs/pola-fitur.md`.
 | GM-B06 | LOG_HISTORY modul `gmti`, `spasial`, `hotel-scraped` |
 | GM-B07 | Tanpa token → 401 |
 
-## E2E — Playwright (`frontend/tests/e2e/gmti.spec.ts`)
+## E2E — Playwright (`front-end-data-statistik/tests/e2e/gmti.spec.ts`)
 
 | ID | Skenario |
 |---|---|
@@ -24,7 +24,7 @@ Satu tes per ID. Nama tes diawali ID-nya. Pola penulisan: `docs/pola-fitur.md`.
 | GM-E04 | `/spatial`: API gagal → "Titik lakehouse belum dapat dimuat." dan "Coba lagi" memuat ulang (satu-satunya rute browser yang dipalsukan) |
 | GM-E05 | `/scraped-hotels`: data Bronze tampil; membuka baris memperlihatkan tabel tipe kamar |
 
-## Paritas (`frontend/tests/parity/gmti.spec.ts`)
+## Paritas (`front-end-data-statistik/tests/parity/gmti.spec.ts`)
 
 | ID | Halaman | Mask / pengecualian |
 |---|---|---|
@@ -32,7 +32,7 @@ Satu tes per ID. Nama tes diawali ID-nya. Pola penulisan: `docs/pola-fitur.md`.
 | GM-P02 | `/spatial` | panel saja; tile/pin/choropleth di-mask; tinggi dihitung ulang setelah dock AI dibuang |
 | GM-P03 | `/scraped-hotels` | respons produksi (kosong) disuntikkan ke portal; render atas data sama |
 
-### Paritas interaksi dan ekspor (`frontend/tests/parity/{interaksi,ekspor}.spec.ts`)
+### Paritas interaksi dan ekspor (`front-end-data-statistik/tests/parity/{interaksi,ekspor}.spec.ts`)
 
 | ID | Halaman | Langkah |
 |---|---|---|

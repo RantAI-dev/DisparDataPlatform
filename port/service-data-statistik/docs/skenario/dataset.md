@@ -35,7 +35,7 @@ Data API dipalsukan dengan rekaman `fixtures/data-api` (`dataApiDariFixture()`).
 | DS-B14 | Tanpa token → 401 |
 | BR-B01 | Ringkasan beranda diteruskan, request kedua dari snapshot |
 
-## Frontend — Vitest (`frontend/tests/{unit,nuxt}`)
+## Frontend — Vitest (`front-end-data-statistik/tests/{unit,nuxt}`)
 
 | ID | Skenario |
 |---|---|
@@ -48,7 +48,7 @@ Data API dipalsukan dengan rekaman `fixtures/data-api` (`dataApiDariFixture()`).
 | DS-F07 | `fmtPeriode`, `renderCell`/`fmtCell`, label chip filter (`Kebangsaan: 5 nilai`, rentang `…`) |
 | DS-F08 | `/docs`: `endpoints.json` = hasil `scripts/docs-dari-openapi.ts` atas ekspor Scramble terbaru; rute `sistem/*` tidak ada |
 
-## E2E — Playwright (`frontend/tests/e2e/dataset.spec.ts`)
+## E2E — Playwright (`front-end-data-statistik/tests/e2e/dataset.spec.ts`)
 
 Nuxt hasil build + Laravel + fixture-server (rekaman `fixtures/data-api`).
 
@@ -68,7 +68,7 @@ Nuxt hasil build + Laravel + fixture-server (rekaman `fixtures/data-api`).
 | BR-E01 | `/` merender hero dengan angka dari API dan tautan kartu |
 | DC-E01 | `/docs` merender daftar endpoint dari OpenAPI; tanpa `sistem/*` |
 
-## Paritas (`frontend/tests/parity/dataset.spec.ts`)
+## Paritas (`front-end-data-statistik/tests/parity/dataset.spec.ts`)
 
 Melawan `dispar.rantai.dev`, SPEC §7. Portal memakai Laravel + Data API lokal (data hidup).
 
@@ -80,7 +80,7 @@ Melawan `dispar.rantai.dev`, SPEC §7. Portal memakai Laravel + Data API lokal (
 | DS-P04 | `/sdi/{S1}`, `/sdi/{S2}`, `/sdi/{S3}` | — |
 | DC-P01 | `/docs` | P3: isi endpoint (dihasilkan dari OpenAPI); hanya kerangka dibandingkan |
 
-### Paritas interaksi dan ekspor (`frontend/tests/parity/{interaksi,ekspor}.spec.ts`)
+### Paritas interaksi dan ekspor (`front-end-data-statistik/tests/parity/{interaksi,ekspor}.spec.ts`)
 
 | ID | Halaman | Langkah |
 |---|---|---|

@@ -32,7 +32,7 @@ Nilai default SPEC dipakai kecuali disebut lain. Pemilik boleh membatalkan tiap 
 | K-8 | **Nuxt 4.6.3** | Nuxt 3 EOL 31 Juli 2026 (roadmap nuxt.com); Nuxt 5 dijadwalkan ±Q4 2026 → risiko upgrade dicatat di bawah |
 | K-9 | Peta dasar Esri dengan fallback OSM bila diblokir | perbedaan yang diizinkan |
 | K-10 | Quirk ditiru; P1–P5 diperbaiki, P6 ditiru | paritas |
-| K-11 | Nama repo `dispar-portal` — **sementara di folder `port/` repo DisparDataPlatform** sampai repo dibuat | keputusan pemilik 21 dan 28 Okt 2026; isi `port/` berdiri sendiri supaya dipindah utuh |
+| K-11 | Nama repo `dispar-portal` — **sementara di folder `port/` repo DisparDataPlatform** sampai repo dibuat. **Diganti Des 2026:** dua repo GitLab klien, `service-data-statistik` (backend) dan `front-end-data-statistik` (frontend); lihat bagian *Pemisahan repo* di bawah | keputusan pemilik 21 dan 28 Okt 2026; isi `port/` berdiri sendiri supaya dipindah utuh |
 | K-12 | Algoritma pemilihan dataset indikator diporting apa adanya, defect ikut | paritas |
 
 ## Keputusan teknis plan 10
@@ -128,6 +128,7 @@ Nilai default SPEC dipakai kecuali disebut lain. Pemilik boleh membatalkan tiap 
   dari golden), `dashboard` (layout dashboard). RawDataDisclosure/SdiTable memanggil rute dataset
   Laravel plan 11, jadi sampai plan 11 galeri menampilkan keadaan error-nya; e2e mencegat rute itu.
 - **CI: satu sumber perintah** di `scripts/ci/*.sh`; `.github/workflows/ci.yml` dan `.gitlab-ci.yml`
+  (keadaan plan 10; sejak pemisahan repo hanya `.gitlab-ci.yml` per repo, lihat di bawah)
   hanya menyiapkan lingkungan. Oracle selalu sebagai *service* CI (bukan compose/dind, karena
   dind GitLab tidak bisa bind-mount direktori build). Service tes memakai `APP_USER=portal_test`
   (skema yang dipaksa phpunit.xml). GitHub membangun image PHP di job (cache buildx); GitLab
@@ -308,3 +309,21 @@ Nilai default SPEC dipakai kecuali disebut lain. Pemilik boleh membatalkan tiap 
   request `/api/*` (termasuk 404/405), kecuali rute di `loghistory.rute_dikecualikan`
   (`sistem.kesehatan`, healthcheck container). Seluruh perilakunya ada di `app/Shared/LogHistory`, jadi menyesuaikan dengan
   standar knowledge base mereka cukup mengubah satu tempat.
+
+## Pemisahan repo (Des 2026)
+
+Klien menyediakan dua repo GitLab, bukan satu monorepo seperti K-11/SPEC §9. Kode dipindah
+sebagai impor awal (tanpa riwayat; riwayat lengkap tetap di repo asal) dengan pembagian:
+
+- **service-data-statistik**: `backend/`, `fixtures/`, `tools/fixture-server/`, `docs/` (semua
+  dokumen serah terima), `deploy/` (Dockerfile backend, compose, panduan deploy kedua repo),
+  `scripts/`. Struktur folder sama dengan `port/` sebelumnya, jadi tes backend tidak berubah.
+- **front-end-data-statistik**: isi `frontend/` di akar repo, `Dockerfile` frontend, dan salinan
+  `docs/api/laravel-openapi.json` di `layers/docs/data/` (sumber halaman `/docs`).
+- **e2e** tetap di CI (bagian unit test semua skenario, SPEC §8): job di repo frontend meng-clone
+  repo service dan memakai image `php-ci:main` dari registry-nya, dengan izin job token. Job yang
+  sama memeriksa salinan OpenAPI sama dengan repo service.
+- **Paritas** ikut di repo frontend (`tests/parity`), tetap lokal saja; laporannya ditulis ke
+  `docs/paritas/` repo ini. Perkakas lintas repo (tangkapan manual book, `bangun.py`,
+  `compose.dev.yaml`) mengandaikan checkout kedua repo bersebelahan, dapat diubah lewat
+  `SERVICE_REPO`/`FRONTEND_REPO`.

@@ -1,11 +1,13 @@
 /**
- * Isi halaman /docs (plan 11, P3) dari ekspor Scramble `docs/api/laravel-openapi.json`, bukan teks
- * tulisan tangan. Rute `sistem/*` (admin/kesehatan) tidak ditampilkan.
+ * Isi halaman /docs (plan 11, P3) dari ekspor Scramble backend, bukan teks
+ * tulisan tangan. Rute `sistem/*` (admin/kesehatan) tidak ditampilkan. Ekspornya disalin dari repo
+ * service-data-statistik (`docs/api/laravel-openapi.json`) ke `layers/docs/data/laravel-openapi.json`.
  *
  *   npm run docs:api        # tulis ulang layers/docs/data/endpoints.json
  *
  * Vitest (DS-F08) memastikan endpoints.json sama dengan hasil fungsi ini atas ekspor yang di-commit;
- * CI backend memastikan ekspor itu sama dengan kode.
+ * CI backend memastikan ekspor itu sama dengan kode; job e2e di sini memastikan salinannya sama
+ * dengan repo service.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -84,7 +86,7 @@ export function dariOpenApi(api: OpenApi): DocEndpoint[] {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const akar = fileURLToPath(new URL("..", import.meta.url));
-  const api = JSON.parse(readFileSync(`${akar}../docs/api/laravel-openapi.json`, "utf8")) as OpenApi;
+  const api = JSON.parse(readFileSync(`${akar}layers/docs/data/laravel-openapi.json`, "utf8")) as OpenApi;
   writeFileSync(`${akar}layers/docs/data/endpoints.json`, `${JSON.stringify(dariOpenApi(api), null, 2)}\n`);
   console.log("layers/docs/data/endpoints.json ditulis");
 }

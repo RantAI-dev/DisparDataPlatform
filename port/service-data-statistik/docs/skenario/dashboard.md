@@ -15,13 +15,13 @@ Satu tes per ID, nama tes diawali ID-nya. Pola: `docs/pola-fitur.md`. Sumber tam
 | DB-B06 | Tanpa token → 401 |
 | DB-B07 | Parameter di luar kontrak endpoint (mis. `top` di pintu-masuk, `tahun` di destinasi/bulanan) tidak diteruskan ke Data API |
 
-## Frontend — Vitest (`frontend/tests/nuxt/dashboard.spec.ts`)
+## Frontend — Vitest (`front-end-data-statistik/tests/nuxt/dashboard.spec.ts`)
 
 | ID | Skenario |
 |---|---|
 | DB-F01 | `useDashboard`: kebangsaan selalu `top=8`; kota/destinasi kosong tidak dikirim |
 
-## E2E — Playwright (`frontend/tests/e2e/dashboard.spec.ts`)
+## E2E — Playwright (`front-end-data-statistik/tests/e2e/dashboard.spec.ts`)
 
 | ID | Skenario |
 |---|---|
@@ -33,7 +33,7 @@ Satu tes per ID, nama tes diawali ID-nya. Pola: `docs/pola-fitur.md`. Sumber tam
 | DB-E06 | Perbesar grafik: modal, Esc menutup |
 | DB-E07 | Tenaga kerja: grafik sebaran pelaku ekraf DKI (EKRAF Hub, "bukan jumlah tenaga kerja") di bawah grafik nasional; 5 tabel data sumber, dibuka berisi kolom Sumber Data paling kanan |
 
-## Paritas (`frontend/tests/parity/dashboard.spec.ts`)
+## Paritas (`front-end-data-statistik/tests/parity/dashboard.spec.ts`)
 
 | ID | Halaman |
 |---|---|
@@ -43,7 +43,7 @@ Satu tes per ID, nama tes diawali ID-nya. Pola: `docs/pola-fitur.md`. Sumber tam
 | DB-P04 | `/dashboard/tenaga-kerja` |
 | DB-P05 | `/dashboard/pdrb-ekraf` |
 
-### Paritas interaksi dan ekspor (`frontend/tests/parity/{interaksi,ekspor}.spec.ts`)
+### Paritas interaksi dan ekspor (`front-end-data-statistik/tests/parity/{interaksi,ekspor}.spec.ts`)
 
 | ID | Halaman | Langkah |
 |---|---|---|

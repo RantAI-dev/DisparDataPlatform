@@ -30,3 +30,6 @@ playwright-report
 
 # Cakupan Vitest (scripts/ci/frontend.sh)
 coverage
+
+# Checkout repo service untuk e2e (job ambil-service)
+.service/

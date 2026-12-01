@@ -1,5 +1,7 @@
 # Lingkungan pengembangan lokal portal (plan 10). Bukan untuk produksi: deploy ada di deploy/ (plan 19).
-# Sandi di sini hanya untuk Oracle XE lokal; timpa lewat port/.env bila perlu.
+# Sandi di sini hanya untuk Oracle XE lokal; timpa lewat .env di akar repo bila perlu.
+# Service `frontend` memakai checkout repo front-end-data-statistik di FRONTEND_REPO (bawaan: folder
+# sebelah repo ini).
 name: dispar-portal
 
 services:
@@ -85,7 +87,7 @@ services:
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     volumes:
-      - ./frontend:/portal/frontend
+      - ${FRONTEND_REPO:-../front-end-data-statistik}:/portal/frontend
     depends_on:
       - nginx
 

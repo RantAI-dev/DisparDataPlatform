@@ -1,16 +1,17 @@
 # Image produksi frontend (SPEC §9): Nuxt 4 hasil `nuxt build`, dijalankan Node 22 dari `.output`.
-# Bangun dari folder port/:
-#   docker build -f deploy/frontend.Dockerfile -t dispar-portal-frontend .
-# Versi Node sama dengan scripts/ci/pasang-node.sh.
+# Bangun dari akar repo ini:
+#   docker build -t dispar-portal-frontend .
+# Versi Node sama dengan scripts/ci/pasang-node.sh. Cara menjalankannya bersama backend ada di
+# deploy/README.md repo service-data-statistik.
 
 # --- build -------------------------------------------------------------------------------------
 FROM node:22.23.4-bookworm-slim AS build
 WORKDIR /app
 # Dependensi dulu (layer cache). Skrip install (`nuxt prepare`) butuh kode, jadi dilewati di sini;
 # `nuxt build` menyiapkan ulang semuanya.
-COPY frontend/package.json frontend/package-lock.json ./
+COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund --ignore-scripts
-COPY frontend/ ./
+COPY . ./
 RUN npx nuxt build
 
 # --- runtime -----------------------------------------------------------------------------------

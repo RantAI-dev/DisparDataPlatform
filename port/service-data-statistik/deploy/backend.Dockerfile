@@ -1,5 +1,5 @@
 # Image produksi backend (SPEC §9): Laravel 10 di php-fpm 8.2 + nginx dalam satu container, Oracle
-# Instant Client 19 + oci8. Bangun dari folder port/:
+# Instant Client 19 + oci8. Bangun dari akar repo:
 #   docker build -f deploy/backend.Dockerfile -t dispar-portal-backend .
 # Pin IC, oci8, dan Composer sama dengan backend/Dockerfile (image dev/CI); ubah keduanya bersama.
 

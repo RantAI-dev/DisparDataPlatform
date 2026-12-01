@@ -1,9 +1,10 @@
 /**
- * Tangkapan layar untuk docs/manual-book (plan 18). Bukan uji: tidak ada assertion selain halaman
+ * Tangkapan layar untuk docs/manual-book repo service-data-statistik (plan 18). Bukan uji: tidak ada assertion selain halaman
  * terbuka dengan status < 400. Daftar = 26 rute KONTRAK §1; rute dinamis memakai contoh tetap
  * (slug S1 docs/skenario/dataset.md, kode CE1 dan CI-IC).
  */
 import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
@@ -36,7 +37,9 @@ const RUTE: { nama: string; path: string }[] = [
   { nama: "scraped-hotels", path: "/scraped-hotels" },
 ];
 
-const KELUAR = fileURLToPath(new URL("../../../docs/manual-book/gambar/", import.meta.url));
+// Manual book ada di repo service; checkout-nya diandaikan bersebelahan dengan repo ini.
+const SERVICE = resolve(fileURLToPath(new URL("../..", import.meta.url)), process.env.SERVICE_REPO ?? "../service-data-statistik");
+const KELUAR = `${SERVICE}/docs/manual-book/gambar/`;
 
 for (const { nama, path } of RUTE) {
   test(`${nama} ${path}`, async ({ page }, info) => {

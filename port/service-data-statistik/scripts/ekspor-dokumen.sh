@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bangun ulang dokumen serah terima (plan 18, SPEC §8) lalu ekspor ke PDF (+ DOCX manual book).
 #
-#   scripts/ekspor-dokumen.sh              # dari port/ atau dari mana saja
+#   scripts/ekspor-dokumen.sh              # dari akar repo atau dari mana saja
 #   EKSPOR_TANPA_PDF=1 scripts/ekspor-dokumen.sh   # hanya bangun ulang + pemeriksaan
 #
 # Langkah:
@@ -62,7 +62,7 @@ cari_chrome() {
   for c in google-chrome chromium chromium-browser; do
     command -v "$c" >/dev/null && { command -v "$c"; return; }
   done
-  # Chromium bawaan Playwright (frontend/node_modules/@playwright/test).
+  # Chromium bawaan Playwright (repo front-end-data-statistik, `npx playwright install chromium`).
   c="$(find "$HOME/.cache/ms-playwright" -path '*/chromium-*/chrome-linux*/chrome' -type f 2>/dev/null | sort -V | tail -1)"
   [[ -n "$c" ]] && { echo "$c"; return; }
   echo "Chrome/Chromium tidak ditemukan; set CHROME=/path/ke/chrome" >&2

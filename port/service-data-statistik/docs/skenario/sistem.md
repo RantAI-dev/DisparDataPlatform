@@ -28,7 +28,7 @@ Satu tes per ID. Nama tes diawali ID-nya. Pola penulisan: `docs/pola-fitur.md`.
 
 Keadaan: `portal:sinkron` sudah berjalan, cache dikosongkan, lalu Data API tidak bisa dihubungi.
 Endpoint kelas T dilayani snapshot; endpoint kelas P menjawab 503 dan bagian halamannya menampilkan
-keadaan gagal yang sama dengan Next.js. Dibuktikan `frontend/tests/e2e/sistem.spec.ts` (SI-E01).
+keadaan gagal yang sama dengan Next.js. Dibuktikan `front-end-data-statistik/tests/e2e/sistem.spec.ts` (SI-E01).
 
 | Rute | Perilaku | Bagian yang gagal (teks yang tampil) |
 |---|---|---|
@@ -55,7 +55,7 @@ keadaan gagal yang sama dengan Next.js. Dibuktikan `frontend/tests/e2e/sistem.sp
 | `/spatial` | sebagian | peta dan panel utuh; detail titik (`spasial/titik/{id}`, P) gagal 503: popup tetap terbuka dengan data ringkas tanpa pesan, sertifikat tidak menyusul |
 | `/scraped-hotels` | utuh | — |
 
-## E2E — Playwright (`frontend/tests/e2e/sistem.spec.ts`, project `sistem`)
+## E2E — Playwright (`front-end-data-statistik/tests/e2e/sistem.spec.ts`, project `sistem`)
 
 | ID | Skenario |
 |---|---|
@@ -63,7 +63,7 @@ keadaan gagal yang sama dengan Next.js. Dibuktikan `frontend/tests/e2e/sistem.sp
 
 Project `sistem` berjalan sesudah project lain (`dependencies`), karena mematikan Data API bersama.
 
-## Paritas redirect (`frontend/tests/parity/redirect.spec.ts`)
+## Paritas redirect (`front-end-data-statistik/tests/parity/redirect.spec.ts`)
 
 Status + Location sama dengan produksi (KONTRAK §1).
 

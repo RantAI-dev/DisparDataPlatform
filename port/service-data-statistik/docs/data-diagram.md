@@ -39,8 +39,8 @@ flowchart TB
 | Silver | ClickHouse `silver.*` | bertipe, dibersihkan; dibaca endpoint dataset |
 | Gold | ClickHouse `serving.mart_*` | teragregasi; dibaca dashboard, indikator, atlas |
 | Data API | `lakehouse/data-api` | satu-satunya pembaca ClickHouse untuk portal; envelope `{data, meta}` |
-| Laravel | `port/backend` | meneruskan `data` tanpa diubah, menambah `meta.sumber/stale/request_id`; snapshot, cache, log |
-| Nuxt | `port/frontend` | render; token tidak pernah ke browser |
+| Laravel | `backend/` (repo service-data-statistik) | meneruskan `data` tanpa diubah, menambah `meta.sumber/stale/request_id`; snapshot, cache, log |
+| Nuxt | repo front-end-data-statistik | render; token tidak pernah ke browser |
 
 Garis putus-putus = jalur terjadwal, bukan jalur request. Flush cache Data API sudah tersedia tetapi
 per 2 Nov 2026 pipeline Dagster belum memanggilnya; cache Data API habis sendiri setelah TTL (300 s).

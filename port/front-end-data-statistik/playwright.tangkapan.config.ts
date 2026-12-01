@@ -1,5 +1,6 @@
 // Tangkapan layar manual book (plan 18): satu gambar per rute KONTRAK §1, ditulis ke
-// docs/manual-book/gambar/. Butuh Nuxt yang sudah jalan (dev atau build) dengan Laravel di belakangnya.
+// docs/manual-book/gambar/ di checkout repo service-data-statistik (bawaan: folder sebelah, ubah
+// lewat SERVICE_REPO). Butuh Nuxt yang sudah jalan (dev atau build) dengan Laravel di belakangnya.
 //
 //   PORTAL_URL=http://127.0.0.1:3100 npm run tangkapan
 //   TANGKAPAN_MOBILE=1 PORTAL_URL=… npm run tangkapan      # tambah versi ponsel (gambar/mobile/)

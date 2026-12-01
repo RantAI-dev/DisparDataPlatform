@@ -4,7 +4,7 @@
 #   backend/database/oracle/portal-ddl.sql   tabel, sequence, index, trigger (DBMS_METADATA.GET_DDL)
 #   backend/database/oracle/portal-seed.sql  akun layanan, TANPA token
 #
-# Jalankan dari port/, setelah `php artisan migrate:fresh --seed` di Oracle compose.dev.yaml:
+# Jalankan dari akar repo, setelah `php artisan migrate:fresh --seed` di Oracle compose.dev.yaml:
 #   scripts/oracle-dump.sh
 # Uji terap ke skema kosong (dipakai CI):
 #   scripts/oracle-dump.sh --cek

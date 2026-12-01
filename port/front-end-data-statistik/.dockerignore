@@ -1,0 +1,17 @@
+# Konteks build Dockerfile = akar repo. Hanya sumber yang ikut; dependensi dipasang ulang di dalam
+# image, dan berkas lokal (env, cache, hasil build, hasil tes) tidak boleh terbawa.
+**/.env
+**/.env.*
+!**/.env.example
+node_modules
+.nuxt
+.output
+.data
+.cache
+coverage
+test-results
+playwright-report
+.e2e-token*
+.service
+.git
+.gitlab-ci-local

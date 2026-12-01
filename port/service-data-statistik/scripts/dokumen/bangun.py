@@ -4,13 +4,15 @@
     python3 scripts/dokumen/bangun.py            # semua; keluar 1 bila pemeriksaan gagal
     python3 scripts/dokumen/bangun.py --cek      # hanya pemeriksaan, tanpa menulis berkas
 
-Yang ditulis (jalankan dari mana saja; path relatif ke folder port/):
+Yang ditulis (jalankan dari mana saja; path relatif ke akar repo ini). Tes frontend dibaca dari
+checkout repo front-end-data-statistik di FRONTEND_REPO (bawaan: folder sebelah repo ini):
 
 - docs/data-diagram.md     blok ERD (dari backend/database/oracle/portal-ddl.sql, dump migration)
                            dan kamus data (dari docs/api/data-api.openapi.yaml + laravel-openapi.json)
                            di antara penanda <!-- MULAI:x --> … <!-- SELESAI:x -->; teks lain tulisan tangan.
 - docs/unit-testing.md     gabungan docs/skenario/*.md + berkas tes + status JUnit + cakupan.
-- docs/data-api/skenario-tes.md  daftar tes Data API (bila lakehouse/data-api ada di sebelah port/).
+- docs/data-api/skenario-tes.md  daftar tes Data API (hanya bila LAKEHOUSE_REPO menunjuk checkout
+                                 repo lakehouse yang memuat lakehouse/data-api).
 - docs/data-api/openapi.yaml     salinan kontrak Data API (sama dengan docs/api/data-api.openapi.yaml).
 - docs/api/openapi.json          OpenAPI Laravel beku = docs/api/laravel-openapi.json (ekspor Scramble).
 
@@ -45,11 +47,11 @@ except ImportError:  # pragma: no cover
     sys.exit("PyYAML belum terpasang: `pip install pyyaml` atau `apt install python3-yaml`.")
 
 PORT = Path(__file__).resolve().parents[2]
-REPO = PORT.parent
 DOCS = PORT / "docs"
 BACKEND = PORT / "backend"
-FRONTEND = PORT / "frontend"
-DATA_API = REPO / "lakehouse" / "data-api"
+FRONTEND = (PORT / os.environ.get("FRONTEND_REPO", "../front-end-data-statistik")).resolve()
+NAMA_FRONTEND = "front-end-data-statistik"
+DATA_API = Path(os.environ.get("LAKEHOUSE_REPO", "/nonexistent")) / "lakehouse" / "data-api"
 
 KEPALA_HASIL = "<!-- Berkas ini DIHASILKAN scripts/dokumen/bangun.py. Jangan diedit tangan. -->"
 
@@ -86,7 +88,10 @@ def tulis_blok(berkas: Path, nama: str, isi: str) -> None:
 
 
 def rel(p: Path) -> str:
-    return str(p.relative_to(PORT))
+    """Path untuk dokumen: relatif ke repo ini, atau `front-end-data-statistik/…` untuk berkas frontend."""
+    if p.is_relative_to(FRONTEND):
+        return f"{NAMA_FRONTEND}/{p.relative_to(FRONTEND)}"
+    return str(p.relative_to(PORT)) if p.is_relative_to(PORT) else str(p)
 
 
 # ---------------------------------------------------------------- ERD
@@ -381,7 +386,7 @@ def baca_junit() -> tuple[dict[str, str], list[str]]:
     ringkas = []
     for nama, p in sumber.items():
         if not p.exists():
-            ringkas.append(f"| {nama} | `{rel(p) if p.is_relative_to(PORT) else p}` | belum ada laporan | | | | |")
+            ringkas.append(f"| {nama} | `{rel(p)}` | belum ada laporan | | | | |")
             continue
         akar = ET.parse(p).getroot()
         n = {"lulus": 0, "gagal": 0, "dilewati": 0}
@@ -397,7 +402,7 @@ def baca_junit() -> tuple[dict[str, str], list[str]]:
                 # Satu ID bisa jalan di beberapa project (desktop/mobile): gagal menang.
                 if status.get(i) != "gagal":
                     status[i] = s if status.get(i) in (None, s, "dilewati") else status[i]
-        ringkas.append(f"| {nama} | `{rel(p) if p.is_relative_to(PORT) else p}` | {waktu_berkas(p)} | {n['lulus']} | {n['gagal']} | {n['dilewati']} | {sum(n.values())} |")
+        ringkas.append(f"| {nama} | `{rel(p)}` | {waktu_berkas(p)} | {n['lulus']} | {n['gagal']} | {n['dilewati']} | {sum(n.values())} |")
     return status, ringkas
 
 
@@ -412,11 +417,14 @@ def asal_laporan() -> str:
     ada = [p for p in [*JUNIT.values(), *CAKUPAN.values()] if p.exists()]
     if not ada:
         return "belum ada laporan; status dan cakupan kosong."
-    sha = subprocess.run(["git", "-C", str(PORT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-    kotor = subprocess.run(["git", "-C", str(PORT), "status", "--porcelain", "--", "backend", "frontend"], capture_output=True, text=True).stdout.strip()
+    def git(akar: Path, *arg: str) -> str:
+        return subprocess.run(["git", "-C", str(akar), *arg], capture_output=True, text=True).stdout.strip()
+
+    kotor = git(PORT, "status", "--porcelain", "--", "backend") or git(FRONTEND, "status", "--porcelain", "--", ".")
     tanggal = max(waktu_berkas(p) for p in ada)
     return (
-        f"run **lokal**, bukan CI: laporan terbaru {tanggal}, checkout `{sha}`"
+        f"run **lokal**, bukan CI: laporan terbaru {tanggal}, checkout service `{git(PORT, 'rev-parse', '--short', 'HEAD')}`"
+        f" dan frontend `{git(FRONTEND, 'rev-parse', '--short', 'HEAD')}`"
         + (" ditambah perubahan backend/frontend yang belum di-commit" if kotor else "")
         + "."
     )
@@ -478,7 +486,7 @@ def bangun_unit_testing() -> tuple[str, list[str]]:
         "# Unit testing portal",
         "",
         "Gabungan semua `docs/skenario/*.md`. Satu tes per ID; nama tes diawali ID-nya. Kolom *Berkas*",
-        "dicari dari isi `backend/tests` dan `frontend/tests`; kolom *Status* dari laporan JUnit terakhir",
+        "dicari dari isi `backend/tests` repo ini dan `tests/` repo front-end-data-statistik; kolom *Status* dari laporan JUnit terakhir",
         "(CI menyimpannya sebagai artefak; salin ke lokasi di bawah, atau set `JUNIT=a.xml,b.xml`, lalu",
         "jalankan ulang `scripts/ekspor-dokumen.sh`). Paritas (`*-P*`) hanya dijalankan lokal melawan",
         "produksi (SPEC §7), jadi statusnya tidak ada di laporan CI.",
@@ -549,7 +557,7 @@ def bangun_data_api() -> str | None:
         "",
         "# Skenario tes Data API",
         "",
-        "Dihasilkan dari `lakehouse/data-api/tests` (fungsi `test_*` dan baris pertama docstring-nya).",
+        "Dihasilkan dari `lakehouse/data-api/tests` repo lakehouse (fungsi `test_*` dan baris pertama docstring-nya).",
         "`unit` dan `contract` jalan tanpa jaringan (`pytest -q`); `panggung` read-only melawan ClickHouse",
         "(`pytest -m panggung`).",
         "",
@@ -569,6 +577,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cek", action="store_true", help="hanya pemeriksaan, tanpa menulis berkas")
     a = ap.parse_args()
+    if not (FRONTEND / "layers").is_dir():
+        sys.exit(f"checkout repo {NAMA_FRONTEND} tidak ditemukan di {FRONTEND}; set FRONTEND_REPO.")
 
     masalah: list[str] = []
     erd, m = blok_erd()

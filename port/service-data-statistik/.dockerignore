@@ -1,4 +1,4 @@
-# Konteks build deploy/*.Dockerfile = folder port/. Hanya sumber yang ikut; dependensi dipasang
+# Konteks build deploy/backend.Dockerfile = akar repo. Hanya sumber yang ikut; dependensi dipasang
 # ulang di dalam image, dan berkas lokal (env, cache, log) tidak boleh terbawa.
 **/.env
 **/.env.*
@@ -17,11 +17,3 @@ backend/bootstrap/cache/*.php
 backend/.phpunit.cache
 backend/.phpunit.result.cache
 
-frontend/.output
-frontend/.nuxt
-frontend/.nitro
-frontend/.data
-frontend/.cache
-frontend/test-results
-frontend/playwright-report
-frontend/.e2e-token

@@ -1,6 +1,7 @@
-# CI portal di GitLab Disparekraf (target akhir, SPEC §9). Isi job identik dengan
-# .github/workflows/ci.yml: perintahnya ada di scripts/ci/*.sh. Image PHP + oci8 dibangun sekali
-# per commit dan disimpan di registry proyek, lalu dipakai job backend dan migrasi.
+# CI backend portal. Perintahnya ada di scripts/ci/*.sh. Image PHP + oci8 dibangun sekali per commit
+# dan disimpan di registry proyek, lalu dipakai job backend dan migrasi. Di branch default image itu
+# juga diberi tag `php-ci:main`, yang dipakai job e2e repo front-end-data-statistik (proyek itu harus
+# ada di allowlist job token repo ini: Settings → CI/CD → Job token permissions).
 stages: [image, uji]
 
 variables:
@@ -18,8 +19,13 @@ image-php:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker build -t "$PHP_CI_IMAGE" backend
     - docker push "$PHP_CI_IMAGE"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag "$PHP_CI_IMAGE" "$CI_REGISTRY_IMAGE/php-ci:$CI_DEFAULT_BRANCH"
+        docker push "$CI_REGISTRY_IMAGE/php-ci:$CI_DEFAULT_BRANCH"
+      fi
 
-# Image deploy (deploy/*.Dockerfile) hanya dibangun, tidak di-push: registry/rilis diatur saat
+# Image deploy backend (deploy/backend.Dockerfile) hanya dibangun, tidak di-push: registry/rilis diatur saat
 # cara deploy di server Kominfo sudah jelas.
 paket:
   stage: image
@@ -89,38 +95,10 @@ migrasi-xe21:
   script:
     - bash scripts/ci/migrasi.sh
 
-frontend:
+# Pemutar dan perekam fixture Data API (dipakai Pest di sini dan e2e di repo frontend).
+fixture-server:
   stage: uji
   needs: []
   image: node:22-bookworm
   script:
-    - bash scripts/ci/frontend.sh
-  artifacts:
-    when: always
-    paths: [frontend/test-results/vitest-junit.xml, frontend/coverage/coverage-summary.json]
-    reports:
-      junit: frontend/test-results/vitest-junit.xml
-
-e2e:
-  stage: uji
-  needs: [image-php]
-  # Image PHP (oci8) sebagai dasar: Laravel + Node 22 (pasang-node.sh) + Chromium Playwright.
-  image: $PHP_CI_IMAGE
-  services:
-    - name: gvenzl/oracle-xe:18-slim
-      alias: oracle
-      variables: { APP_USER: portal_test, APP_USER_PASSWORD: portal_test }
-  variables:
-    DB_CONNECTION: oracle
-    DB_HOST: oracle
-    DB_PORT: "1521"
-    DB_SERVICE_NAME: XEPDB1
-    DB_SERVER_VERSION: 12c
-  script:
-    - bash scripts/ci/pasang-node.sh
-    - bash scripts/ci/e2e.sh
-  artifacts:
-    when: always
-    paths: [frontend/test-results, frontend/playwright-report]
-    reports:
-      junit: frontend/test-results/e2e-junit.xml
+    - node --test tools/fixture-server/*.test.mjs

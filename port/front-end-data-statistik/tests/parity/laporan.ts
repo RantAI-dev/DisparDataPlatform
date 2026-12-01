@@ -1,11 +1,12 @@
 /**
  * Reporter paritas (plan 17): membaca lampiran `paritas-hasil` tiap tes lalu menulis
- * `port/docs/paritas/laporan-<YYYY-MM-DD>.md` (tanggal WIB). HTML Playwright tetap dibuat reporter
+ * `docs/paritas/laporan-<YYYY-MM-DD>.md` di checkout repo service-data-statistik (bawaan: folder sebelah
+ * repo ini, ubah lewat SERVICE_REPO; tanggal WIB). HTML Playwright tetap dibuat reporter
  * `html` sebagai artefak (playwright-report/, di-gitignore).
  */
 import { execSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import type { FullConfig, Reporter, TestCase, TestResult } from "@playwright/test/reporter";
 import { AMBANG_PIKSEL, PENGECUALIAN, PRODUKSI, type HasilEkspor, type HasilParitas } from "./bantu";
 
@@ -24,10 +25,12 @@ const LEBAR: Record<string, string> = { desktop: "1440", mobile: "390" };
 export default class LaporanParitas implements Reporter {
   private baris = new Map<string, Baris>();
   private folder = "";
+  private akar = "";
   private mulai = new Date();
 
   onBegin(config: FullConfig) {
-    this.folder = join(dirname(config.configFile ?? join(process.cwd(), "x")), "..", "docs", "paritas");
+    this.akar = dirname(config.configFile ?? join(process.cwd(), "x"));
+    this.folder = join(resolve(this.akar, process.env.SERVICE_REPO ?? "../service-data-statistik"), "docs", "paritas");
   }
 
   onTestEnd(test: TestCase, result: TestResult) {
@@ -46,7 +49,7 @@ export default class LaporanParitas implements Reporter {
 
   /** SHA portal (+ tanda berkas belum di-commit) dan versi produksi (build ID Next.js dari HTML). */
   private async versi() {
-    const git = (c: string) => execSync(`git ${c}`, { cwd: this.folder.replace(/docs[/\\]paritas$/, ""), encoding: "utf8" }).trim();
+    const git = (c: string) => execSync(`git ${c}`, { cwd: this.akar, encoding: "utf8" }).trim();
     let portal = "tidak terbaca";
     try {
       const kotor = git("status --porcelain -- .").split("\n").filter(Boolean).length;
@@ -165,7 +168,7 @@ Dibangkitkan otomatis oleh \`frontend/tests/parity/laporan.ts\` dari \`npm run p
 
 Pembanding: produksi \`${PRODUKSI}\`. Definisi lulus (SPEC §7): beda piksel ≤ ${AMBANG_PIKSEL * 100}% per halaman
 pada 1440×900 dan 390×844, himpunan angka DOM identik (kecuali whitelist P4), interaksi lulus. Tangkapan
-produksi, portal, dan peta beda ada di HTML Playwright (\`frontend/playwright-report/parity/\`, artefak).
+produksi, portal, dan peta beda ada di HTML Playwright (\`playwright-report/parity/\` repo frontend, artefak).
 
 Pengecualian yang diizinkan hanya P1–P5 dan item Nav "AI"/"Jakpar AI" (SPEC §5.4–5.5). Tile peta
 Leaflet dan iframe Google Maps selalu di-mask (SPEC §7.1). Label di kolom "Pengecualian":

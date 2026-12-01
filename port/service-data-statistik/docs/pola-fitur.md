@@ -1,7 +1,7 @@
 # Pola fitur (acuan plan 11–15)
 
 Satu fitur = satu modul Laravel (`backend/app/Features/<Fitur>`) + satu layer Nuxt
-(`frontend/layers/<fitur>`) + satu daftar skenario (`docs/skenario/<fitur>.md`). Contoh lengkap:
+(`front-end-data-statistik/layers/<fitur>`) + satu daftar skenario (`docs/skenario/<fitur>.md`). Contoh lengkap:
 fitur **Dataset** (plan 11). Fitur lain hanya boleh menyimpang dari pola ini dengan catatan di
 ADR 0001 (§Keputusan teknis) dan di PR.
 
@@ -22,7 +22,8 @@ Reviewer memakai bagian "Checklist" di akhir dokumen ini.
 6. **E2E** (§4) melawan Laravel + fixture-server.
 7. **Paritas** (§5) melawan `dispar.rantai.dev`, lokal.
 8. **Docs API.** Ekspor ulang Scramble ke `docs/api/laravel-openapi.json`, lalu
-   `npm run docs:api` di `frontend/` (halaman `/docs` dan CI membaca keduanya).
+   `npm run docs:api` di repo front-end-data-statistik, setelah menyalin `docs/api/laravel-openapi.json`
+   ke `layers/docs/data/` di sana (halaman `/docs` dan CI membaca keduanya).
 
 ## 2. Backend `Features/<Fitur>`
 
@@ -75,7 +76,7 @@ error diteruskan (404/400/413), Data API mati → 503, log (`modul`, `aksi`, `su
 
 ```
 layers/dataset/
-├─ nuxt.config.ts            components {pathPrefix:false}; daftarkan layer di frontend/nuxt.config.ts `extends`
+├─ nuxt.config.ts            components {pathPrefix:false}; daftarkan layer di `nuxt.config.ts` repo frontend, `extends`
 ├─ constants.ts              teks/warna tulisan tangan v2, tiap konstanta dengan komentar `platform-v2/<file>:<baris>`
 ├─ composables/useDataset.ts satu fungsi per endpoint (memakai useApi); tipe respons di sini
 ├─ composables/useDatasetBaris.ts  keadaan halaman bila lebih dari sekadar memuat (paging, debounce, filter)
@@ -98,7 +99,7 @@ layers/dataset/
 `tests/nuxt/<fitur>.spec.ts` memakai `registerEndpoint("/_api/<path>", handler)` dari
 `@nuxt/test-utils/runtime` (jalur browser `useApi`). Logika murni di `tests/unit/<fitur>.spec.ts`.
 
-## 4. E2E (`frontend/tests/e2e/<fitur>.spec.ts`)
+## 4. E2E (`front-end-data-statistik/tests/e2e/<fitur>.spec.ts`)
 
 - Melawan Nuxt + Laravel + fixture-server; **tidak** memalsukan rute di browser. Rekaman yang kurang
   muncul sebagai 599 `FIXTURE_TIDAK_ADA` di respons.
@@ -108,7 +109,7 @@ layers/dataset/
   `E2E_BASE_URL=http://127.0.0.1:3000 npx playwright test tests/e2e/<fitur>.spec.ts`.
 - CI: `scripts/ci/e2e.sh` menyalakan fixture-server + Laravel (`scripts/ci/laravel-e2e.sh`).
 
-## 5. Paritas (`frontend/tests/parity/<fitur>.spec.ts`)
+## 5. Paritas (`front-end-data-statistik/tests/parity/<fitur>.spec.ts`)
 
 ```ts
 test("DS-P04 /sdi/S1", async ({ browser, page }, info) => {
@@ -135,7 +136,7 @@ Render ditunggu dengan `tungguRender` (tile Leaflet selesai dimuat + canvas ECha
 Jalankan sesudah `php artisan portal:sinkron` hari itu (SPEC §7), dengan backend diarahkan ke Data API
 lokal (data hidup): `PORTAL_URL=http://127.0.0.1:3000 npm run paritas` (satu fitur: tambahkan
 `-- tests/parity/<fitur>.spec.ts`). Hasil: `docs/paritas/laporan-<tanggal>.md` (reporter
-`tests/parity/laporan.ts`) dan HTML `frontend/playwright-report/parity/` (artefak, tidak di-commit).
+`tests/parity/laporan.ts`) dan HTML `front-end-data-statistik/playwright-report/parity/` (artefak, tidak di-commit).
 Isi `PARITAS_LARAVEL_URL` dan `PARITAS_ADMIN_TOKEN` supaya laporan mencatat waktu `portal:sinkron`
 terakhir (dibaca dari `sistem/job`).
 
