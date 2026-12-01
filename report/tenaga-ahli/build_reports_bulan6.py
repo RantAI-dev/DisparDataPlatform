@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Generator laporan bulan ke-6 November 2026 — laporan KUMULATIF.
+Generator laporan bulan ke-6 November 2026 — laporan KUMULATIF (fokus: porting dan migrasi ke GitLab Disparekraf).
 
 Setiap laporan tenaga ahli memuat dalam satu berkas:
   - rekapitulasi pelaksanaan bulan ke-1 s.d. ke-5 (diambil langsung dari
@@ -303,6 +303,29 @@ DIM_ROWS = [
 ]
 DIM_WIDTHS = [3.4, 6.6, 5.6]
 
+PORT = EVIDENCE["porting"]
+SYARAT_HEADER = ["Syarat Disparekraf", "Dipenuhi oleh", "Status"]
+SYARAT_ROWS = [
+    ["Backend Laravel 10, frontend Nuxt", f'{len(PORT["modul_backend"])} modul fitur Laravel ({", ".join(PORT["modul_backend"])}); {len(PORT["layer_frontend"])} layer Nuxt', "Selesai"],
+    ["Arsitektur microservice; frontend hanya mengonsumsi API", "Nuxt → API Laravel → Data API; token layanan tidak pernah sampai ke browser", "Selesai"],
+    ["Aturan API seragam: autentikasi dan log history di tiap modul", "Envelope respons seragam, token per klien, log history setiap request; 53 endpoint terdokumentasi", "Selesai"],
+    ["Oracle 19c; instalasi dari dump SQL", "Oracle hanya untuk data milik aplikasi; dump DDL + seed dari migration; diuji di Oracle XE 18 dan 21", "Selesai"],
+    ["CRON untuk mengambil data sendiri", "Job portal:sinkron harian 11.00 WIB (61 target) dan snapshot cadangan bila Data API mati", "Selesai"],
+    ["Tidak boleh memakai metode PATCH", "Dijaga uji arsitektur otomatis", "Selesai"],
+    ["Data diagram, flowchart, unit test semua skenario, manual book, dokumentasi API", "Dokumen serah terima dibangun satu perintah; ekspor PDF/DOCX", "Selesai"],
+    ["Repositori pindah ke GitLab Disparekraf", "Dipecah menjadi dua repositori sesuai GitLab klien, masing-masing dengan pipeline CI", "Didorong ke GitLab"],
+]
+SYARAT_WIDTHS = [5.0, 7.8, 2.8]
+
+KODE_HEADER = ["Repositori GitLab", "Isi", "Ukuran dan pengujian"]
+_f, _t = PORT["files"], PORT["tests_final"]
+KODE_ROWS = [
+    ["kskpsi/service-data-statistik", "Backend Laravel, rekaman respons Data API untuk tes, dokumen serah terima, paket deploy; CI 6 job", f'{_f["php_backend"]} berkas PHP; {_t["pest"]} tes Pest'],
+    ["kskpsi/front-end-data-statistik", "Frontend Nuxt; CI 4 job termasuk uji e2e lintas repositori", f'{_f["vue_ts_frontend"]} berkas Vue/TS; {_t["vitest"]} tes Vitest'],
+    ["Keduanya", "Uji ujung ke ujung backend + frontend + Oracle", f'{_t["e2e_lintas_repo"]} skenario e2e; total {_f["total"]} berkas, ±{angka(_f["baris_kode_php_vue_ts_mjs"])} baris kode'],
+]
+KODE_WIDTHS = [4.6, 6.8, 4.2]
+
 SRC = "Dibaca 2 Desember 2026 (00.30–01.30 WIB); kueri lengkap di verifikasi-bulan6.json."
 TABLES = {
     "lake": (LAKE_HEADER, LAKE_ROWS, LAKE_WIDTHS, "Sumber Q1: SHOW TABLES FROM lake; SELECT database, engine, count() FROM system.tables. " + SRC + " Pembanding bulan 5 (30 Oktober): 293 tabel data mentah, 298 tampilan bersih, 0 mart medallion."),
@@ -313,6 +336,8 @@ TABLES = {
     "baru": (BARU_HEADER, BARU_ROWS, BARU_WIDTHS, "Sumber Q8: SELECT count() FROM silver.<tabel>. Dataset ditambahkan pada commit 43dec61 (2 November) dan 864325d (8 November). " + SRC),
     "paritas": (PARITAS_HEADER, PARITAS_ROWS, PARITAS_WIDTHS, "Sumber Q9: docs/paritas/laporan-2026-11-02.md, run penuh 2 November 23.11 WIB, portal dibandingkan dengan https://dispar.rantai.dev; ambang lulus beda piksel ≤ 2% per halaman dan angka identik."),
     "wis": (WIS_HEADER, WIS_ROWS, WIS_WIDTHS, "Sumber Q10: serving.mart_wisman (sumber dashboard wisman); silver.wisnus_perjalanan_per_kota_tujuan; silver.jumlah_kunjungan_wisatawan_ke_obyek_wisata_menurut_lokasi_di_provinsi_dki_jakarta; silver.tenaga_kerja_ekraf_per_provinsi kode_wilayah 31. " + SRC + " Angka bukan realisasi bulan November 2026; perjalanan dan kunjungan bukan jumlah orang unik."),
+    "syarat": (SYARAT_HEADER, SYARAT_ROWS, SYARAT_WIDTHS, "Sumber Q12: plans/2026-10-21-portal-SPEC.md §1 (syarat dari brief Disparekraf) dan tabel status plans/2026-10-21-portal-00-handoff.md; jumlah endpoint dari halaman /docs portal uji coba, 2 Desember 2026."),
+    "kode": (KODE_HEADER, KODE_ROWS, KODE_WIDTHS, "Sumber Q13: git ls-files pada port/service-data-statistik dan port/front-end-data-statistik (isi sama dengan repositori GitLab), 2 Desember 2026; jumlah tes dari verifikasi commit 4e359f4 (1 Desember 2026); daftar job dari docs/ci-gitlab.md."),
     "dim": (DIM_HEADER, DIM_ROWS, DIM_WIDTHS, "Sumber Q11: system.tables database konform; SELECT count() FROM konform.tak_cocok. Kolom _v2 dari pesan commit 9b37939 (25 November) saat dibangun di server 148. " + SRC),
 }
 
@@ -322,10 +347,12 @@ PENDAHULUAN_UMUM = (
     "Laporan bulanan keenam ini memuat pelaksanaan kegiatan Penyediaan dan Pengelolaan Data Statistik "
     "Pariwisata Jakarta Tahun Anggaran 2026 untuk periode 1–30 November, sekaligus merangkum laporan "
     "bulan pertama sampai kelima dalam satu berkas sehingga perjalanan pekerjaan sejak Juni 2026 dapat "
-    "dibaca utuh. Fokus November adalah menuntaskan pemindahan portal ke susunan Laravel + Nuxt beserta uji "
-    "kesamaan angka terhadap dashboard yang berjalan, menindaklanjuti daftar revisi Dinas, mencoba portal "
-    "di server uji, serta menata ulang lake house ke susunan medallion. Angka bulan keenam diperiksa pada "
-    "2 Desember 2026; tahun data indikator dibedakan dari periode pekerjaan."
+    "dibaca utuh. Bulan keenam didominasi pekerjaan porting dan migrasi: seluruh kode platform data "
+    "diporting ke susunan yang disyaratkan Disparekraf untuk integrasi di server Kominfo — backend "
+    "Laravel 10, frontend Nuxt, basis data Oracle, aturan API seragam, dan dokumen serah terima — lalu "
+    "dibuktikan menghasilkan angka yang sama dengan dashboard yang berjalan dan didorong ke repositori "
+    "GitLab Disparekraf. Angka bulan keenam diperiksa pada 2 Desember 2026; tahun data indikator "
+    "dibedakan dari periode pekerjaan."
 )
 REKAP_PENGANTAR = (
     "Bagian ini menyalin isi pokok laporan bulan ke-1 sampai ke-5 yang telah disampaikan: peran pada bulan "
@@ -334,7 +361,8 @@ REKAP_PENGANTAR = (
     "keadaan terkini dilaporkan pada bagian bulan ke-6. Nomor gambar disusun ulang berurutan untuk seluruh berkas."
 )
 RTL_UMUM = (
-    "Rencana Desember adalah menyelesaikan serah terima portal ke server Kominfo melalui dua repositori GitLab, "
+    "Rencana Desember adalah mendampingi tim Disparekraf memasang portal dari repositori GitLab ke server "
+    "Kominfo, menjalankan pipeline CI di runner GitLab mereka dan uji penerimaan bersama Dinas, "
     "menggabungkan dan menerapkan susunan medallion setelah uji paritas, menerapkan pembatasan hak akses "
     "akun aplikasi, serta menutup celah bukti yang masih terbuka: uji pemulihan cadangan, uji terukur "
     "asisten Jakpar AI, dan penyelarasan sumber wisman. Pengembangan platform AI-Data diteruskan dengan "
@@ -351,6 +379,8 @@ CAPTION_URLS = {
     "07-spatial.jpg": "https://dispar.rantai.dev/spatial",
     "08-jakpar-ai.jpg": "https://dispar.rantai.dev/ai",
     "09-dagster-runs.jpg": "http://192.168.18.148:13030/runs (jaringan internal)",
+    "10-portal-api-docs.jpg": "http://192.168.18.148:13041/docs (portal uji coba)",
+    "11-portal-dataset.jpg": "http://192.168.18.148:13041/sdi/fasilitasi-hki-ekraf-2023-2026 (portal uji coba)",
 }
 
 
@@ -447,128 +477,133 @@ def _m(filename, **isi):
 
 MEMBERS = [
     _m("01-PM-Analisis-Data-Dashboard",
-       pendahuluan_peran="Pada bulan keenam, Project Manager memimpin penyelesaian pemindahan portal dari tahap pembangunan ke tahap uji coba dan serah terima. Prioritas November adalah menutup seluruh rencana kerja portal, mengambil keputusan atas hasil uji paritas, menjalankan daftar revisi Dinas, dan menyediakan portal uji coba agar Dinas dapat memberi masukan sebelum server Kominfo siap.",
-       pelaksanaan_intro="Realisasi November ditelusuri dari riwayat Git 1–30 November (27 commit dan delapan pull request yang digabung), tabel status rencana kerja portal, dan pemeriksaan sistem pada 2 Desember 2026. Pekerjaan yang belum digabung atau belum diterapkan di produksi dinyatakan demikian.",
+       pendahuluan_peran="Pada bulan keenam, Project Manager memimpin porting dan migrasi platform data ke susunan yang disyaratkan Disparekraf untuk integrasi di server Kominfo. Pekerjaan dipecah menjadi rencana kerja Data API (01–06) dan portal (10–19), dikendalikan dengan uji kesamaan angka terhadap dashboard yang berjalan, lalu kodenya diserahkan ke repositori GitLab Disparekraf.",
+       pelaksanaan_intro="Realisasi November ditelusuri dari riwayat Git (27 commit dan delapan pull request yang digabung pada 1–30 November, ditambah penyesuaian akhir untuk GitLab pada 1 Desember), tabel status rencana kerja porting, dan pemeriksaan sistem pada 2 Desember 2026.",
        realisasi=[
-           ["Perencanaan dan pembagian pekerjaan", "Menutup rencana kerja portal 10–19 (kerangka, fitur dataset, dashboard, indikator, atlas, GMTI/spasial, sistem sinkron, paritas, dokumen serah terima, paket deploy) melalui penggabungan PR #37 dan #51 pada 3 November; tabel status serah terima diperbarui."],
-           ["Pelaporan progres dan pembaruan", "Menjalankan daftar revisi Dinas November (8 November): kolom sumber data spesifik di semua tabel, penggabungan data HKI 2023–2026, sebaran pelaku ekraf, dan penggantian nama asisten menjadi Jakpar AI."],
-           ["Pengendalian mutu keluaran", "Menetapkan keputusan pemilik atas uji paritas 3 November: seluruh halaman, interaksi, dan pengalihan lulus; satu ekspor (EK-P14) diterima sebagai pengecualian karena isinya identik dan hanya urutan barisnya berbeda."],
-           ["Pengelolaan risiko dan eskalasi", "Menindaklanjuti permintaan agar portal dapat dicoba sebelum server Kominfo siap: portal uji coba dipasang di server 148 pada 16 November. Pemindahan susunan medallion ditahan di cabang terpisah sampai lulus uji paritas dan ditinjau."],
+           ["Perencanaan dan pembagian pekerjaan", "Memetakan delapan syarat Disparekraf (Laravel 10, Nuxt, microservice, aturan API, Oracle 19c, CRON, larangan PATCH, dokumen, GitLab) ke rencana kerja 01–06 dan 10–19; seluruh rencana porting selesai dan digabung (PR #37 dan #51, 3 November)."],
+           ["Pelaporan progres dan pembaruan", "Menjalankan revisi Dinas November (8 November) pada aplikasi berjalan dan portal hasil porting sekaligus, sehingga kedua versi tetap sama saat serah terima."],
+           ["Pengendalian mutu keluaran", "Menetapkan uji paritas sebagai syarat serah terima; keputusan 3 November: seluruh halaman, interaksi, dan pengalihan lulus, satu ekspor diterima karena isinya identik dan hanya urutan barisnya berbeda."],
+           ["Pengelolaan risiko dan eskalasi", "Karena server Kominfo belum siap, portal hasil porting dipasang di server uji 148 (16 November) agar Dinas dapat mencoba lebih awal. Kode dipecah menjadi dua repositori sesuai GitLab Disparekraf dan pipeline CI disesuaikan dengan runner GitLab sebelum didorong."],
        ],
-       bukti_intro="Bukti berikut menunjukkan portal uji coba yang berjalan, hasil uji kesamaan angka terhadap dashboard yang dipakai Dinas, dan inventaris lake house pada 2 Desember 2026.",
+       bukti_intro="Bukti berikut menunjukkan pemenuhan syarat integrasi Disparekraf, isi repositori yang diserahkan, hasil uji paritas, dan portal hasil porting yang berjalan di server uji.",
        bukti=[
-           ("img", "01-portal-beranda.jpg", "Gambar 1. Beranda portal uji coba (Laravel + Nuxt) di server 148: 182 dataset primer, 28 indikator GCI/GPCI dipantau."),
-           ("paritas", "Hasil uji paritas portal terhadap dashboard yang berjalan:"),
-           ("lake", "Inventaris struktur data saat verifikasi:"),
+           ("syarat", "Pemenuhan syarat integrasi Disparekraf:"),
+           ("kode", "Repositori GitLab yang diserahkan:"),
+           ("paritas", "Hasil uji paritas portal hasil porting terhadap dashboard yang berjalan:"),
+           ("img", "01-portal-beranda.jpg", "Gambar 1. Beranda portal hasil porting (Laravel + Nuxt) di server uji 148."),
        ],
-       rtl_peran="Pada Desember, Project Manager perlu memastikan paket deploy dan dua repositori GitLab diterima tim Disparekraf untuk server Kominfo, menjadwalkan peninjauan dan penggabungan susunan medallion sesuai runbook (Dagster → Data API → dashboard → paritas → 48 jam pemantauan → pembatasan hak akses), serta menghimpun masukan Dinas dari portal uji coba.",
-       penutup="Pekerjaan November menuntaskan pembangunan portal pengganti dan membuktikan kesamaan angkanya dengan dashboard yang dipakai Dinas. Portal sudah dapat dicoba di server uji; serah terima ke server Kominfo dan penerapan susunan medallion menjadi pekerjaan Desember."),
+       rtl_peran="Pada Desember, Project Manager perlu mendampingi tim Disparekraf memasang portal dari GitLab ke server Kominfo, memastikan pipeline CI berjalan di runner mereka, menyusun jadwal uji penerimaan bersama Dinas, serta menjadwalkan penerapan susunan medallion setelah migrasi stabil.",
+       penutup="Pekerjaan November menuntaskan porting platform ke susunan yang disyaratkan Disparekraf dan menyerahkannya ke GitLab mereka, dengan bukti bahwa angkanya sama dengan dashboard yang dipakai Dinas. Pemasangan di server Kominfo dan uji penerimaan menjadi pekerjaan Desember."),
     _m("02-Database-Administrator",
-       pendahuluan_peran="Database Administrator memusatkan bulan keenam pada operasi basis data untuk portal baru dan penyiapan peralihan ke susunan medallion: jalur deploy yang dapat dibalik, basis data Oracle untuk portal uji coba, pembatasan hak akses yang siap diterapkan, serta pemantauan pembaruan dan pencadangan harian.",
-       pelaksanaan_intro="Realisasi ditelusuri dari skrip deploy dan runbook pada riwayat Git November, catatan run penjadwal Dagster 1–30 November, dan definisi tabel di gudang data yang dibaca 2 Desember 2026.",
+       pendahuluan_peran="Database Administrator pada bulan keenam menyiapkan sisi basis data migrasi: skema Oracle untuk data milik aplikasi portal, dump SQL agar dapat dipasang di Oracle 19c Kominfo, jalur deploy yang dapat dibalik, serta tetap menjaga operasi harian lake house yang menjadi sumber data portal.",
+       pelaksanaan_intro="Realisasi ditelusuri dari migration dan skrip dump di repositori service-data-statistik, skrip deploy dan runbook pada riwayat Git November, catatan run penjadwal Dagster 1–30 November, dan pemeriksaan gudang data pada 2 Desember 2026.",
        realisasi=[
-           ["Struktur basis data statistik", "Menyiapkan susunan medallion: database _staging, _meta, silver_sdi, dan gold, dengan pembangunan mart di _staging lalu penukaran atomik ke gold sehingga pembaca tidak pernah melihat tabel setengah jadi. Sembilan belas mart gold terbangun di server pada 25 November."],
-           ["Skema dan pemuatan data", "Menambahkan langkah pengosongan cache Data API di akhir pembaruan harian (3 November) sehingga portal menampilkan data terbaru tanpa menunggu cache kedaluwarsa; job tidak gagal bila Data API tak terjangkau."],
-           ["Kinerja dan akses basis data", "Menyusun skrip pembatasan hak akun aplikasi (hanya gold, silver_sdi, dan metadata katalog) beserta skrip pembalikan dan uji negatif; skrip disiapkan dan belum diterapkan ke produksi."],
-           ["Pedoman operasi dan pemulihan", "Menulis skrip deploy Data API dan Dagster dengan mode cek, uji asap, dan pembalikan otomatis (3 November), serta skrip deploy portal uji coba dengan Oracle XE sendiri (16 November). Pembaruan harian berhasil 27 dari 30 hari; pencadangan berhasil 25 hari."],
-           ["Dokumentasi basis data", "Menyusun runbook peralihan medallion dengan urutan, verifikasi, dan pembalikan per langkah, serta diagram data portal dari DDL yang dicocokkan dengan migrasi. Uji pemulihan dari cadangan belum tercatat pada November."],
+           ["Struktur basis data statistik", "Merancang skema Oracle khusus data milik aplikasi (pengguna layanan, token akses, log history, catatan job, snapshot, cache); data pariwisata tetap di lake house dan tidak disalin ke server Kominfo."],
+           ["Skema, indeks, dan constraint", "Menyesuaikan skema dengan batasan Oracle: kunci memakai sequence + trigger, nama objek maksimal 30 karakter, tes backend berjalan di Oracle XE sungguhan; migrasi diuji naik–turun–naik di Oracle XE 21."],
+           ["Loading dan instalasi", "Menyediakan dump DDL + seed yang dihasilkan dari migration agar tim Disparekraf dapat memasang basis data dari berkas SQL; pipeline GitLab memeriksa dump ke skema kosong."],
+           ["Tata kelola akses dan keamanan", "Token per klien (frontend, admin, layanan); token tidak pernah dikirim ke browser; log history mencatat setiap request dengan retensi 180 hari. Akses portal ke data hanya melalui Data API yang hanya-baca."],
+           ["Backup, recovery, dan operasi", "Snapshot cadangan respons membuat portal tetap menampilkan data saat Data API mati (diuji per halaman). Skrip deploy Data API, Dagster, dan portal punya mode cek dan pembalikan otomatis. Pembaruan lake house berhasil 27 dari 30 hari; pencadangan 25 hari."],
+           ["Dokumentasi basis data", "Diagram data portal dibangkitkan dari DDL dump dan dicocokkan dengan migration; panduan operasi mencakup pemulihan saat Data API mati dan rotasi token. Uji pemulihan cadangan lake house belum tercatat pada November."],
        ],
-       bukti_intro="Tabel berikut berasal dari pembacaan gudang data dan riwayat penjadwal pada 2 Desember 2026. Mart medallion sudah ada di server tetapi belum dibaca aplikasi produksi.",
+       bukti_intro="Bukti berikut berasal dari repositori yang diserahkan dan dari riwayat penjadwal yang dibaca 2 Desember 2026.",
        bukti=[
-           ("gold", "Mart penyaji medallion dan jumlah baris saat verifikasi:"),
-           ("dagster", "Catatan run penjadwal selama November:"),
+           ("kode", "Repositori GitLab beserta pengujiannya:"),
+           ("dagster", "Catatan run penjadwal lake house selama November:"),
            ("img", "09-dagster-runs.jpg", "Gambar 1. Riwayat run penjadwal akhir November: pembaruan lake house pukul 09.00 dan pencadangan pukul 11.00 WIB, termasuk run gagal 28 dan 30 November."),
        ],
-       rtl_peran="DBA perlu menelusuri penyebab kegagalan pencadangan 16–18 dan 30 November serta pembaruan 23, 28, dan 30 November, melaksanakan uji pemulihan terdokumentasi, lalu menerapkan pembatasan hak akses akun aplikasi setelah peralihan medallion stabil 48 jam.",
-       penutup="Operasi basis data November menyiapkan peralihan yang dapat dibalik: setiap deploy punya mode cek dan jalur pembalikan, dan pembatasan hak akses siap diterapkan. Kegagalan run yang masih terjadi dicatat terbuka dan menjadi prioritas Desember."),
+       rtl_peran="DBA perlu mendampingi pemasangan dump SQL di Oracle 19c Kominfo dan memeriksa hasil migrasinya, menelusuri kegagalan run 16–18, 23, 28, dan 30 November, serta melaksanakan uji pemulihan cadangan lake house yang terdokumentasi.",
+       penutup="Sisi basis data migrasi siap dipasang: skema Oracle sesuai batasan server tujuan, dump SQL tersedia, dan deploy dapat dibalik. Kegagalan run yang masih terjadi dicatat terbuka dan menjadi prioritas Desember."),
     _m("03-MDM-Specialist",
-       pendahuluan_peran="MDM Specialist pada bulan keenam memperluas data induk dari lapisan konform ke susunan medallion: setiap sumber mendapat domain baku, dimensi pengganti disiapkan dengan cakupan pencocokan yang sama, dan katalog lintas lapisan mencatat asal-usul serta mutu setiap tabel.",
-       pelaksanaan_intro="Pelaksanaan ditelusuri dari registri sumber, kontrak dimensi pada repositori, dan pemeriksaan isi gudang data pada 2 Desember 2026. Setiap angka pada tabel berasal dari kueri hitung langsung atau dari catatan commit saat dimensi dibangun.",
+       pendahuluan_peran="MDM Specialist pada bulan keenam memastikan aturan data induk dan metadata ikut terporting utuh ke portal Disparekraf: rujukan wilayah, sumber per baris, dan katalog harus menghasilkan hasil yang sama di aplikasi lama dan portal baru. Bersamaan, data induk disiapkan untuk susunan medallion.",
+       pelaksanaan_intro="Pelaksanaan ditelusuri dari registri sumber, kontrak Data API, kode portal, dan pemeriksaan isi gudang data pada 2 Desember 2026.",
        realisasi=[
-           ["Kebijakan dan standar master data", "Menetapkan 11 domain baku untuk setiap sumber pada registri; entri ganda, pecahan data, dan turunan dipindahkan ke daftar abaikan dengan alasan tertulis (112 sumber, 26 abaikan pada 2 Desember)."],
-           ["Pengelolaan data induk", "Menyiapkan dimensi pengganti negara, wilayah, pintu masuk, dan periode dari lapisan konform dengan kolom yang kompatibel, beserta skrip peralihan yang menolak bila cakupan pencocokan turun; uji tanpa-ubah di server menyatakan keempatnya layak."],
-           ["Pencocokan dan deduplikasi", "Menentukan wilayah titik peta dari koordinat (poligon kecamatan), bukan dari teks kota sumber; titik di luar DKI tidak ditampilkan dan jumlahnya disebut. Koordinat empat lokasi dikoreksi dan dicatat di deskripsi dataset."],
-           ["Metadata dan katalog", "Membangun katalog lintas lapisan berisi 644 entri dengan domain, jumlah baris, hasil gerbang mutu, karantina, tabel hulu, dan mart hilir; entri katalog SDI yang kosong diberi label \"Belum ada data di SDI\"."],
+           ["Kebijakan dan standar master data", "Menetapkan 11 domain baku untuk setiap sumber pada registri; entri ganda dan turunan dipindahkan ke daftar abaikan dengan alasan tertulis (112 sumber, 26 abaikan)."],
+           ["Konsolidasi dan verifikasi", "Menerapkan satu aturan penentuan wilayah titik peta dari koordinat (poligon kecamatan) di tiga tempat sekaligus — aplikasi berjalan, Data API, dan portal Nuxt — sehingga hasil porting tidak menyimpang; koordinat empat lokasi dikoreksi."],
+           ["Metadata bagi dashboard", "Memindahkan metadata sumber spesifik per baris ke kontrak Data API (sumber_detail, sumber_label) sehingga portal menampilkan asal data yang sama; entri SDI kosong diberi label \"Belum ada data di SDI\"."],
+           ["Pemeliharaan master data", "Menyiapkan dimensi pengganti negara, wilayah, pintu masuk, dan periode untuk medallion dengan cakupan pencocokan 100% dan katalog lintas lapisan 644 entri."],
            ["Kualitas dan tata kelola", "Catatan karantina tidak lagi berlipat saat run ulang: run 1 Desember berisi 177 baris untuk 177 kelompok temuan (bulan 5: 672 baris untuk 175 kelompok)."],
        ],
-       bukti_intro="Bukti berikut berasal dari lapisan konform, katalog medallion, dan tabel karantina yang dibaca 2 Desember 2026, serta peta Spatial setelah perbaikan wilayah titik.",
+       bukti_intro="Bukti berikut berasal dari lapisan konform dan katalog medallion yang dibaca 2 Desember 2026, serta peta Spatial setelah aturan wilayah diseragamkan.",
        bukti=[
-           ("dim", "Data induk dan dimensi pengganti untuk peralihan medallion:"),
+           ("dim", "Data induk dan dimensi pengganti:"),
            ("kmed", "Isi katalog lintas lapisan (medallion):"),
-           ("img", "07-spatial.jpg", "Gambar 1. Peta Spatial setelah wilayah titik dihitung dari koordinat dan titik di luar DKI disaring."),
+           ("img", "07-spatial.jpg", "Gambar 1. Peta Spatial setelah wilayah titik dihitung dari koordinat; aturan yang sama dipakai portal hasil porting."),
        ],
-       rtl_peran="MDM Specialist perlu menjalankan peralihan dimensi setelah aplikasi membaca mart medallion, menyimpan riwayat karantina per tanggal (saat ini hanya run terakhir), dan menyusun prosedur pemutakhiran domain bila sumber baru didaftarkan.",
-       penutup="Data induk November tidak lagi terbatas pada fakta kunjungan: domain baku, dimensi pengganti, dan katalog lintas lapisan memberi rujukan bersama untuk susunan medallion. Peralihannya dijalankan setelah aplikasi siap membaca lapisan baru."),
+       rtl_peran="MDM Specialist perlu memeriksa bahwa metadata dan katalog tampil sama setelah portal terpasang di server Kominfo, menjalankan peralihan dimensi medallion, dan menyimpan riwayat karantina per tanggal.",
+       penutup="Aturan data induk dan metadata terporting utuh sehingga portal Disparekraf menampilkan rujukan wilayah dan asal data yang sama dengan aplikasi berjalan. Data induk untuk susunan medallion juga telah disiapkan."),
     _m("04-BI-Developer-1",
-       pendahuluan_peran="BI Developer pada bulan keenam menyelesaikan halaman-halaman portal Nuxt yang meniru dashboard berjalan, lalu menerapkan revisi Dinas pada keduanya: kolom sumber data spesifik, grafik sebaran pelaku ekraf, perbaikan peta Spatial, dan nama asisten Jakpar AI.",
-       pelaksanaan_intro="Realisasi diperiksa pada dispar.rantai.dev dan portal uji coba di server 148 pada 2 Desember 2026, serta ditelusuri ke perubahan yang tercatat pada November.",
+       pendahuluan_peran="BI Developer pada bulan keenam memporting seluruh tampilan dashboard dari Next.js ke Nuxt sesuai syarat Disparekraf, dengan target tata letak, warna, teks, angka, dan perilaku interaksi yang sama persis, lalu menerapkan revisi Dinas pada kedua versi.",
+       pelaksanaan_intro="Realisasi diperiksa pada portal hasil porting di server uji 148 dan dispar.rantai.dev pada 2 Desember 2026, serta pada laporan uji paritas 2 November.",
        realisasi=[
-           ["Desain dan pengembangan dashboard", "Menyelesaikan 26 halaman portal Nuxt (dataset, dashboard, indikator, atlas, GMTI, spasial) yang lulus uji paritas pada dua lebar layar; portal berjalan di server uji sejak 16 November."],
-           ["Visualisasi interaktif", "Menambahkan grafik sebaran pelaku ekonomi kreatif DKI per subsektor dari EKRAF Hub di bawah grafik nasional pada dashboard tenaga kerja, dengan keterangan bahwa angka adalah pelaku terdaftar, bukan tenaga kerja."],
-           ["Konsistensi dengan metadata", "Menambahkan kolom \"Sumber Data\" paling kanan di semua tabel dataset berisi asal spesifik (judul dataset SDI atau penerbit dan dokumen untuk data sekunder)."],
-           ["Pemeliharaan dashboard", "Memperbaiki peta Spatial setelah pemeriksaan manual 4–6 November (titik di laut, kota di luar DKI, nama titik berisi judul dataset) dan mencegah panel Jakpar AI muncul dua kali di halaman /ai."],
+           ["Koneksi dashboard ke basis data", "Frontend Nuxt hanya mengonsumsi API Laravel melalui proxy server; Laravel membaca Data API. Tidak ada koneksi langsung dari browser ke basis data maupun ke Data API."],
+           ["Dashboard interaktif", "Memporting 26 halaman (dataset, dashboard statistik, indikator GCI/GPCI, atlas, GMTI, spasial) ke 9 layer Nuxt, termasuk grafik, perbesar grafik, filter, dan ekspor; asisten Jakpar AI ikut diporting awal Desember."],
+           ["Visualisasi konsisten dengan metadata", "Kesamaan tampilan diuji otomatis pada lebar 1440 dan 390 piksel dengan ambang beda ≤ 2% per halaman dan angka identik; 111 uji halaman lulus. Kolom Sumber Data dan grafik sebaran pelaku ekraf diterapkan di kedua versi."],
+           ["Pemeliharaan dashboard", "Memperbaiki peta Spatial setelah pemeriksaan 4–6 November dan menyaring tautan berbahaya yang berasal dari data pada portal sebelum diserahkan."],
+           ["Panduan pemanfaatan dashboard", "Menyusun manual pengguna 26 halaman dengan tangkapan layar yang dibangkitkan otomatis dari portal."],
        ],
-       bukti_intro="Tangkapan layar berikut diambil dari sistem publik dan portal uji coba pada 2 Desember 2026.",
+       bukti_intro="Tangkapan layar berikut diambil dari portal hasil porting dan sistem publik pada 2 Desember 2026.",
        bukti=[
-           ("img", "04-sebaran-pelaku-dashboard.jpg", "Gambar 1. Dashboard tenaga kerja: grafik sebaran pelaku ekraf DKI per subsektor dari EKRAF Hub."),
-           ("img", "03-portal-tenaga-kerja.jpg", "Gambar 2. Halaman yang sama pada portal uji coba Nuxt; angka sama dengan dashboard yang berjalan."),
-           ("img", "02-portal-katalog.jpg", "Gambar 3. Katalog Data pada portal uji coba."),
-           ("img", "08-jakpar-ai.jpg", "Gambar 4. Halaman asisten Jakpar AI setelah penggantian nama."),
+           ("img", "03-portal-tenaga-kerja.jpg", "Gambar 1. Dashboard tenaga kerja pada portal hasil porting (Nuxt); angka sama dengan dashboard yang berjalan."),
+           ("img", "11-portal-dataset.jpg", "Gambar 2. Halaman detail dataset pada portal hasil porting, lengkap dengan pembuat grafik, filter, dan ekspor."),
+           ("img", "02-portal-katalog.jpg", "Gambar 3. Katalog Data pada portal hasil porting."),
+           ("img", "04-sebaran-pelaku-dashboard.jpg", "Gambar 4. Revisi Dinas pada dashboard berjalan: grafik sebaran pelaku ekraf DKI dari EKRAF Hub."),
        ],
-       rtl_peran="BI Developer perlu mengalihkan dashboard ke mart medallion sesuai runbook dan mengulang uji paritas, menindaklanjuti masukan Dinas dari portal uji coba, serta memastikan dashboard wisman memakai satu sumber periode.",
-       penutup="Tampilan November tersedia dalam dua susunan dengan angka yang sama: dashboard yang berjalan dan portal pengganti. Revisi Dinas diterapkan pada keduanya dan diperiksa pada sistem yang berjalan."),
+       rtl_peran="BI Developer perlu memeriksa tampilan portal setelah terpasang di server Kominfo, menindaklanjuti masukan Dinas dari portal uji coba, dan mengulang uji paritas setelah dashboard dialihkan ke susunan medallion.",
+       penutup="Seluruh tampilan dashboard telah diporting ke Nuxt dan terbukti sama dengan versi yang berjalan. Revisi Dinas diterapkan pada keduanya sebelum kode diserahkan ke GitLab."),
     _m("05-Data-Engineer-2",
-       pendahuluan_peran="Data Engineer menitikberatkan bulan keenam pada dua hal: menambah data sesuai permintaan Dinas (fasilitasi HKI gabungan dan sebaran pelaku ekraf) dan membangun susunan medallion — lapisan data bersih SDI dan sembilan belas mart penyaji baru — dengan alur penjadwal yang linier.",
-       pelaksanaan_intro="Pelaksanaan ditelusuri dari riwayat perubahan pipeline dan dataset November, catatan run penjadwal Dagster, serta jumlah baris tabel yang dibaca 2 Desember 2026. Pekerjaan medallion berada di cabang yang belum digabung; hasil pembangunannya sudah ada di server.",
+       pendahuluan_peran="Data Engineer pada bulan keenam menyiapkan jalur data untuk portal hasil porting: Data API menjadi satu-satunya pintu dari server Kominfo ke lake house, dengan kontrak tertulis dan rekaman respons untuk pengujian. Bersamaan, data baru sesuai permintaan Dinas dimuat dan susunan medallion dibangun di server.",
+       pelaksanaan_intro="Pelaksanaan ditelusuri dari riwayat perubahan Data API, pipeline, dan dataset November, catatan run penjadwal Dagster, serta jumlah baris tabel yang dibaca 2 Desember 2026.",
        realisasi=[
-           ["Pipeline pengumpulan dan integrasi", "Menyusun alur penjadwal linier dari data mentah sampai pengosongan cache Data API (bronze → silver_sdi → gerbang mutu → silver inti → gold → katalog). Job pembaruan harian berhasil 27 dari 30 hari November."],
-           ["Pembersihan dan standardisasi", "Menulis 296 tampilan data bersih SDI ke database silver_sdi dengan kolom id dipertahankan, berdampingan dengan salinan lama agar aplikasi yang berjalan tidak terganggu selama peralihan."],
-           ["Integrasi multi-sumber", "Menggabungkan tiga dataset HKI TW I–III 2026 dengan data SDI 2023–2025 menjadi 993 baris, serta memuat 2.016 pelaku ekraf DKI dari EKRAF Hub (jumlah unik cocok dengan total di situs)."],
-           ["Metadata dan ketertelusuran", "Setiap baris HKI menyebut sumbernya, termasuk nomor dan tanggal nota dinas; transkripsi nota monev mempertahankan ejaan asli dan jumlah baris cocok dengan realisasi di nota (50, 80, 100)."],
-           ["Keamanan dan tata kelola", "Pengambilan EKRAF Hub mengikuti robots.txt situs, memakai identitas klien yang jujur dan jeda berjitter, serta berhenti pada respons 403/429. Berkas PDF sumber tidak dimasukkan ke repositori."],
+           ["Pipeline integrasi (ETL/ELT)", "Menyelesaikan Data API (FastAPI, hanya-baca) untuk seluruh fitur portal — dataset, dashboard, indikator, atlas, GMTI, spasial — dan menambahkan pengosongan cache Data API di akhir pembaruan harian lake house. Pembaruan harian berhasil 27 dari 30 hari."],
+           ["Pembersihan dan standardisasi", "Memperbaiki pembacaan angka berformat Indonesia (titik ribuan, koma desimal) di portal dan aplikasi berjalan sekaligus agar hasil porting tidak membawa kesalahan lama."],
+           ["Integrasi multi-sumber", "Memuat dua dataset permintaan Dinas: fasilitasi HKI 2023–2026 (993 baris, gabungan SDI dan nota monev TW I–III 2026) dan sebaran pelaku ekraf DKI dari EKRAF Hub (2.016 baris)."],
+           ["Standar metadata dan ketertelusuran", "Kontrak OpenAPI Data API dibekukan untuk portal; respons nyata direkam sebagai bahan uji sehingga pipeline GitLab tidak memerlukan akses ke lake house maupun token."],
+           ["Keamanan dan tata kelola", "Data API memakai akun gudang data hanya-baca dan token terpisah per klien; halaman dokumentasi interaktif dimatikan di produksi. Susunan medallion (296 tampilan silver_sdi, 19 mart gold) dibangun di server 25 November dan belum dibaca aplikasi."],
        ],
-       bukti_intro="Tabel jumlah baris diambil pada 2 Desember 2026. Tangkapan layar menunjukkan dataset baru pada aplikasi publik.",
+       bukti_intro="Tabel jumlah baris diambil pada 2 Desember 2026. Tangkapan layar menunjukkan dataset baru pada portal hasil porting dan aplikasi publik.",
        bukti=[
            ("baru", "Dataset baru November dan jumlah baris tabel bersih:"),
            ("qual", "Catatan pengolahan data selama November:"),
-           ("img", "06-hki-gabungan.jpg", "Gambar 1. Dataset fasilitasi HKI pelaku ekonomi kreatif 2023–2026 dengan kolom sumber per baris."),
+           ("img", "11-portal-dataset.jpg", "Gambar 1. Dataset fasilitasi HKI 2023–2026 dibaca portal hasil porting melalui Data API."),
            ("img", "05-sebaran-pelaku-dataset.jpg", "Gambar 2. Dataset sebaran pelaku ekonomi kreatif DKI Jakarta dari EKRAF Hub."),
        ],
-       rtl_peran="Data Engineer perlu menggabungkan cabang medallion setelah ditinjau, mengganti image penjadwal sesuai runbook, menelusuri kegagalan pembaruan 23, 28, dan 30 November, serta menyelaraskan tampilan wisman per bulan (berhenti April 2026) dengan mart yang sudah memuat data sampai Agustus 2026.",
-       penutup="Data November bertambah sesuai permintaan Dinas dengan sumber yang dapat ditelusuri sampai nota dinas, dan susunan medallion sudah terbangun di server. Penerapannya ke aplikasi menunggu peninjauan dan urutan peralihan yang sudah ditulis."),
+       rtl_peran="Data Engineer perlu memastikan portal di server Kominfo dapat menjangkau Data API melalui alamat publiknya, menelusuri kegagalan pembaruan 23, 28, dan 30 November, serta mengalihkan Data API ke susunan medallion setelah peninjauan.",
+       penutup="Jalur data portal hasil porting tersedia dan teruji: Data API menyajikan seluruh fitur dari lake house tanpa membuka akses tulis. Data baru permintaan Dinas sudah tayang di kedua versi."),
     _m("06-Data-Analyst",
-       pendahuluan_peran="Data Analyst memusatkan bulan keenam pada pembuktian kesamaan angka: uji paritas portal baru terhadap dashboard yang berjalan, rekap indikator dengan periode terbaru, dan pemeriksaan ulang ketidakselarasan sumber wisman.",
-       pelaksanaan_intro="Rekap disusun dari kueri ke sumber yang sama dengan dashboard pada 2 Desember 2026. Hasil paritas diambil dari laporan otomatis run penuh 2 November.",
+       pendahuluan_peran="Data Analyst pada bulan keenam bertugas membuktikan bahwa porting tidak mengubah angka: portal baru dibandingkan halaman demi halaman, interaksi demi interaksi, dan berkas ekspor sel demi sel terhadap dashboard yang dipakai Dinas, serta setiap skenario diberi unit test.",
+       pelaksanaan_intro="Hasil diambil dari laporan paritas otomatis run penuh 2 November, verifikasi pengujian pada commit serah terima 1 Desember, dan kueri ke sumber dashboard pada 2 Desember 2026.",
        realisasi=[
-           ["Dataset pelaporan dan visualisasi", "Menyiapkan pembanding isi berkas ekspor per sel (nama, header, jumlah baris) untuk semua tombol ekspor; data kunjungan destinasi kini tersedia sampai September 2026."],
-           ["Laporan indikator rutin", "Memperbarui rekap: wisman 2026 Januari–Agustus 1.910.988 kunjungan (bulan 5: Januari–Juli), kunjungan wisnus ke destinasi Januari–September 2026 23.593.918, dan tenaga kerja ekraf DKI 2024."],
-           ["Ketepatan dan kualitas angka", "Uji paritas run penuh 2 November: 111 halaman, 81 interaksi, dan 16 pengalihan lulus tanpa gagal; satu ekspor berbeda urutan baris dan isinya identik setelah diurutkan."],
-           ["Validasi kebutuhan dengan pengguna", "Mencatat bahwa sumber wisman masih belum seragam: mart penyaji berisi data sampai Agustus 2026, sedangkan tampilan data bersih wisman per bulan masih berhenti di April 2026."],
+           ["Dataset pelaporan dan visualisasi", "Menyusun suite paritas: 26 rute dan 6 pengalihan pada dua lebar layar, 28 kode indikator, seluruh tahun event, interaksi filter/tab/perbesar, dan isi berkas ekspor per sel."],
+           ["Kualitas dan keakuratan data", "Run penuh 2 November: 111 halaman, 81 interaksi, dan 16 pengalihan lulus tanpa gagal; satu ekspor berbeda urutan baris dengan isi identik dan diterima pemilik 3 November."],
+           ["Unit test semua skenario", "Setiap skenario uji memiliki tes yang diperiksa otomatis; pada serah terima tercatat 328 tes backend, 148 tes frontend, dan 114 skenario ujung ke ujung lulus."],
+           ["Laporan indikator", "Memperbarui rekap: wisman 2026 Januari–Agustus 1.910.988 kunjungan, kunjungan wisnus ke destinasi Januari–September 2026 23.593.918; mencatat bahwa tampilan wisman per bulan masih berhenti April 2026."],
        ],
-       bukti_intro="Tabel paritas dan rekap memuat sumber yang dibaca; angka indikator bukan realisasi bulan November 2026.",
+       bukti_intro="Tabel berikut memuat sumber yang dibaca; angka indikator bukan realisasi bulan November 2026.",
        bukti=[
-           ("paritas", "Hasil uji paritas portal terhadap dashboard yang berjalan:"),
+           ("paritas", "Hasil uji paritas portal hasil porting terhadap dashboard yang berjalan:"),
+           ("kode", "Pengujian pada repositori yang diserahkan:"),
            ("wis", "Rekap indikator terpilih dengan periode eksplisit:"),
        ],
-       rtl_peran="Data Analyst perlu mengulang uji paritas setelah peralihan medallion, menyusun set pertanyaan uji terukur untuk Jakpar AI dengan kueri langsung sebagai pembanding, dan memastikan rekap wisman memakai satu sumber setelah tampilan data bersih diselaraskan.",
-       penutup="Angka portal baru terbukti sama dengan dashboard yang dipakai Dinas pada uji 2 November, dan rekap indikator diperbarui dengan periode yang dinyatakan. Ketidakselarasan sumber wisman tetap dicatat terbuka sampai diselaraskan."),
+       rtl_peran="Data Analyst perlu mengulang uji paritas terhadap portal yang terpasang di server Kominfo, menyusun set pertanyaan uji terukur untuk Jakpar AI, dan memastikan rekap wisman memakai satu sumber setelah diselaraskan.",
+       penutup="Porting terbukti tidak mengubah angka yang dilihat Dinas, dan setiap skenario memiliki tes yang ikut diserahkan. Uji yang sama akan diulang di server tujuan."),
     _m("07-Business-Analyst-1",
-       pendahuluan_peran="Business Analyst pada bulan keenam menerjemahkan daftar revisi Dinas menjadi spesifikasi yang dikerjakan, serta menyiapkan dokumen serah terima portal bagi pengguna, admin, dan tim operasi di Disparekraf.",
-       pelaksanaan_intro="Kebutuhan ditelusuri dari daftar revisi Dinas November, dokumen serah terima portal, dan dataset yang tayang pada 2 Desember 2026.",
+       pendahuluan_peran="Business Analyst pada bulan keenam menerjemahkan syarat integrasi Disparekraf menjadi spesifikasi porting, menyusun dokumen serah terima yang diminta, dan berkoordinasi agar kode dapat diterima di GitLab dan server Kominfo.",
+       pelaksanaan_intro="Kebutuhan ditelusuri dari brief Disparekraf dalam spesifikasi portal, dokumen serah terima di repositori service-data-statistik, dan sistem yang diperiksa pada 2 Desember 2026.",
        realisasi=[
-           ["Analisis kebutuhan bisnis", "Merinci revisi Dinas November menjadi perubahan yang dapat diuji: kolom sumber data spesifik, penggabungan HKI, grafik sebaran pelaku ekraf, dan nama Jakpar AI; seluruhnya diterapkan 8 November."],
-           ["Pemetaan proses dan data", "Menyusun flowchart delapan fitur portal beserta sinkronisasi, autentikasi, dan log; pemeriksa otomatis memastikan 55 rute API dan 26 rute halaman tercakup flowchart."],
-           ["Spesifikasi tata kelola data", "Menetapkan agar data EKRAF Hub disebut sebagai pelaku terdaftar, bukan tenaga kerja, dan agar setiap baris data sekunder menyebut penerbit, dokumen, dan waktu pengambilan."],
-           ["Dokumentasi requirement dan use case", "Menyusun manual book pengguna 26 halaman, panduan admin (token, log, job, cache), dan panduan operasi, serta kamus data per endpoint dari kontrak API."],
-           ["Roadmap implementasi", "Menyiapkan paket deploy netral untuk server Kominfo dan panduan pindah ke GitLab; portal uji coba disediakan di server 148 agar masukan Dinas dapat dihimpun lebih awal."],
+           ["Kondisi as-is dan to-be", "Memetakan kondisi berjalan (Next.js membaca lake house langsung) ke kondisi tujuan Disparekraf (Nuxt → Laravel → Data API, Oracle untuk data aplikasi) beserta batas cakupan."],
+           ["Gap analysis dan rekomendasi", "Menyusun delapan syarat dari brief Disparekraf beserta cara pemenuhannya; seluruhnya terpenuhi pada serah terima."],
+           ["Spesifikasi tata kelola", "Menetapkan aturan API seragam (envelope respons, autentikasi token, log history tiap modul, tanpa PATCH) dan mendokumentasikan 53 endpoint pada halaman dokumentasi API."],
+           ["Dokumentasi requirement, alur, dan use case", "Menyusun data diagram, flowchart delapan fitur, kamus data per endpoint, skenario uji per fitur, manual pengguna 26 halaman, panduan admin, dan panduan operasi."],
+           ["Koordinasi pemangku kepentingan", "Menyesuaikan susunan kode dengan dua repositori GitLab Disparekraf (kskpsi/service-data-statistik dan kskpsi/front-end-data-statistik) dan menulis panduan pengaturan CI GitLab (registry, izin job token, runner)."],
+           ["Roadmap implementasi", "Menyiapkan paket deploy netral untuk server Kominfo dan portal uji coba di server 148 agar masukan Dinas dapat dihimpun sebelum pemasangan."],
        ],
-       bukti_intro="Tangkapan berikut menunjukkan hasil revisi Dinas yang tayang pada 2 Desember 2026.",
+       bukti_intro="Bukti berikut menunjukkan pemenuhan syarat dan dokumentasi API pada portal hasil porting, 2 Desember 2026.",
        bukti=[
-           ("img", "06-hki-gabungan.jpg", "Gambar 1. Dataset HKI gabungan dengan kolom Sumber yang menyebut asal tiap baris."),
-           ("img", "04-sebaran-pelaku-dashboard.jpg", "Gambar 2. Grafik sebaran pelaku ekraf dengan keterangan \"jumlah pelaku terdaftar, bukan jumlah tenaga kerja\"."),
+           ("syarat", "Pemenuhan syarat integrasi Disparekraf:"),
+           ("img", "10-portal-api-docs.jpg", "Gambar 1. Dokumentasi API portal hasil porting: 53 endpoint dengan token layanan dan format respons seragam."),
        ],
-       rtl_peran="Business Analyst perlu menghimpun dan memprioritaskan masukan Dinas dari portal uji coba, melengkapi kolom arti pada kamus data yang masih kosong, dan menyusun skenario uji penerimaan bersama Dinas sebelum portal dipasang di server Kominfo.",
-       penutup="Kebutuhan November telah diwujudkan sebagai revisi yang tayang dan dokumen serah terima yang lengkap. Uji penerimaan bersama Dinas menjadi langkah berikutnya sebelum portal dipindahkan."),
+       rtl_peran="Business Analyst perlu menyusun skenario uji penerimaan bersama Dinas, menghimpun masukan dari portal uji coba, dan melengkapi kolom arti pada kamus data yang masih kosong.",
+       penutup="Syarat integrasi Disparekraf telah diterjemahkan menjadi kode dan dokumen yang diserahkan melalui GitLab. Uji penerimaan bersama Dinas menjadi langkah berikutnya."),
 ]
 
 
@@ -581,43 +616,44 @@ REKAP_ROWS = [
     ["Ke-3 — Agustus 2026", "Lake house tiga lapis berjalan otomatis harian dengan gerbang mutu dan karantina; aplikasi membaca lake house; dokumentasi REST API; buku Statistika Pariwisata Perkotaan terbit."],
     ["Ke-4 — September 2026", "Dashboard statistik pariwisata dan ekonomi kreatif, integrasi statistik resmi, perluasan dataset sekunder, antarmuka asisten AI, dan dokumentasi operasional."],
     ["Ke-5 — Oktober 2026", "Pemuatan harian berbasis registri, pencadangan harian, data induk wilayah/negara/periode, dua belas dataset baru, katalog terkonsolidasi, layanan data untuk portal baru, dan spesifikasi pemindahan portal."],
-    ["Ke-6 — November 2026", "Portal pengganti Laravel + Nuxt selesai dan lulus uji paritas, portal uji coba di server 148, revisi Dinas, dataset HKI gabungan dan EKRAF Hub, dokumen serah terima, dan susunan medallion terbangun di server."],
+    ["Ke-6 — November 2026", "Porting dan migrasi: seluruh platform diporting ke Laravel + Nuxt + Oracle sesuai syarat Disparekraf, lulus uji paritas, diuji coba di server 148, dan diserahkan ke dua repositori GitLab Disparekraf; revisi Dinas dan dua dataset baru."],
 ]
 REKAP_WIDTHS = [3.6, 12.0]
 
 CAPAIAN_HEADER = ["Keluaran November", "Wujud dan bukti", "Status"]
 CAPAIAN_ROWS = [
-    ["Portal pengganti (Laravel + Nuxt)", "Rencana kerja 10–19 selesai; 26 halaman, sinkron harian 11.00 WIB, log admin dengan retensi 180 hari", "Digabung 3 November"],
+    ["Porting backend ke Laravel 10", "8 modul fitur, aturan API seragam, log history, token per klien, Oracle untuk data aplikasi", "Selesai; diserahkan"],
+    ["Porting frontend ke Nuxt", "26 halaman di 9 layer; hanya mengonsumsi API Laravel", "Selesai; diserahkan"],
+    ["Data API untuk integrasi", "Pintu hanya-baca dari server Kominfo ke lake house; kontrak OpenAPI; cache dikosongkan setiap pembaruan", "Berjalan; status ok 2 Desember"],
     ["Uji paritas terhadap dashboard berjalan", "Halaman 111/0, interaksi 81/0, pengalihan 16/0, ekspor 13/1 (EK-P14 diterima)", "Selesai; Q9"],
-    ["Portal uji coba di server 148", "Backend, frontend, dan Oracle XE sendiri; deploy pertama dan ulang berhasil 16 November", "Berjalan; diperiksa 2 Desember"],
-    ["Layanan data (Data API)", "Skrip deploy dengan uji asap dan pembalikan; cache dikosongkan di akhir pembaruan harian", "Berjalan; status ok 2 Desember"],
-    ["Revisi Dinas November", "Kolom sumber data spesifik, HKI gabungan, sebaran pelaku ekraf, Jakpar AI", "Tayang 8 November"],
-    ["Dua dataset baru", "Fasilitasi HKI 2023–2026 (993 baris) dan sebaran pelaku ekraf EKRAF Hub (2.016 baris)", "Tayang; Q8"],
-    ["Perbaikan peta Spatial dan katalog", "Wilayah titik dari koordinat, koreksi empat lokasi, label dataset SDI kosong", "Tayang 8 November"],
-    ["Dokumen serah terima", "Diagram data, flowchart, kamus data, manual pengguna/admin/operasi, paket deploy, panduan GitLab", "Selesai 2 November"],
-    ["Susunan medallion", "silver_sdi 296 tampilan, 19 mart gold, katalog 644 entri, skrip hak akses dan peralihan dimensi", "Terbangun di server; belum digabung dan belum dibaca aplikasi"],
+    ["Unit test semua skenario", "328 tes backend, 148 tes frontend, 114 skenario ujung ke ujung", "Lulus pada serah terima"],
+    ["Dokumen serah terima", "Data diagram, flowchart, kamus data, manual pengguna/admin/operasi, dokumentasi 53 endpoint", "Selesai"],
+    ["Migrasi ke GitLab Disparekraf", "Dua repositori dengan pipeline CI yang disesuaikan untuk runner GitLab; paket deploy dan panduan", "Didorong ke GitLab"],
+    ["Portal uji coba di server 148", "Backend, frontend, dan Oracle XE sendiri; dipasang 16 November", "Berjalan; diperiksa 2 Desember"],
+    ["Revisi Dinas dan dataset baru", "Sumber data spesifik, HKI 2023–2026 (993 baris), sebaran pelaku ekraf (2.016 baris), Jakpar AI", "Tayang di kedua versi"],
+    ["Susunan medallion (pendukung)", "silver_sdi 296 tampilan, 19 mart gold, katalog 644 entri", "Terbangun di server; belum dibaca aplikasi"],
 ]
 CAPAIAN_WIDTHS = [4.2, 8.0, 3.4]
 
 KENDALA_HEADER = ["Kendala / risiko", "Dampak", "Tindakan dan mitigasi"]
 KENDALA_ROWS = [
-    ["Run penjadwal masih gagal pada beberapa hari", "Pembaruan gagal 23, 28, 30 November; pencadangan gagal 2, 16–18, 30 November", "Telusuri log run per kegagalan; tambahkan peringatan bila job gagal dua hari berturut-turut."],
+    ["Server Kominfo belum siap saat porting selesai", "Portal belum dapat dipakai di lingkungan tujuan", "Portal uji coba di server 148 untuk menghimpun masukan; paket deploy dan panduan diserahkan bersama kode."],
+    ["Lingkungan CI GitLab berbeda dengan lingkungan pengembangan", "Job dengan Oracle sempat kehabisan waktu dan gagal terdaftar di runner ber-IPv6", "Memakai image Oracle faststart dan pendaftaran listener IPv4; prasyarat runner ditulis di panduan CI GitLab."],
+    ["Run penjadwal lake house masih gagal pada beberapa hari", "Pembaruan gagal 23, 28, 30 November; pencadangan gagal 2, 16–18, 30 November", "Telusuri log per kegagalan; peringatan bila gagal dua hari berturut-turut."],
     ["Pemulihan cadangan belum diuji", "Keberhasilan pencadangan belum membuktikan data dapat dipulihkan", "Laksanakan uji pemulihan pada lingkungan uji dan catat hasilnya."],
-    ["Susunan medallion belum digabung", "Mart baru sudah ada di server tetapi aplikasi masih membaca mart lama; dua susunan perlu dijaga sementara", "Tinjau cabang, ikuti urutan runbook, ulangi uji paritas, lalu pensiunkan susunan lama."],
-    ["Sumber wisman belum seragam", "Mart berisi data sampai Agustus 2026, tampilan data bersih per bulan berhenti April 2026", "Rekap memakai sumber dashboard; selaraskan pada peralihan medallion."],
-    ["Riwayat karantina tidak tersimpan per tanggal", "Hanya run terakhir yang dapat dibaca", "Simpan riwayat per tanggal pada katalog medallion."],
-    ["Keandalan jawaban AI belum diuji terukur", "Penjaga kueri baru diperketat awal Desember; uji set pertanyaan belum dilakukan pada November", "Susun set pertanyaan uji dengan kueri langsung sebagai pembanding."],
+    ["Sumber wisman belum seragam", "Mart berisi data sampai Agustus 2026, tampilan per bulan berhenti April 2026", "Rekap memakai sumber dashboard; selaraskan pada peralihan medallion."],
+    ["Keandalan jawaban AI belum diuji terukur", "Jakpar AI baru diporting awal Desember", "Susun set pertanyaan uji dengan kueri langsung sebagai pembanding."],
 ]
 KENDALA_WIDTHS = [3.8, 5.0, 6.8]
 
 RENCANA_HEADER = ["Rencana Desember 2026", "Sasaran"]
 RENCANA_ROWS = [
-    ["Serah terima portal ke server Kominfo", "Dua repositori GitLab dan paket deploy diterima tim Disparekraf; uji penerimaan bersama Dinas."],
-    ["Penerapan susunan medallion", "Cabang ditinjau dan digabung; aplikasi membaca gold dan silver_sdi; paritas diulang; pemantauan 48 jam."],
-    ["Pembatasan hak akses akun aplikasi", "Skrip hak akses diterapkan setelah peralihan stabil; uji negatif lulus."],
-    ["Keandalan operasi", "Penyebab run gagal November ditutup; uji pemulihan cadangan dicatat."],
+    ["Pemasangan portal di server Kominfo", "Tim Disparekraf memasang dari GitLab dengan paket deploy; dump SQL terpasang di Oracle 19c."],
+    ["Pipeline CI di runner GitLab Disparekraf", "Seluruh job kedua repositori lulus di runner mereka."],
+    ["Uji penerimaan bersama Dinas", "Skenario uji penerimaan dijalankan; uji paritas diulang di server tujuan."],
+    ["Penerapan susunan medallion", "Cabang ditinjau dan digabung; Data API dan dashboard membaca gold dan silver_sdi; pemantauan 48 jam."],
+    ["Keandalan operasi lake house", "Penyebab run gagal November ditutup; uji pemulihan cadangan dicatat."],
     ["Uji terukur Jakpar AI", "Set pertanyaan uji dengan tingkat kecocokan yang dilaporkan."],
-    ["Penyelarasan sumber wisman", "Satu sumber dan satu periode untuk dashboard dan laporan."],
 ]
 RENCANA_WIDTHS = [7.8, 7.8]
 
@@ -626,12 +662,12 @@ LAMPIRAN_ROWS = [[str(i), m["jabatan"], m["filename"] + ".docx / .pdf"] for i, m
 LAMPIRAN_WIDTHS = [1.0, 8.0, 6.6]
 
 BUKTI_UTAMA = [
-    ("01-portal-beranda.jpg", "Beranda portal uji coba Laravel + Nuxt di server 148."),
-    ("03-portal-tenaga-kerja.jpg", "Dashboard tenaga kerja pada portal uji coba."),
-    ("04-sebaran-pelaku-dashboard.jpg", "Grafik sebaran pelaku ekraf DKI dari EKRAF Hub pada dashboard berjalan."),
-    ("06-hki-gabungan.jpg", "Dataset fasilitasi HKI 2023–2026 dengan sumber per baris."),
-    ("07-spatial.jpg", "Peta Spatial setelah perbaikan wilayah titik."),
-    ("08-jakpar-ai.jpg", "Asisten Jakpar AI."),
+    ("01-portal-beranda.jpg", "Beranda portal hasil porting (Laravel + Nuxt) di server uji 148."),
+    ("03-portal-tenaga-kerja.jpg", "Dashboard tenaga kerja pada portal hasil porting."),
+    ("11-portal-dataset.jpg", "Detail dataset pada portal hasil porting."),
+    ("10-portal-api-docs.jpg", "Dokumentasi API portal: 53 endpoint dengan aturan seragam."),
+    ("04-sebaran-pelaku-dashboard.jpg", "Revisi Dinas: grafik sebaran pelaku ekraf DKI dari EKRAF Hub."),
+    ("07-spatial.jpg", "Peta Spatial setelah aturan wilayah titik diseragamkan."),
     ("09-dagster-runs.jpg", "Riwayat run pembaruan lake house dan pencadangan akhir November."),
 ]
 
@@ -653,20 +689,25 @@ def build_utama():
 
     heading(doc, "I.  RINGKASAN EKSEKUTIF")
     para(doc, PENDAHULUAN_UMUM)
-    para(doc, "Selama enam bulan, pekerjaan bergerak dari fondasi data indikator dan dashboard percontohan, ke platform yang berjalan mandiri, lake house harian dengan gerbang mutu, dashboard statistik dan data induk, hingga portal pengganti yang angkanya terbukti sama dengan dashboard yang dipakai Dinas. Capaian yang belum diterapkan atau belum diuji dinyatakan terbuka agar tidak ditafsirkan melebihi buktinya.")
+    para(doc, "Selama enam bulan, pekerjaan bergerak dari fondasi data indikator dan dashboard percontohan, ke platform yang berjalan mandiri, lake house harian dengan gerbang mutu, dashboard statistik dan data induk, hingga porting seluruh platform ke susunan yang disyaratkan Disparekraf dan penyerahannya melalui GitLab. Capaian yang belum diterapkan atau belum diuji dinyatakan terbuka agar tidak ditafsirkan melebihi buktinya.")
 
     heading(doc, "II.  REKAPITULASI BULAN KE-1 SAMPAI KE-6")
     para(doc, "Ringkasan berikut disarikan dari pendahuluan laporan tiap bulan. Rincian per tenaga ahli, lengkap dengan bukti bulan bersangkutan, termuat pada laporan kumulatif yang dilampirkan.")
     data_table(doc, REKAP_HEADER, REKAP_ROWS, REKAP_WIDTHS)
 
-    heading(doc, "III.  CAPAIAN BULAN KE-6")
-    para(doc, "Capaian berikut ditelusuri dari perubahan repositori selama November dan diperiksa pada sistem yang berjalan tanggal 2 Desember 2026.")
+    heading(doc, "III.  CAPAIAN BULAN KE-6 — PORTING DAN MIGRASI")
+    para(doc, "Capaian berikut ditelusuri dari perubahan repositori selama November (ditambah penyesuaian akhir untuk GitLab pada 1 Desember) dan diperiksa pada sistem yang berjalan tanggal 2 Desember 2026.")
     data_table(doc, CAPAIAN_HEADER, CAPAIAN_ROWS, CAPAIAN_WIDTHS)
-    para(doc, "Sumber pekerjaan: riwayat Git 1–30 November 2026 (PR #37, #50–#56); plans/2026-10-21-portal-00-handoff.md; docs/paritas/laporan-2026-11-02.md; cabang feat/medallion-fase3 (24 commit, 25 November); riwayat run Dagster.", size=8.5, italic=True, color=GREY, align=WD_ALIGN_PARAGRAPH.LEFT)
+    para(doc, "Sumber pekerjaan: riwayat Git 1–30 November 2026 (PR #37, #50–#56) dan 1 Desember (PR #57–#65); plans/2026-10-21-portal-SPEC.md dan -00-handoff.md; docs/paritas/laporan-2026-11-02.md; riwayat run Dagster.", size=8.5, italic=True, color=GREY, align=WD_ALIGN_PARAGRAPH.LEFT)
+    for key, judul in [("syarat", "Pemenuhan syarat integrasi Disparekraf:"), ("kode", "Repositori GitLab yang diserahkan:"), ("paritas", "Uji paritas portal hasil porting terhadap dashboard yang berjalan:")]:
+        para(doc, judul, bold=True, size=10.5, align=WD_ALIGN_PARAGRAPH.LEFT)
+        spec = TABLES[key]
+        data_table(doc, spec[0], spec[1], spec[2])
+        para(doc, spec[3], size=8.5, italic=True, color=GREY, align=WD_ALIGN_PARAGRAPH.LEFT)
 
     heading(doc, "IV.  STRUKTUR DATA YANG DIBANGUN")
-    para(doc, "Lake house kini memuat dua susunan berdampingan: susunan lama yang dibaca aplikasi dan susunan medallion yang dibangun 25 November untuk menggantikannya. Inventaris berikut keadaan saat verifikasi.")
-    for key, judul in [("lake", None), ("gold", "Mart penyaji medallion:"), ("kmed", "Katalog lintas lapisan:"), ("dim", "Data induk dan dimensi pengganti:")]:
+    para(doc, "Portal hasil porting tidak menyimpan data pariwisata; seluruh angka tetap dibaca dari lake house melalui Data API. Lake house kini memuat susunan lama yang dibaca aplikasi dan susunan medallion yang dibangun 25 November untuk menggantikannya.")
+    for key, judul in [("lake", None), ("gold", "Mart penyaji medallion:"), ("dim", "Data induk dan dimensi pengganti:")]:
         if judul:
             para(doc, judul, bold=True, size=10.5, align=WD_ALIGN_PARAGRAPH.LEFT)
         spec = TABLES[key]
@@ -674,14 +715,14 @@ def build_utama():
         para(doc, spec[3], size=8.5, italic=True, color=GREY, align=WD_ALIGN_PARAGRAPH.LEFT)
 
     heading(doc, "V.  PENJAMINAN MUTU DATA")
-    para(doc, "Gerbang mutu harian, riwayat jumlah baris, karantina, catatan run penjadwal, dan uji paritas portal dapat dibaca kembali. Hasil gagal tetap dicatat; keberadaan catatan bukan bukti semua data sudah layak.")
-    for key in ("qual", "dagster", "paritas"):
+    para(doc, "Gerbang mutu harian, riwayat jumlah baris, karantina, dan catatan run penjadwal dapat dibaca kembali. Hasil gagal tetap dicatat; keberadaan catatan bukan bukti semua data sudah layak.")
+    for key in ("qual", "dagster"):
         spec = TABLES[key]
         data_table(doc, spec[0], spec[1], spec[2])
         para(doc, spec[3], size=8.5, italic=True, color=GREY, align=WD_ALIGN_PARAGRAPH.LEFT)
 
     heading(doc, "VI.  BUKTI PELAKSANAAN")
-    para(doc, "Tangkapan layar diambil pada 2 Desember 2026 dari sistem publik, portal uji coba, dan penjadwal internal.")
+    para(doc, "Tangkapan layar diambil pada 2 Desember 2026 dari portal hasil porting, sistem publik, dan penjadwal internal.")
     for filename, text in BUKTI_UTAMA:
         add_image(doc, os.path.join(ASSETS, filename), caption6(filename, gbr.label(text)))
 
@@ -690,7 +731,7 @@ def build_utama():
     spec = TABLES["wis"]
     data_table(doc, spec[0], spec[1], spec[2])
     para(doc, spec[3], size=8.5, italic=True, color=GREY, align=WD_ALIGN_PARAGRAPH.LEFT)
-    para(doc, "Kueri lengkap tersimpan dalam verifikasi-bulan6.json. Q1 = inventory; Q2 = gold_marts; Q3 = katalog_medallion; Q4–Q6 = quality_november, rowcount_history, quarantine; Q7 = dagster; Q8 = new_datasets_november; Q9 = parity; Q10 = indicators; Q11 = konform.", size=8.5, italic=True, color=GREY, align=WD_ALIGN_PARAGRAPH.LEFT)
+    para(doc, "Kueri dan sumber lengkap tersimpan dalam verifikasi-bulan6.json. Q1 = inventory; Q2 = gold_marts; Q3 = katalog_medallion; Q4–Q6 = quality_november, rowcount_history, quarantine; Q7 = dagster; Q8 = new_datasets_november; Q9 = parity; Q10 = indicators; Q11 = konform; Q12–Q13 = porting.", size=8.5, italic=True, color=GREY, align=WD_ALIGN_PARAGRAPH.LEFT)
 
     heading(doc, "VIII.  KENDALA, RISIKO, DAN MITIGASI")
     data_table(doc, KENDALA_HEADER, KENDALA_ROWS, KENDALA_WIDTHS)
@@ -700,7 +741,7 @@ def build_utama():
     data_table(doc, RENCANA_HEADER, RENCANA_ROWS, RENCANA_WIDTHS)
 
     heading(doc, "X.  PENUTUP")
-    para(doc, "Pekerjaan bulan keenam menuntaskan portal pengganti dengan angka yang terbukti sama, menyediakannya untuk dicoba, menjalankan revisi Dinas, dan membangun susunan medallion di server. Angka dalam laporan diperiksa pada 2 Desember 2026 dengan periode sumber yang dinyatakan. Serah terima ke server Kominfo, penerapan medallion, dan penutupan celah operasi menjadi agenda Desember.")
+    para(doc, "Pekerjaan bulan keenam menuntaskan porting platform data ke susunan yang disyaratkan Disparekraf — Laravel, Nuxt, Oracle, aturan API seragam, dan dokumen serah terima — membuktikan angkanya sama dengan dashboard yang berjalan, dan menyerahkan kodenya ke GitLab Disparekraf. Angka dalam laporan diperiksa pada 2 Desember 2026 dengan periode sumber yang dinyatakan. Pemasangan di server Kominfo, uji penerimaan, dan penerapan medallion menjadi agenda Desember.")
 
     heading(doc, "LAMPIRAN — LAPORAN PELAKSANAAN TUGAS TENAGA AHLI")
     para(doc, "Tujuh laporan tenaga ahli bulan ke-6 disertakan dalam direktori bulan-6, masing-masing memuat rekapitulasi bulan ke-1 s.d. ke-5 dan pelaksanaan November 2026, dalam format DOCX dan PDF.")

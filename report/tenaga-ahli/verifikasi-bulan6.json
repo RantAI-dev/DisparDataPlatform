@@ -4,14 +4,24 @@
   "endpoint": "ClickHouse 192.168.18.148 HTTP :18123; Dagster GraphQL 192.168.18.148:13030; Data API 192.168.18.148:13040; portal uji coba 192.168.18.148:13041",
   "access": "akun dispar; hanya SHOW/SELECT dan GET; tanpa perubahan produksi",
   "report_period": "November 2026 (1–30 November); laporan kumulatif bulan ke-1 s.d. ke-6",
-  "period_bounds_utc": ["2026-10-31 17:00:00", "2026-11-30 17:00:00"],
+  "period_bounds_utc": [
+    "2026-10-31 17:00:00",
+    "2026-11-30 17:00:00"
+  ],
   "inventory": {
     "snapshot": "2 Desember 2026 (00.33 WIB)",
     "sql": [
       "SHOW TABLES FROM lake",
       "SELECT database, engine, count() FROM system.tables WHERE database IN ('gold','serving','silver','silver_sdi','konform','_staging') GROUP BY 1,2"
     ],
-    "lake_breakdown": {"bronze_file": 70, "bronze_meta": 4, "bronze_meta_sec": 3, "bronze_sdi": 182, "bronze_sec": 46, "gold": 6},
+    "lake_breakdown": {
+      "bronze_file": 70,
+      "bronze_meta": 4,
+      "bronze_meta_sec": 3,
+      "bronze_sdi": 182,
+      "bronze_sec": 46,
+      "gold": 6
+    },
     "bronze_data_tables": 298,
     "bronze_meta_objects": 7,
     "silver_views": 320,
@@ -21,41 +31,90 @@
     "serving_operational_marts": 7,
     "serving_staging_baru": 7,
     "konform_objects": 18,
-    "comparison_bulan5": {"bronze_data_tables": 293, "silver_views": 298, "silver_tables": 4, "gold_marts": 0}
+    "comparison_bulan5": {
+      "bronze_data_tables": 293,
+      "silver_views": 298,
+      "silver_tables": 4,
+      "gold_marts": 0
+    }
   },
   "gold_marts": {
     "sql": "SELECT name, total_rows, metadata_modification_time FROM system.tables WHERE database='gold' ORDER BY name",
     "built": "2026-11-25 (dibangun oleh skrip medallion fase 0–3; aplikasi produksi belum membacanya karena cabang medallion belum digabung)",
     "results": {
-      "mart_akomodasi": 575, "mart_atlas_spasial": 616, "mart_event_mice": 549, "mart_gci_gpci_readiness": 64,
-      "mart_gmti": 9436, "mart_gmti_capaian": 15, "mart_gmti_kecamatan": 44, "mart_gmti_tipologi": 11,
-      "mart_hotel_scraped": 72, "mart_katalog_medallion": 644, "mart_kuliner": 8965, "mart_kunjungan_dtw": 1022,
-      "mart_pdrb_ekraf": 126, "mart_sertifikasi_sdm": 17, "mart_target_rpjmd": 11, "mart_tenaga_kerja": 103,
-      "mart_wisman": 960, "mart_wisman_pintu": 57, "mart_wisnus": 534
+      "mart_akomodasi": 575,
+      "mart_atlas_spasial": 616,
+      "mart_event_mice": 549,
+      "mart_gci_gpci_readiness": 64,
+      "mart_gmti": 9436,
+      "mart_gmti_capaian": 15,
+      "mart_gmti_kecamatan": 44,
+      "mart_gmti_tipologi": 11,
+      "mart_hotel_scraped": 72,
+      "mart_katalog_medallion": 644,
+      "mart_kuliner": 8965,
+      "mart_kunjungan_dtw": 1022,
+      "mart_pdrb_ekraf": 126,
+      "mart_sertifikasi_sdm": 17,
+      "mart_target_rpjmd": 11,
+      "mart_tenaga_kerja": 103,
+      "mart_wisman": 960,
+      "mart_wisman_pintu": 57,
+      "mart_wisnus": 534
     },
     "note": "mart_katalog_medallion: count() = 644; system.tables.total_rows menunjukkan 650 karena part belum digabung."
   },
   "katalog_medallion": {
     "sql": "SELECT layer, count(), sum(jumlah_baris) FROM gold.mart_katalog_medallion GROUP BY layer",
-    "results": {"bronze": 298, "silver_sdi": 296, "silver_core": 31, "gold": 19},
+    "results": {
+      "bronze": 298,
+      "silver_sdi": 296,
+      "silver_core": 31,
+      "gold": 19
+    },
     "domain": 11,
     "terakhir_update": "2026-11-25 04:54:34 UTC"
   },
   "serving_marts": {
     "sql": "SELECT name, total_rows FROM system.tables WHERE database='serving'",
-    "results": {"mart_wisman": 960, "mart_kunjungan_dtw": 35, "mart_gci_readiness": 28, "mart_event": 9, "mart_kuliner": 5, "mart_atlas": 4, "mart_hotel_scraped_booking": 0}
+    "results": {
+      "mart_wisman": 960,
+      "mart_kunjungan_dtw": 35,
+      "mart_gci_readiness": 28,
+      "mart_event": 9,
+      "mart_kuliner": 5,
+      "mart_atlas": 4,
+      "mart_hotel_scraped_booking": 0
+    }
   },
   "quality_november": {
     "sql": "SELECT toDate(dibuat_pada,'Asia/Jakarta') d, countIf(verdict='pass'), countIf(verdict='warn'), countIf(verdict='fail') FROM _silver_meta.quality WHERE dibuat_pada>=toDateTime('2026-10-31 17:00:00','UTC') AND dibuat_pada<toDateTime('2026-11-30 17:00:00','UTC') GROUP BY d ORDER BY d",
-    "last_full_day": {"date_wib": "2026-11-29", "pass": 440, "warn": 81, "fail": 97},
-    "cumulative": {"pass": 12144, "warn": 2351, "fail": 2795},
+    "last_full_day": {
+      "date_wib": "2026-11-29",
+      "pass": 440,
+      "warn": 81,
+      "fail": 97
+    },
+    "cumulative": {
+      "pass": 12144,
+      "warn": 2351,
+      "fail": 2795
+    },
     "days_with_records": 27,
-    "days_without_records": ["2026-11-23", "2026-11-28", "2026-11-30"],
+    "days_without_records": [
+      "2026-11-23",
+      "2026-11-28",
+      "2026-11-30"
+    ],
     "note": "2 dan 9 November memuat dua run (run ulang), sehingga angkanya kira-kira dua kali hari biasa."
   },
   "rowcount_history": {
     "sql": "SELECT count(), uniqExact(tabel), uniqExact(toDate(dibuat_pada,'Asia/Jakarta')), min(dibuat_pada), max(dibuat_pada) FROM _silver_meta.rowcount_history WHERE dibuat_pada>=toDateTime('2026-10-31 17:00:00','UTC') AND dibuat_pada<toDateTime('2026-11-30 17:00:00','UTC')",
-    "n": 8956, "tabel": 331, "hari": 27, "awal": "2026-11-01 02:45:34", "akhir": "2026-11-29 03:01:08"
+    "n": 8956,
+    "tabel": 331,
+    "hari": 27,
+    "awal": "2026-11-01 02:45:34",
+    "akhir": "2026-11-29 03:01:08"
   },
   "quarantine": {
     "sql": "SELECT toDate(dibuat_pada,'Asia/Jakarta') d, count(), uniqExact(tabel, alasan) FROM _silver_meta.karantina GROUP BY d",
@@ -66,48 +125,117 @@
   },
   "dagster": {
     "source": "POST http://192.168.18.148:13030/graphql runsOrError(limit:400); dihitung per tanggal mulai WIB, 1–30 November",
-    "refresh_lakehouse": {"SUCCESS": 29, "FAILURE": 3, "success_days": 27, "days_without_success": [23, 28, 30]},
-    "ops_backup_maintenance": {"SUCCESS": 25, "FAILURE": 5, "success_days": 25, "days_without_success": [2, 16, 17, 18, 30]}
+    "refresh_lakehouse": {
+      "SUCCESS": 29,
+      "FAILURE": 3,
+      "success_days": 27,
+      "days_without_success": [
+        23,
+        28,
+        30
+      ]
+    },
+    "ops_backup_maintenance": {
+      "SUCCESS": 25,
+      "FAILURE": 5,
+      "success_days": 25,
+      "days_without_success": [
+        2,
+        16,
+        17,
+        18,
+        30
+      ]
+    }
   },
   "new_datasets_november": {
     "sql": "SELECT count() FROM silver.<tabel>",
-    "results": {"fasilitasi_hki_ekraf_2023_2026": 993, "sebaran_pelaku_ekraf_jakarta": 2016},
-    "registry": {"sumber": 112, "abaikan": 26, "sql": "grep -c '^[[sumber]]' / '^[[abaikan]]' lakehouse/sources.toml (main, 2 Des)"}
+    "results": {
+      "fasilitasi_hki_ekraf_2023_2026": 993,
+      "sebaran_pelaku_ekraf_jakarta": 2016
+    },
+    "registry": {
+      "sumber": 112,
+      "abaikan": 26,
+      "sql": "grep -c '^[[sumber]]' / '^[[abaikan]]' lakehouse/sources.toml (main, 2 Des)"
+    }
   },
   "indicators": {
     "wisman_mart": {
       "sql": "SELECT tahun,count(),min(bulan_no),max(bulan_no),sum(jumlah),uniqExact(kode_negara) FROM serving.mart_wisman WHERE tahun>=2024 GROUP BY tahun",
-      "results": {"2024": 2526842, "2025": 2754220, "2026": 1910988},
+      "results": {
+        "2024": 2526842,
+        "2025": 2754220,
+        "2026": 1910988
+      },
       "periode_2026": "Januari–Agustus"
     },
     "wisman_silver_per_bulan": {
       "sql": "SELECT toYear(periode_data),max(periode_data),sum(jumlah_kunjungan) FROM silver.wisman_jakarta_per_bulan GROUP BY 1",
-      "2026_akhir": "2026-04-01", "2026_jumlah": 803500
+      "2026_akhir": "2026-04-01",
+      "2026_jumlah": 803500
     },
     "wisnus_kota": {
       "sql": "SELECT tahun,min(bulan),max(bulan),sum(jumlah_perjalanan) FROM silver.wisnus_perjalanan_per_kota_tujuan WHERE tahun>=2025 GROUP BY tahun",
-      "results": {"2025": 99396992, "2026": 42690440}, "periode_2026": "Januari–Mei"
+      "results": {
+        "2025": 99396992,
+        "2026": 42690440
+      },
+      "periode_2026": "Januari–Mei"
     },
     "destinasi": {
       "sql": "SELECT toYear(periode_data) th, jenis_wisatawan, max(periode_data), sum(jumlah_kunjungan) FROM silver.jumlah_kunjungan_wisatawan_ke_obyek_wisata_menurut_lokasi_di_provinsi_dki_jakarta WHERE th>=2025 GROUP BY 1,2",
-      "wisnus_2025": 29970834, "wisman_2025": 636235, "wisnus_2026": 23593918, "wisman_2026": 258692, "periode_2026": "Januari–September"
+      "wisnus_2025": 29970834,
+      "wisman_2025": 636235,
+      "wisnus_2026": 23593918,
+      "wisman_2026": 258692,
+      "periode_2026": "Januari–September"
     },
     "tenaga_kerja": {
       "sql": "SELECT tahun, jumlah_tenaga_kerja FROM silver.tenaga_kerja_ekraf_per_provinsi WHERE kode_wilayah='31' AND jenis_kelamin='Total' ORDER BY tahun DESC LIMIT 1",
-      "tahun": 2024, "jumlah": 1257285
+      "tahun": 2024,
+      "jumlah": 1257285
     }
   },
   "konform": {
     "sql": "SELECT name,total_rows FROM system.tables WHERE database='konform' AND engine='MergeTree'; SELECT count() FROM konform.tak_cocok",
-    "dim_wilayah": 863, "dim_wilayah_kunci": 1621, "dim_negara": 255, "dim_negara_kunci": 721, "dim_periode": 17675, "dim_pintu_masuk": 22, "dim_pintu_masuk_kunci": 32, "tak_cocok": 0,
-    "dim_v2_from_commit_9b37939": {"negara": 721, "wilayah": 1600, "pintu": 32, "periode": 16801, "cakupan": "100%"}
+    "dim_wilayah": 863,
+    "dim_wilayah_kunci": 1621,
+    "dim_negara": 255,
+    "dim_negara_kunci": 721,
+    "dim_periode": 17675,
+    "dim_pintu_masuk": 22,
+    "dim_pintu_masuk_kunci": 32,
+    "tak_cocok": 0,
+    "dim_v2_from_commit_9b37939": {
+      "negara": 721,
+      "wilayah": 1600,
+      "pintu": 32,
+      "periode": 16801,
+      "cakupan": "100%"
+    }
   },
   "parity": {
     "source": "port/service-data-statistik/docs/paritas/laporan-2026-11-02.md (run penuh 2 Nov 23.11 WIB terhadap https://dispar.rantai.dev)",
-    "halaman": {"lulus": 111, "gagal": 0, "dilewati": 1},
-    "interaksi": {"lulus": 81, "gagal": 0, "dilewati": 3},
-    "redirect": {"lulus": 16, "gagal": 0},
-    "ekspor": {"lulus": 13, "gagal": 1, "catatan": "EK-P14 diterima pemilik 3 Nov sebagai pengecualian urutan baris; isi identik setelah diurutkan"}
+    "halaman": {
+      "lulus": 111,
+      "gagal": 0,
+      "dilewati": 1
+    },
+    "interaksi": {
+      "lulus": 81,
+      "gagal": 0,
+      "dilewati": 3
+    },
+    "redirect": {
+      "lulus": 16,
+      "gagal": 0
+    },
+    "ekspor": {
+      "lulus": 13,
+      "gagal": 1,
+      "catatan": "EK-P14 diterima pemilik 3 Nov sebagai pengecualian urutan baris; isi identik setelah diurutkan"
+    }
   },
   "web": {
     "checked": "2 Desember 2026",
@@ -118,5 +246,49 @@
   "git": {
     "range": "git log --since=2026-11-01 --until=2026-12-01 (main): 27 commit non-merge, PR #37 dan #50–#56 digabung",
     "unmerged": "cabang lokal feat/medallion-fase0..fase3 (fase3 memuat semuanya): 24 commit 25 November, belum didorong ke origin dan belum digabung ke main"
+  },
+  "porting": {
+    "source": "plans/2026-10-21-portal-SPEC.md §1 (syarat Disparekraf); plans/2026-10-21-portal-00-handoff.md (status plan 01–19); port/README.md; port/service-data-statistik/docs/ci-gitlab.md",
+    "gitlab_repos": [
+      "kskpsi/service-data-statistik",
+      "kskpsi/front-end-data-statistik"
+    ],
+    "split_commit": "fdc9f15 (PR #57, 1 Des 2026): port/ dipecah menjadi dua folder sesuai repo GitLab klien; PR #58–#59 menyesuaikan CI ke runner GitLab (Oracle XE faststart, listener IPv4)",
+    "files": {
+      "sql": "git ls-files port/service-data-statistik port/front-end-data-statistik (2 Des)",
+      "total": 726,
+      "php_backend": 202,
+      "vue_ts_frontend": 207,
+      "baris_kode_php_vue_ts_mjs": 24757
+    },
+    "modul_backend": [
+      "Ai",
+      "Atlas",
+      "Beranda",
+      "Dashboard",
+      "Dataset",
+      "Gmti",
+      "Indikator",
+      "Sistem"
+    ],
+    "layer_frontend": [
+      "ai",
+      "atlas",
+      "beranda",
+      "dashboard",
+      "dataset",
+      "docs",
+      "gmti",
+      "indikator",
+      "shared"
+    ],
+    "tests_final": {
+      "source": "pesan commit 4e359f4 (1 Des 2026)",
+      "pest": 328,
+      "vitest": 148,
+      "e2e_lintas_repo": 114
+    },
+    "api_docs": "http://192.168.18.148:13041/docs menampilkan 53 endpoint (2 Des 2026)",
+    "plans": "plan 01–05 dan 10–19 selesai; plan 06 (deploy Data API) persiapan selesai 3 Nov, Data API berjalan di 148:13040"
   }
 }
