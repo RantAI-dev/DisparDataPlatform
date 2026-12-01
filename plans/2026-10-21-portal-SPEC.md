@@ -28,7 +28,9 @@ Bahan bukti (dibaca, bukan disalin ulang di sini):
 
 **Di luar cakupan:**
 
-- Fitur AI (`/ai`, `AiDock`, `/api/ai/*`, `features/ai/`, `lib/ai/`).
+- ~~Fitur AI (`/ai`, `AiDock`, `/api/ai/*`, `features/ai/`, `lib/ai/`).~~ **Pembaruan 1 Des 2026:**
+  Jakpar AI kini masuk cakupan dengan rancangan tersendiri di
+  `plans/2026-12-01-portal-jakpar-ai-SPEC.md` (agen di Data API, mode LLM `dataapi`/`mandiri`).
 - Lakehouse itu sendiri. Ingest, Silver, Gold, dan Dagster tidak dipindah.
 - Kode mati: `MapView.tsx`, `SouvenirMapView.tsx`, `CompassRose.tsx`.
 - `/api/admin/sync`. Rute ini sudah mati, karena penarikan SDI adalah tugas Dagster.

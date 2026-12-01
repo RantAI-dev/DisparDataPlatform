@@ -18,6 +18,11 @@ export function normalkan(alamat) {
   return query ? `${path}?${query}` : path;
 }
 
+/** Kunci peta rekaman: GET memakai kunci URL saja, metode lain diawali namanya ("POST /v1/ai/chat"). */
+export function kunciRekaman(metode, kunci) {
+  return metode && metode !== "GET" ? `${metode} ${kunci}` : kunci;
+}
+
 /** Nama berkas: path yang mudah dibaca + hash pendek kunci (supaya unik per query). */
 export function namaBerkas(kunci) {
   const path = kunci.split("?")[0].replace(/^\/+/, "").replace(/[^A-Za-z0-9_-]+/g, "_");

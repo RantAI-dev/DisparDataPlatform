@@ -6,8 +6,8 @@ test("GM-P01 /gmti", async ({ browser, page }, info) => {
   await bandingkanHalaman(browser, page, "/gmti", info, { tunggu: "#directory li" });
 });
 
-// Tinggi peta v2 dihitung dengan dock AI produksi masih ada (ruang sisa di bawah main). Dock dibuang
-// sebelum tangkapan, jadi tinggi dihitung ulang (event resize, sama dengan pendengar v2).
+// Tinggi peta dihitung dari ruang sisa di bawah main; dihitung ulang sebelum tangkapan (event resize,
+// sama dengan pendengar v2) supaya kedua sisi diukur dalam keadaan tenang.
 const hitungUlangTinggi = async (page: Page) => {
   await page.evaluate(() => window.dispatchEvent(new Event("resize")));
   await page.waitForTimeout(300);

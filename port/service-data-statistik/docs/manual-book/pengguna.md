@@ -2,7 +2,7 @@
 
 Portal data Dinas Pariwisata dan Ekonomi Kreatif Provinsi DKI Jakarta. Semua halaman bisa dibuka
 tanpa login. Menu utama di kanan atas: Dashboard Statistik, Katalog Data, SDI, GCI, GPCI, GMTI,
-Spatial, Hotel POC, dan API.
+Spatial, Hotel POC, API, dan Jakpar AI.
 
 > **Catatan tangkapan layar.** Gambar dibuat otomatis dengan `npm run tangkapan` (Playwright,
 > 1440 × 900) dari portal yang memakai **data uji** (rekaman `fixtures/data-api`). Angka di gambar
@@ -211,3 +211,22 @@ klik titik untuk melihat detailnya. Alamat lama `/atlas` dan `/gmti/map` diarahk
 ![Hotel scraped](gambar/scraped-hotels.png)
 
 Bukti konsep data hotel hasil crawling (berbahasa Inggris, sama dengan portal lama).
+
+## Jakpar AI `/ai`
+
+Asisten data yang menjawab pertanyaan dalam bahasa sehari-hari tentang data pariwisata dan ekonomi
+kreatif DKI, misalnya "Berapa kunjungan wisman ke Jakarta per tahun? Tampilkan grafiknya."
+
+- **Mode Tanya** menjawab satu pertanyaan; **mode BI** menyusun beberapa grafik sekaligus seperti
+  dashboard kecil. Pilih mode di bawah kotak pertanyaan, atau klik salah satu saran.
+- Selama menjawab, Jakpar AI menampilkan langkah kerjanya: dataset yang dicari, kueri yang
+  dijalankan, dan jumlah baris hasilnya. Klik satu langkah untuk melihat kueri dan tabel hasilnya.
+  Grafik bisa diunduh sebagai CSV, dan kuerinya bisa dilihat lewat tombol **Lihat SQL**.
+- Tombol berhenti menghentikan jawaban yang sedang berjalan; **Chat baru** memulai percakapan baru.
+- Tombol Jakpar AI di pojok kanan bawah halaman lain membuka percakapan yang sama dalam panel kecil.
+- Jawaban dibuat oleh model bahasa dan bisa keliru. Periksa angka penting di halaman dataset atau
+  dashboard terkait sebelum dipakai. Angka yang tidak ditemukan di hasil kueri ditandai sebagai
+  belum terverifikasi di bawah jawaban.
+- Percakapan hanya tersimpan di tab browser yang sedang dibuka dan hilang bila tab ditutup.
+- Jumlah pertanyaan dibatasi per perangkat (beberapa per menit dan per hari). Bila batas tercapai,
+  Jakpar AI menampilkan pesan untuk mencoba lagi nanti.

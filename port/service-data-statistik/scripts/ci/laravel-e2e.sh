@@ -15,8 +15,8 @@ for v in DB_CONNECTION DB_HOST DB_PORT DB_SERVICE_NAME DB_SERVER_VERSION DB_USER
   echo "$v=${!v}" >> .env
 done
 # e2e jauh melampaui 120 permintaan/menit dari satu klien.
-sed -i '/^PORTAL_BATAS_PER_MENIT=/d; /^DATA_API_TOKEN=/d' .env
-printf 'PORTAL_BATAS_PER_MENIT=100000\nDATA_API_TOKEN=token-fixture\n' >> .env
+sed -i '/^PORTAL_BATAS_PER_MENIT=/d; /^AI_BATAS_PER_MENIT=/d; /^AI_BATAS_PER_HARI=/d; /^DATA_API_TOKEN=/d' .env
+printf 'PORTAL_BATAS_PER_MENIT=100000\nAI_BATAS_PER_MENIT=100000\nAI_BATAS_PER_HARI=100000\nDATA_API_TOKEN=token-fixture\n' >> .env
 php artisan key:generate --force
 php artisan migrate:fresh --force
 php artisan db:seed --force --class='App\Shared\Auth\ServiceAccountSeeder'

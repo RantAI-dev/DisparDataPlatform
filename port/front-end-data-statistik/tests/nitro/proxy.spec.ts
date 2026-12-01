@@ -7,8 +7,31 @@ import { $fetch, fetch, setup } from "@nuxt/test-utils/e2e";
 
 const TOKEN = "token-frontend-rahasia-uji";
 const diterima: IncomingMessage[] = [];
+/** Body POST yang sampai ke Laravel palsu, berurutan. */
+const bodyDiterima: string[] = [];
+/** Dipanggil uji stream untuk melepas baris kedua NDJSON. */
+let lepasBarisKedua: () => void = () => {};
+/** Terisi saat koneksi Laravel ditutup sebelum respons selesai (klien proxy berhenti). */
+let laravelDiputus = false;
+
 const laravel = createServer((req, res) => {
   diterima.push(req);
+  if (req.method === "POST") {
+    // Laravel palsu untuk POST /api/v1/ai/chat: baris pertama langsung, baris kedua menunggu uji.
+    let isi = "";
+    req.setEncoding("utf8");
+    req.on("data", (c: string) => (isi += c));
+    req.on("end", () => {
+      bodyDiterima.push(isi);
+      res.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" });
+      res.write('{"type":"status","text":"Memulai"}\n');
+      res.on("close", () => (laravelDiputus = !res.writableFinished));
+      new Promise<void>((r) => (lepasBarisKedua = r)).then(() => {
+        if (!res.destroyed) res.end('{"type":"done","unverified":[],"steps":0,"ms":1}\n');
+      });
+    });
+    return;
+  }
   // Laravel "nakal": memantulkan Authorization di header. Proxy tidak boleh meneruskannya.
   res.writeHead(200, {
     "content-type": "application/json",
@@ -59,6 +82,89 @@ describe("proxy /_api", () => {
       const res = await fetch("/_api/katalog", { method });
       expect(res.status).toBe(405);
     }
+  });
+
+  it("POST hanya untuk ai/chat persis: rute lain dan metode lain di ai/chat tetap 405", async () => {
+    const sebelum = diterima.length;
+    for (const alamat of ["/_api/ai/status", "/_api/ai/chat/", "/_api/ai/chat/x", "/_api/ai%2Fchat", "/_api/AI/chat", "/_api/x/ai/chat"]) {
+      expect((await fetch(alamat, { method: "POST", body: "{}" })).status, alamat).toBe(405);
+    }
+    for (const method of ["PUT", "PATCH", "DELETE"]) {
+      expect((await fetch("/_api/ai/chat", { method, body: "{}" })).status).toBe(405);
+    }
+    expect(diterima.length).toBe(sebelum);
+  });
+
+  it("POST ai/chat: body + content-type + token diteruskan, NDJSON dialirkan per baris tanpa buffer", async () => {
+    const body = JSON.stringify({ mode: "ask", messages: [{ role: "user", content: "Berapa wisman 2025?" }], session: "atlas-uji" });
+    const res = await fetch("/_api/ai/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.7" },
+      body,
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/x-ndjson");
+    expect(res.headers.get("x-accel-buffering")).toBe("no");
+    const req = diterima.at(-1)!;
+    expect(req.method).toBe("POST");
+    expect(req.url).toBe("/api/v1/ai/chat");
+    expect(req.headers.authorization).toBe(`Bearer ${TOKEN}`);
+    expect(req.headers["content-type"]).toBe("application/json");
+    expect(String(req.headers["x-forwarded-for"])).toMatch(/^203\.0\.113\.7, /);
+    expect(bodyDiterima.at(-1)).toBe(body);
+
+    // Baris pertama harus sampai sementara Laravel masih menahan baris kedua.
+    const reader = res.body!.getReader();
+    const dec = new TextDecoder();
+    const pertama = await reader.read();
+    expect(dec.decode(pertama.value)).toBe('{"type":"status","text":"Memulai"}\n');
+    lepasBarisKedua();
+    let sisa = "";
+    for (let r = await reader.read(); !r.done; r = await reader.read()) sisa += dec.decode(r.value, { stream: true });
+    expect(sisa).toBe('{"type":"done","unverified":[],"steps":0,"ms":1}\n');
+  });
+
+  it("POST ai/chat: klien berhenti → koneksi ke Laravel ikut diputus", async () => {
+    laravelDiputus = false;
+    const ac = new AbortController();
+    const res = await fetch("/_api/ai/chat", { method: "POST", headers: { "content-type": "application/json" }, body: "{}", signal: ac.signal });
+    const reader = res.body!.getReader();
+    await reader.read();
+    ac.abort();
+    await expect.poll(() => laravelDiputus, { timeout: 5_000 }).toBe(true);
+    lepasBarisKedua();
+  });
+
+  it("POST ai/chat: body > 64 KB → 413 tanpa meneruskan, juga tanpa Content-Length (chunked)", async () => {
+    const sebelum = diterima.length;
+    const besar = "x".repeat(64 * 1024 + 1);
+    const res = await fetch("/_api/ai/chat", { method: "POST", headers: { "content-type": "application/json" }, body: besar });
+    expect(res.status).toBe(413);
+    expect((await res.json()).errors.code).toBe("PAYLOAD_TOO_LARGE");
+
+    const potongan = new TextEncoder().encode("y".repeat(16 * 1024));
+    let n = 0;
+    const aliran = new ReadableStream<Uint8Array>({
+      pull(c) {
+        if (n++ < 6) c.enqueue(potongan);
+        else c.close();
+      },
+    });
+    const chunked = await fetch("/_api/ai/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: aliran,
+      duplex: "half",
+    } as RequestInit);
+    expect(chunked.status).toBe(413);
+    expect(diterima.length).toBe(sebelum);
+
+    // Tepat 64 KB masih diterima.
+    const pas = await fetch("/_api/ai/chat", { method: "POST", headers: { "content-type": "application/json" }, body: "z".repeat(64 * 1024) });
+    expect(pas.status).toBe(200);
+    lepasBarisKedua();
+    await pas.text();
+    expect(bodyDiterima.at(-1)).toHaveLength(64 * 1024);
   });
 
   it("menolak sistem/* (404) tanpa meneruskan ke Laravel", async () => {

@@ -1,0 +1,8 @@
+{
+  "kunci": "/v1/ai/status",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"data\":{\"model\":\"deepseek-v4.1-flash\",\"configured\":true,\"mode\":\"dataapi\"},\"meta\":{\"generated_at\":\"2026-12-01T18:26:09+07:00\",\"source\":[],\"request_id\":\"rekam-fixture-ai-status\"}}"
+}

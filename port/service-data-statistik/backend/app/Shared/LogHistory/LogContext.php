@@ -17,6 +17,14 @@ final class LogContext
 
     public ?int $jumlahBaris = null;
 
+    /**
+     * Pengganti PARAM_RINGKAS untuk request yang parameternya ada di body (mis. POST ai/chat).
+     * Hanya angka dan kode; teks isi permintaan tidak pernah dimasukkan.
+     *
+     * @var array<string, scalar|null>|null
+     */
+    public ?array $ringkasan = null;
+
     public function requestId(): string
     {
         return $this->requestId ??= (string) Str::uuid();

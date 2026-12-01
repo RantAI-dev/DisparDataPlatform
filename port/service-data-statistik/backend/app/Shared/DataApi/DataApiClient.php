@@ -9,6 +9,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use JsonException;
+use SensitiveParameter;
 
 /**
  * Klien Data API untuk endpoint biasa (SPEC §4.4). Hanya `Sources/*` fitur yang boleh memakainya.
@@ -26,8 +27,9 @@ class DataApiClient
      * @param  array<string, scalar|array<scalar>|null>  $query
      * @param  int|null  $timeout  detik per percobaan; bawaan config dataapi.timeout
      * @param  int|null  $ulang  jumlah ulang untuk 5xx/timeout; bawaan config dataapi.retry
+     * @param  array<string, string>  $header  header tambahan; tidak pernah dicatat
      */
-    public function get(string $path, array $query = [], ?int $timeout = null, ?int $ulang = null): DataApiResponse
+    public function get(string $path, array $query = [], ?int $timeout = null, ?int $ulang = null, #[SensitiveParameter] array $header = []): DataApiResponse
     {
         $url = $this->url($path, $query);
         $ulang = max(0, $ulang ?? (int) config('dataapi.retry'));
@@ -35,7 +37,7 @@ class DataApiClient
 
         for ($percobaan = 0; ; $percobaan++) {
             try {
-                $res = $this->http()->timeout($timeout)->get($url);
+                $res = $this->http()->timeout($timeout)->withHeaders($header)->get($url);
             } catch (ConnectionException) {
                 if ($percobaan < $ulang) {
                     $this->jeda();
@@ -80,11 +82,16 @@ class DataApiClient
             ->acceptJson();
     }
 
-    public static function exceptionDari(Response $res): DataApiException
+    /**
+     * @param  bool  $teruskan  pesan Data API ikut diteruskan dan 403 tidak dipetakan ulang. Dipakai
+     *                          endpoint yang galatnya ditujukan ke pengguna (mis. /v1/ai/chat: 403
+     *                          AI_MANDIRI_DITOLAK, 429 KUOTA_AI_HABIS).
+     */
+    public static function exceptionDari(Response $res, bool $teruskan = false): DataApiException
     {
         // 401/403 dari Data API berarti token LAYANAN portal salah (konfigurasi server), bukan
         // token klien. Jangan diteruskan sebagai 401/403: Nuxt akan mengira tokennya yang salah.
-        if (in_array($res->status(), [401, 403], true)) {
+        if ($res->status() === 401 || ($res->status() === 403 && ! $teruskan)) {
             return new DataApiException('UPSTREAM_AUTH', 502, 'Portal tidak diizinkan mengakses sumber data. Periksa token Data API di server.');
         }
 
@@ -96,7 +103,9 @@ class DataApiClient
         $kode = is_object($err) && isset($err->code) ? (string) $err->code
             : ($res->status() === 404 ? 'NOT_FOUND' : 'UPSTREAM_UNAVAILABLE');
 
-        return new DataApiException($kode, $res->status(), null, is_object($err) ? ($err->detail ?? null) : null);
+        $pesan = $teruskan && is_object($err) && isset($err->message) && is_string($err->message) ? $err->message : null;
+
+        return new DataApiException($kode, $res->status(), $pesan, is_object($err) ? ($err->detail ?? null) : null);
     }
 
     private function jeda(): void

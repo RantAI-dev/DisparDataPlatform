@@ -16,15 +16,13 @@ export const AMBANG_PIKSEL = 0.02;
 export const PRODUKSI = process.env.PRODUKSI_URL ?? "https://dispar.rantai.dev";
 
 /**
- * Selalu di-mask (SPEC §7):
- * - header nav: item asisten AI v2 (dulu "Jekate", kini "Jakpar AI") sengaja tidak di-port (SPEC §5.4),
- *   sehingga posisi item nav lain bergeser; nav sendiri diuji plan 10. Dicatat sebagai "Nav AI".
- * - tile peta Leaflet dan iframe Google Maps: isi pihak ketiga, dimuat tak serempak.
+ * Selalu di-mask (SPEC §7): tile peta Leaflet dan iframe Google Maps (isi pihak ketiga, dimuat tak
+ * serempak). Header nav kini dibandingkan utuh: item "Jakpar AI" sudah di-port (SPEC Jakpar AI §6).
  * Cap waktu "data per …": tidak ada elemen seperti itu di rute v2 maupun portal (diperiksa plan
  * 17); tanggal yang tampil (snapshot GMTI, check-in hotel) berasal dari data yang sama, jadi ikut
  * dibandingkan.
  */
-const MASK_SELALU = ["header", ".leaflet-tile-pane", "iframe"];
+const MASK_SELALU = [".leaflet-tile-pane", "iframe"];
 
 /** Satu aturan injeksi baris: respons produksi pertama yang URL-nya memuat `produksi` → respons portal yang URL-nya memuat `portal`. */
 export type AturanBaris = {
@@ -58,19 +56,23 @@ export type OpsiParitas = {
   /** Aksi sebelum tangkapan (mis. menggulir, membuka panel, atau skenario interaksi). */
   siapkan?: (page: Page) => Promise<void>;
   /**
-   * Pengecualian paritas yang dipakai, dicatat di laporan (kode di `PENGECUALIAN`). "Nav AI",
-   * "Peta", "Layar pertama", dan "Baris produksi" ditambahkan otomatis dari opsi di atas.
+   * Pasang `page.route` sebelum halaman dibuka, di kedua sisi (`produksi` = tab dispar.rantai.dev),
+   * mis. mencegat endpoint Jakpar AI dengan rekaman yang sama supaya LLM tidak dipanggil.
+   */
+  rute?: (page: Page, produksi: boolean) => Promise<void>;
+  /**
+   * Pengecualian paritas yang dipakai, dicatat di laporan (kode di `PENGECUALIAN`). "Peta",
+   * "Layar pertama", dan "Baris produksi" ditambahkan otomatis dari opsi di atas.
    */
   pengecualian?: (keyof typeof PENGECUALIAN)[];
 };
 
 /**
  * Daftar pengecualian/penyesuaian paritas beserta alasan dan rujukannya; dicetak sebagai legenda di
- * laporan. Pengecualian SPEC hanya P1–P5 + Nav AI; sisanya penyesuaian cara banding yang sudah
+ * laporan. Pengecualian SPEC hanya P1–P5; sisanya penyesuaian cara banding yang sudah
  * diputuskan di plan sebelumnya, dicantumkan supaya terlihat di tiap baris laporan.
  */
 export const PENGECUALIAN = {
-  "Nav AI": "header di-mask: item asisten AI/Jakpar AI tidak di-port, posisi item lain bergeser (SPEC §5.4; nav diuji plan 10)",
   P1: "kicker golf: produksi menampilkan kunci literal `home.vol2_kicker` (SPEC §5.5)",
   P2: "tombol Verifikasi sumber + tautan /api/restaurants dan /api/refresh tidak di-port (SPEC §5.5)",
   P3: "isi /docs dari OpenAPI Laravel; hanya kerangka hero dibandingkan, 390 dilewati (SPEC §5.5)",
@@ -85,7 +87,7 @@ export const PENGECUALIAN = {
 
 /** Label pengecualian yang berlaku untuk opsi ini (otomatis + eksplisit). */
 function labelPengecualian(o: OpsiParitas): string[] {
-  const l: string[] = ["Nav AI"];
+  const l: string[] = [];
   if (o.mask?.some((m) => /\.leaflet-(container|overlay-pane|marker-pane|shadow-pane)/.test(m))) l.push("Peta");
   if (o.layar === "viewport") l.push("Layar pertama");
   if (o.samakanBaris) l.push("Baris produksi");
@@ -136,14 +138,6 @@ function rasioBeda(a: Buffer, b: Buffer): { rasio: number; diff?: Buffer } {
 }
 
 /**
- * Dock asisten AI v2 ("Jakpar AI", tombol `.ai-dock-btn` + panelnya) tidak di-port (SPEC §1), jadi
- * dibuang dari halaman produksi sebelum dibandingkan. Portal tidak punya elemen seperti itu.
- */
-async function buangDockAi(page: Page) {
-  await page.evaluate(() => document.querySelectorAll("[class*='ai-dock']").forEach((e) => e.remove()));
-}
-
-/**
  * Tunggu render selesai (SPEC §7.1):
  * - tile Leaflet `load`: semua `img.leaflet-tile` sudah `complete` (dimuat atau gagal);
  * - ECharts `finished`: instance ECharts tidak terjangkau dari luar bundel produksi (Next.js), jadi
@@ -180,8 +174,8 @@ export async function tungguRender(page: Page) {
 
 /** Buka halaman dan tunggu font, data, chart, dan peta tenang. */
 async function buka(page: Page, url: string, o: OpsiParitas, produksi: boolean) {
+  await o.rute?.(page, produksi);
   await page.goto(url, { waitUntil: "networkidle" });
-  if (produksi) await buangDockAi(page);
   if (o.tunggu) await page.locator(o.tunggu).first().waitFor({ timeout: 60_000 });
   await o.siapkan?.(page);
   await page.evaluate(() => document.fonts.ready);

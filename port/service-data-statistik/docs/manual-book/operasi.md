@@ -28,6 +28,9 @@ deploy (lihat [`deploy/README.md`](../../deploy/README.md)); untuk pengembangan 
 | `PORTAL_CACHE_MENIT` | TTL cache kelas P | 15 |
 | `PORTAL_JAM_SINKRON` | jam sinkron harian, WIB (`HH:MM`) | `11:00` |
 | `PORTAL_VERSI` | versi yang dilaporkan `sistem/kesehatan` | `dev` |
+| `AI_MODE` | `dataapi` (LLM dan kunci di Data API) atau `mandiri` (LLM milik sendiri) | `dataapi` |
+| `AI_LLM_URL`, `AI_LLM_MODEL`, `AI_LLM_KEY` | hanya mode `mandiri`: endpoint OpenAI-compatible dengan *tool calling*, model, dan kunci; satu kosong → Jakpar AI tampil "LLM belum dikonfigurasi". Rincian di [`deploy/README.md`](../../deploy/README.md) §Jakpar AI | — |
+| `AI_BATAS_PER_MENIT`, `AI_BATAS_PER_HARI` | batas pertanyaan Jakpar AI per IP | 6, 60 |
 | `LOG_HISTORY_AKTIF`, `LOG_HISTORY_RETENSI_HARI` | log history | `true`, 180 |
 
 ### Nuxt

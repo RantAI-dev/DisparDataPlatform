@@ -48,7 +48,7 @@ const DIREKTORI: OpsiParitas = {
   pengecualian: ["P2"],
 };
 
-/** /spatial seperti GM-P02: panel saja, tinggi peta dihitung ulang setelah dock AI dibuang. */
+/** /spatial seperti GM-P02: panel saja, tinggi peta dihitung ulang sebelum tangkapan. */
 const SPATIAL: OpsiParitas = { tunggu: "text=/[1-9][\\d.]* titik/", mask: [".leaflet-container"], layar: "viewport" };
 const spatial = (aksi: (strip: Locator, p: Page) => Promise<unknown>) => async (p: Page) => {
   await p.evaluate(() => window.dispatchEvent(new Event("resize")));

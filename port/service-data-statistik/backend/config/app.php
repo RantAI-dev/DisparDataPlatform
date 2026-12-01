@@ -1,5 +1,6 @@
 <?php
 
+use App\Features\Ai\AiServiceProvider;
 use App\Features\Atlas\AtlasServiceProvider;
 use App\Features\Beranda\BerandaServiceProvider;
 use App\Features\Dashboard\DashboardServiceProvider;
@@ -190,6 +191,7 @@ return [
         IndikatorServiceProvider::class,
         AtlasServiceProvider::class,
         GmtiServiceProvider::class,
+        AiServiceProvider::class,
     ])->toArray(),
 
     /*

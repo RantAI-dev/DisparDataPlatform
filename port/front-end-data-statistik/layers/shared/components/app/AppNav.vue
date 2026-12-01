@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Navigasi global (components/Nav.tsx platform-v2): Dashboard Statistik · Katalog Data · SDI · GCI ·
- * GPCI · GMTI · Spatial · Hotel POC · API. Item "AI" dihapus (SPEC §5.4).
+ * GPCI · GMTI · Spatial · Hotel POC · API · Jakpar AI.
  * Tema: dominan putih + aksen oranye (branding enjoy.jakarta.id).
  */
 const ORANGE = "#ed6b23";
@@ -16,6 +16,7 @@ const ITEMS = [
   { href: "/spatial", label: "Spatial" },
   { href: "/scraped-hotels", label: "Hotel POC" },
   { href: "/docs", label: "API" },
+  { href: "/ai", label: "Jakpar AI" },
 ];
 
 const route = useRoute();

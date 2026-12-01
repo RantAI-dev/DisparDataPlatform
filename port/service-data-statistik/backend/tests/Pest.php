@@ -93,14 +93,15 @@ function dataApiDariFixture(): ArrayObject
         $rekaman = [];
         foreach (glob(dirname(__DIR__, 2).'/fixtures/data-api/*.json') ?: [] as $berkas) {
             $r = json_decode(file_get_contents($berkas), true);
-            $rekaman[$r['kunci']] = $r;
+            // Rekaman selain GET (POST /v1/ai/chat) dikunci dengan metodenya, seperti kunci.mjs.
+            $rekaman[isset($r['metode']) ? $r['metode'].' '.$r['kunci'] : $r['kunci']] = $r;
         }
     }
     $dipanggil = new ArrayObject;
     Http::fake(function ($req) use ($rekaman, $dipanggil) {
         $kunci = kunciFixture($req->url());
         $dipanggil[] = $kunci;
-        $r = $rekaman[$kunci] ?? ['status' => 599, 'headers' => [], 'body' => '{"error":{"code":"FIXTURE_TIDAK_ADA","message":"'.$kunci.'"}}'];
+        $r = $rekaman[$req->method() === 'GET' ? $kunci : $req->method().' '.$kunci] ?? ['status' => 599, 'headers' => [], 'body' => '{"error":{"code":"FIXTURE_TIDAK_ADA","message":"'.$kunci.'"}}'];
 
         return Http::response($r['body'], $r['status'], $r['headers']);
     });

@@ -7,10 +7,13 @@
 //   DATA_API_URL=http://localhost:18080 DATA_API_TOKEN=… node tools/fixture-server/rekam.mjs [--bersihkan]
 //
 // --bersihkan menghapus rekaman yang URL-nya sudah tidak ada di daftar.
+//
+// Baris `POST <path> <body JSON>` merekam POST (mis. /v1/ai/chat). Respons NDJSON disimpan tanpa
+// baris `ping`. Hati-hati: /v1/ai/chat memanggil LLM sungguhan setiap kali direkam.
 import { readFileSync, writeFileSync, readdirSync, rmSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalkan, namaBerkas } from "./kunci.mjs";
+import { normalkan, namaBerkas, kunciRekaman } from "./kunci.mjs";
 
 const SINI = dirname(fileURLToPath(import.meta.url));
 const DIR = process.env.FIXTURE_DIR ?? join(SINI, "..", "..", "fixtures", "data-api");
@@ -33,22 +36,35 @@ mkdirSync(DIR, { recursive: true });
 const ditulis = new Set();
 let gagal = 0;
 
-for (const alamat of daftar) {
-  const kunci = normalkan(alamat);
-  const res = await fetch(BASIS + kunci, { headers: { Authorization: `Bearer ${TOKEN}`, Accept: "application/json" } });
+for (const baris of daftar) {
+  const pos = baris.match(/^POST\s+(\S+)\s+(.+)$/);
+  const metode = pos ? "POST" : "GET";
+  const kunci = normalkan(pos ? pos[1] : baris);
+  const res = await fetch(BASIS + kunci, {
+    method: metode,
+    headers: {
+      Authorization: `Bearer ${TOKEN}`,
+      Accept: "application/json",
+      ...(pos ? { "Content-Type": "application/json" } : {}),
+    },
+    body: pos ? pos[2] : undefined,
+  });
   // ignoreBOM: BOM ekspor CSV ikut terekam (res.text() membuangnya).
-  const body = new TextDecoder("utf-8", { ignoreBOM: true }).decode(await res.arrayBuffer());
+  let body = new TextDecoder("utf-8", { ignoreBOM: true }).decode(await res.arrayBuffer());
   if (res.status >= 500) {
     console.error(`GAGAL ${res.status} ${kunci}`);
     gagal++;
     continue;
   }
-  const berkas = namaBerkas(kunci);
+  if ((res.headers.get("content-type") ?? "").includes("ndjson")) {
+    body = body.split(/(?<=\n)/).filter((b) => b.trim() && JSON.parse(b).type !== "ping").join("");
+  }
+  const berkas = namaBerkas(kunciRekaman(metode, kunci));
   const headers = Object.fromEntries(HEADER.filter((h) => res.headers.has(h)).map((h) => [h, res.headers.get(h)]));
-  const rekaman = { kunci, status: res.status, headers, body };
+  const rekaman = { kunci, ...(pos ? { metode } : {}), status: res.status, headers, body };
   writeFileSync(join(DIR, berkas), JSON.stringify(rekaman, null, 2) + "\n");
   ditulis.add(berkas);
-  console.log(`${res.status} ${kunci} → ${berkas} (${body.length} B)`);
+  console.log(`${res.status} ${metode} ${kunci} → ${berkas} (${body.length} B)`);
 }
 
 if (process.argv.includes("--bersihkan")) {
