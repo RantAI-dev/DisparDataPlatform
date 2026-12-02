@@ -109,6 +109,7 @@ Kontrak Data API disalin ke `docs/api/data-api.openapi.yaml` lewat `scripts/sali
 | Flowchart | `docs/flowchart/` |
 | Skenario dan unit testing | `docs/skenario/`, `docs/unit-testing.md` |
 | Manual book (pengguna, admin, operasi) | `docs/manual-book/` |
+| Panduan singkat deploy (env dan langkah penting) | `deploy/PANDUAN-SINGKAT.md` |
 | Dokumentasi API | `docs/api/` (OpenAPI Laravel dan Data API); Swagger UI `/docs/api` hanya di `APP_ENV=local`; halaman `/docs` di frontend |
 | Spesifikasi desain (rujukan `SPEC §n` dan `SPEC Jakpar AI §n`) | `docs/spesifikasi.md` |
 | Keputusan arsitektur | `docs/adr/` |
