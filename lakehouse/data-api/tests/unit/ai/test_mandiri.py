@@ -18,7 +18,7 @@ from tests.conftest import TOKEN, hash_token
 from tests.kontrak import validasi
 from tests.palsu_ai import IP_PUBLIK, ChPalsuAi, LlmHttpPalsu, balasan_llm, ndjson, pasang_llm
 
-TOKEN_KOMINFO = "rahasia-kominfo"
+TOKEN_DISPAR = "rahasia-dispar-server"
 KUNCI_DINAS = "sk-kunci-milik-dinas-555"
 KUNCI_KITA = "sk-kunci-dataapi-111"
 TANYA = {"mode": "ask", "messages": [{"role": "user", "content": "Berapa wisman 2025?"}]}
@@ -28,9 +28,9 @@ HEADER = {"X-LLM-URL": "https://llm.dinas.go.id/v1/", "X-LLM-Model": "model-dina
 def konf(**env):
     return muat(
         {
-            "DATA_API_TOKENS": f"portal:{hash_token(TOKEN)},kominfo:{hash_token(TOKEN_KOMINFO)}",
+            "DATA_API_TOKENS": f"portal:{hash_token(TOKEN)},dispar-server:{hash_token(TOKEN_DISPAR)}",
             "LLM_KEY": KUNCI_KITA,
-            "AI_KLIEN_MANDIRI": "kominfo",
+            "AI_KLIEN_MANDIRI": "dispar-server",
             **env,
         }
     )
@@ -43,7 +43,7 @@ def llm(monkeypatch) -> LlmHttpPalsu:
     return palsu
 
 
-def klien(token=TOKEN_KOMINFO, **env) -> TestClient:
+def klien(token=TOKEN_DISPAR, **env) -> TestClient:
     ch = ChPalsuAi()
     return TestClient(buat_app(konf(**env), ch), headers={"Authorization": f"Bearer {token}"})
 
@@ -63,7 +63,7 @@ def test_tanpa_header_mode_dataapi():
 
 
 def test_tiga_header_mode_mandiri():
-    k = mandiri.konfigurasi_llm({h.lower(): v for h, v in HEADER.items()}, konf(), "kominfo")
+    k = mandiri.konfigurasi_llm({h.lower(): v for h, v in HEADER.items()}, konf(), "dispar-server")
     assert (k.url, k.model, k.kunci, k.mode) == ("https://llm.dinas.go.id/v1", "model-dinas", KUNCI_DINAS, "mandiri")
     assert KUNCI_DINAS not in repr(k)
 
@@ -79,7 +79,7 @@ def test_klien_tak_terdaftar_403(header):
 @pytest.mark.parametrize("header", [{"x-llm-key": "k"}, {"x-llm-url": "https://x", "x-llm-model": "m"}])
 def test_header_sebagian_400(header):
     with pytest.raises(LlmHeaderTidakLengkap):
-        mandiri.konfigurasi_llm(header, konf(), "kominfo")
+        mandiri.konfigurasi_llm(header, konf(), "dispar-server")
 
 
 # ---------- SSRF ----------
@@ -235,7 +235,7 @@ def test_serentak_berlaku_di_mandiri(llm):
     from data_api.features.ai import router
 
     with klien(AI_MAKS_SERENTAK="1") as c:
-        router._pembatas(c.app).masuk("kominfo", "dataapi")
+        router._pembatas(c.app).masuk("dispar-server", "dataapi")
         assert c.post("/v1/ai/chat", json=TANYA, headers=HEADER).json()["error"]["code"] == "AI_SIBUK"
 
 
@@ -266,4 +266,4 @@ def test_kunci_tidak_di_log_maupun_event(monkeypatch, caplog, capsys):
         assert KUNCI_DINAS not in teks
         assert "llm.dinas.go.id" not in teks  # header X-LLM-* tidak dicatat sama sekali
     # log akses tetap ada, hanya tanpa header
-    assert '"path": "/v1/ai/chat"' in keluar.out and '"klien": "kominfo"' in keluar.out
+    assert '"path": "/v1/ai/chat"' in keluar.out and '"klien": "dispar-server"' in keluar.out

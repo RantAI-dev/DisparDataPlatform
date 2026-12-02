@@ -85,7 +85,7 @@ Prinsip yang tidak boleh dilanggar:
 4. **Data API milik repo ini** (`lakehouse/data-api/`), bukan milik portal. Portal hanya
    memegang salinan OpenAPI-nya untuk uji kontrak.
 5. **Server Kominfo tidak menjangkau LAN kita.** Data API dipublikasikan lewat Cloudflare
-   Tunnel dengan hostname baru **[K-2] `data-api.rantai.dev`**, ditambah token layanan.
+   Tunnel dengan hostname **[K-2] `dispar-api.epemdi.ai.id`**, ditambah token layanan.
    ClickHouse tidak pernah dibuka ke internet.
 
 ---
