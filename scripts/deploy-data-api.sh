@@ -204,7 +204,9 @@ spec = {
     "HostConfig": {
         "PortBindings": {"8080/tcp": [{"HostPort": "13040"}]},
         "RestartPolicy": {"Name": "unless-stopped"},
-        "Memory": 512 * 1024 * 1024,
+        # Indikator GCI/GPCI memuat seluruh baris dataset besar (s.d. ~97 ribu baris) ke memori; dengan
+        # 512 MB beberapa permintaan bersamaan membuat proses dimatikan diam-diam (restart tanpa log).
+        "Memory": 1536 * 1024 * 1024,
         "LogConfig": {"Type": "json-file", "Config": {"max-size": "20m", "max-file": "3"}},
     },
     "NetworkingConfig": {"EndpointsConfig": {"dispar-lakehouse_lakenet": {"Aliases": [NAMA]}}},
