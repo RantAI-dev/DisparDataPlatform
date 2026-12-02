@@ -23,7 +23,7 @@ Nilai default SPEC dipakai kecuali disebut lain. Pemilik boleh membatalkan tiap 
 | K | Keputusan | Alasan singkat |
 |---|---|---|
 | K-1 | Data API v1 meniru query dan logika Next.js persis, dari tabel yang sama | angka portal identik dengan yang tayang; pindah ke Gold/konform adalah batch 3 |
-| K-2 | Data API publik di `data-api.rantai.dev` lewat Cloudflare Tunnel + token layanan | server Kominfo tidak menjangkau LAN kita; ClickHouse tidak dibuka ke internet |
+| K-2 | Data API publik di `dispar-api.epemdi.ai.id` lewat Cloudflare Tunnel + token layanan | server Kominfo tidak menjangkau LAN kita; ClickHouse tidak dibuka ke internet |
 | K-3 | Data API memakai Python FastAPI di `lakehouse/data-api/` | lakehouse sudah Python; pemelihara sama |
 | K-4 | Dokumentasi API Laravel dengan `dedoc/scramble` 0.13.52 (disematkan) | dihasilkan dari kode, tidak bisa basi; versi ini masih mendukung Laravel 10 |
 | K-5 | Tanpa login pengguna dan tanpa UI admin; akun layanan `frontend`/`admin` + token Sanctum | CMS Disparekraf terpusat di `/cms/internal` |

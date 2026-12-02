@@ -240,7 +240,7 @@ Disesuaikan dengan generator `scripts/dokumen/bangun.py`:
 | J-5 | Mode BI ikut di-port | hanya mode Tanya |
 | J-6 | Agen ada di dua tempat (v2 dan Data API) | follow-up: v2 memanggil agen Data API agar satu sumber |
 | J-7 | Mode dipilih lewat `.env` Laravel | halaman pengaturan admin di portal |
-| J-8 | Mode `mandiri` hanya untuk klien di `AI_KLIEN_MANDIRI` (awal: `kominfo`) | semua klien token |
+| J-8 | Mode `mandiri` hanya untuk klien di `AI_KLIEN_MANDIRI` (awal: `dispar-server`) | semua klien token |
 
 ## 10. Urutan kerja dan jalur rilis
 

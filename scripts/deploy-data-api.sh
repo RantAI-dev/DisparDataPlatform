@@ -14,7 +14,7 @@
 #
 # Pakai:
 #   scripts/deploy-data-api.sh --cek
-#   DATA_API_TOKENS='kominfo:<sha256>,dagster:<sha256>' scripts/deploy-data-api.sh   # deploy pertama
+#   DATA_API_TOKENS='portal:<sha256>,dagster:<sha256>,dispar-server:<sha256>' scripts/deploy-data-api.sh  # deploy pertama / ganti daftar token
 #   scripts/deploy-data-api.sh                                                        # update
 # Token mentah tidak pernah lewat skrip ini: hanya hash sha256 (lihat plan 06, "Token").
 #

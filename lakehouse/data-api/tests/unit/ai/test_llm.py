@@ -42,9 +42,9 @@ def urutan(*respons):
 
 
 def test_konfigurasi_env_bawaan_dan_repr_tanpa_kunci():
-    k = muat({"DATA_API_TOKENS": "a:" + "0" * 64, "LLM_KEY": KUNCI, "AI_KLIEN_MANDIRI": " kominfo, ,lain "})
+    k = muat({"DATA_API_TOKENS": "a:" + "0" * 64, "LLM_KEY": KUNCI, "AI_KLIEN_MANDIRI": " dispar-server, ,lain "})
     assert (k.llm_url, k.llm_model) == ("https://opencode.ai/inference/go/openai/v1", "deepseek-v4.1-flash")
-    assert (k.ai_maks_serentak, k.ai_maks_harian, k.ai_klien_mandiri) == (4, 300, frozenset({"kominfo", "lain"}))
+    assert (k.ai_maks_serentak, k.ai_maks_harian, k.ai_klien_mandiri) == (4, 300, frozenset({"dispar-server", "lain"}))
     assert k.llm_key == KUNCI
     assert KUNCI not in repr(k) and KUNCI not in str(k)
     kosong = muat({"DATA_API_TOKENS": "a:" + "0" * 64, "LLM_URL": "https://x.id/v1/"})

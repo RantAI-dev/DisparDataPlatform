@@ -15,7 +15,7 @@ Portal terdiri atas dua repo: backend (repo ini) dan frontend (`front-end-data-s
 | `backend.env.example`, `frontend.env.example` | env berisi placeholder saja; salinan terisi tidak pernah di-commit |
 
 ```
-Browser → (reverse proxy/LB klien) → frontend :3000 → backend :8080 → Data API (data-api.rantai.dev)
+Browser → (reverse proxy/LB klien) → frontend :3000 → backend :8080 → Data API (dispar-api.epemdi.ai.id)
                                                                      └→ Oracle 19c (server klien)
 ```
 
@@ -25,7 +25,7 @@ Browser → (reverse proxy/LB klien) → frontend :3000 → backend :8080 → Da
   `grant create session, create table, create sequence, create trigger to <user>;` dan kuota di
   tablespace-nya (`alter user <user> quota unlimited on <tablespace>;`). Tabel milik app saja
   (SPEC §6): log, snapshot, token, cache.
-- **Egress server** ke `https://data-api.rantai.dev` (port 443). Token layanan Data API
+- **Egress server** ke `https://dispar-api.epemdi.ai.id` (port 443). Token layanan Data API
   diserahkan langsung oleh pemilik, tidak pernah lewat repo.
 - **Egress browser pengunjung** ke `services.arcgisonline.com` untuk peta dasar. Bila diblokir,
   peta otomatis memakai tile OpenStreetMap (K-9, `useBasemap.ts`).

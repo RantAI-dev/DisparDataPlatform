@@ -14,8 +14,8 @@ info:
     `x-kelas`: T = tetap (snapshot), P = berparameter (cache TTL), S = aliran. `x-sumber`: tabel ClickHouse yang
     dibaca. `x-catatan`: keputusan dan penyimpangan dari usulan inventaris.'
 servers:
-- url: https://data-api.rantai.dev
-  description: Produksi (hostname K-2; aktif setelah plan 06)
+- url: https://dispar-api.epemdi.ai.id
+  description: Produksi (hostname K-2)
 - url: http://localhost:8000
   description: Lokal
 security:
