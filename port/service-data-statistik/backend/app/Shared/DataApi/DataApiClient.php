@@ -38,13 +38,13 @@ class DataApiClient
         for ($percobaan = 0; ; $percobaan++) {
             try {
                 $res = $this->http()->timeout($timeout)->withHeaders($header)->get($url);
-            } catch (ConnectionException) {
+            } catch (ConnectionException $e) {
                 if ($percobaan < $ulang) {
                     $this->jeda();
 
                     continue;
                 }
-                throw DataApiException::tidakTersedia();
+                throw DataApiException::tidakTersedia(self::jalur($path), $e->getMessage());
             }
             if ($res->serverError() && $percobaan < $ulang) {
                 $this->jeda();
@@ -55,13 +55,13 @@ class DataApiClient
         }
 
         if (! $res->successful()) {
-            throw self::exceptionDari($res);
+            throw self::exceptionDari($res, jalurHulu: $path);
         }
 
         try {
             return DataApiResponse::dariBody($res->body());
         } catch (JsonException) {
-            throw new DataApiException('UPSTREAM_UNAVAILABLE', 502, 'Sumber data mengirim respons yang tidak valid.');
+            throw new DataApiException('UPSTREAM_UNAVAILABLE', 502, 'Sumber data mengirim respons yang tidak valid.', jalurHulu: self::jalur($path), statusHulu: $res->status());
         }
     }
 
@@ -87,12 +87,13 @@ class DataApiClient
      *                          endpoint yang galatnya ditujukan ke pengguna (mis. /v1/ai/chat: 403
      *                          AI_MANDIRI_DITOLAK, 429 KUOTA_AI_HABIS).
      */
-    public static function exceptionDari(Response $res, bool $teruskan = false): DataApiException
+    public static function exceptionDari(Response $res, bool $teruskan = false, ?string $jalurHulu = null): DataApiException
     {
+        $jalurHulu = $jalurHulu === null ? null : self::jalur($jalurHulu);
         // 401/403 dari Data API berarti token LAYANAN portal salah (konfigurasi server), bukan
         // token klien. Jangan diteruskan sebagai 401/403: Nuxt akan mengira tokennya yang salah.
         if ($res->status() === 401 || ($res->status() === 403 && ! $teruskan)) {
-            return new DataApiException('UPSTREAM_AUTH', 502, 'Portal tidak diizinkan mengakses sumber data. Periksa token Data API di server.');
+            return new DataApiException('UPSTREAM_AUTH', 502, 'Portal tidak diizinkan mengakses sumber data. Periksa token Data API di server.', jalurHulu: $jalurHulu, statusHulu: $res->status());
         }
 
         try {
@@ -105,7 +106,13 @@ class DataApiClient
 
         $pesan = $teruskan && is_object($err) && isset($err->message) && is_string($err->message) ? $err->message : null;
 
-        return new DataApiException($kode, $res->status(), $pesan, is_object($err) ? ($err->detail ?? null) : null);
+        return new DataApiException($kode, $res->status(), $pesan, is_object($err) ? ($err->detail ?? null) : null, $jalurHulu, $res->status());
+    }
+
+    /** Jalur Data API untuk log: diawali `/`, tanpa query (bisa memuat kata cari pengguna). */
+    private static function jalur(string $path): string
+    {
+        return '/'.ltrim((string) strtok($path, '?'), '/');
     }
 
     private function jeda(): void

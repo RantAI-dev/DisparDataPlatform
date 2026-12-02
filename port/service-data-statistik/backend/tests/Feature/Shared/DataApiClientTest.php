@@ -81,3 +81,20 @@ it('membuat request id baru bila tidak ada atau formatnya tidak aman', function 
     expect($tanpa)->toMatch('/^[0-9a-f-]{36}$/')
         ->and($aneh)->toMatch('/^[0-9a-f-]{36}$/');
 });
+
+it('mencatat jalur hulu, status, dan sebab di konteks log galat Data API', function () {
+    // Log galat tanpa konteks tidak bisa membedakan 502 edge, timeout, dan galat query (uji serah terima N3).
+    Http::fake(['data-api.test/*' => Http::response('error code: 502', 502)]);
+    config(['dataapi.retry' => 0]);
+
+    expect(fn () => app(DataApiClient::class)->get('/v1/indikator/CE1', ['cari' => 'rahasia']))
+        ->toThrow(fn (DataApiException $e) => expect($e->context())
+            ->toBe(['kode' => 'UPSTREAM_UNAVAILABLE', 'status_hulu' => 502, 'jalur_hulu' => '/v1/indikator/CE1']));
+
+    Http::fake(fn () => throw new ConnectionException('cURL error 28: Operation timed out'));
+    expect(fn () => app(DataApiClient::class)->get('/v1/katalog'))
+        ->toThrow(fn (DataApiException $e) => expect($e->context())->toBe([
+            'kode' => 'UPSTREAM_UNAVAILABLE', 'status_hulu' => null, 'jalur_hulu' => '/v1/katalog',
+            'sebab' => 'cURL error 28: Operation timed out',
+        ]));
+});

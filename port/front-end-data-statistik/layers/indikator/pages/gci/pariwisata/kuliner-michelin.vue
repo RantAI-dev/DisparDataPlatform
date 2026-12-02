@@ -1,7 +1,9 @@
 <script setup lang="ts">
 /** /gci/pariwisata/kuliner-michelin (app/gci/pariwisata/kuliner-michelin/page.tsx); unit/warna kartu dari v2. */
 const { kulinerMichelin } = useIndikator();
-const { data } = await useAsyncData("pariwisata-kuliner", () => kulinerMichelin());
+const { data, error } = await useAsyncData("pariwisata-kuliner", () => kulinerMichelin());
+// Data API gagal dan snapshot belum ada: halaman galat 503, bukan halaman kosong tanpa pesan.
+if (error.value) throw createError({ statusCode: 503, statusMessage: "Service Unavailable", fatal: true });
 type Titik = { label: string; value: number };
 const kartu = computed(() => (data.value?.kartu ?? []).map((k) => ({ ...k, titik: (k.data.data ?? []) as Titik[] })));
 </script>

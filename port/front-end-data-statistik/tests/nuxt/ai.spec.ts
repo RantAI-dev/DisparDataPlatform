@@ -129,7 +129,7 @@ describe("AI-F06 useAi", () => {
     expect(ai.messages.value[5]!.content).toBe("Maaf, terjadi kesalahan: LLM belum dikonfigurasi di server.");
   });
 
-  it("stop membatalkan aliran: _Dihentikan._, bukan galat", async () => {
+  it("stop membatalkan aliran: *Dihentikan.*, bukan galat", async () => {
     const ai = await pasangUseAi();
     jawab = ndjson(['{"type":"status","text":"Mikir"}\n'], { tahan: true });
     const jalan = ai.send("a");
@@ -137,7 +137,7 @@ describe("AI-F06 useAi", () => {
     expect(ai.busy.value).toBe(true);
     ai.stop();
     await jalan;
-    expect(ai.messages.value[1]).toMatchObject({ content: "_Dihentikan._", failed: false, streaming: false });
+    expect(ai.messages.value[1]).toMatchObject({ content: "*Dihentikan.*", failed: false, streaming: false });
     expect(ai.error.value).toBeNull();
     expect(ai.busy.value).toBe(false);
   });

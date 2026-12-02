@@ -60,7 +60,9 @@ test("AI-E02 tombol berhenti menghentikan aliran", async ({ page }) => {
   await tanya(page, "Wisman per tahun");
   await expect(page.locator(".step-row").first()).toBeVisible();
   await page.getByRole("button", { name: "Hentikan" }).click();
-  await expect(page.locator(".msg-bot .prose").first()).toHaveText("_Dihentikan._");
+  // Tampil miring, bukan garis bawah mentah.
+  await expect(page.locator(".msg-bot .prose").first()).toHaveText("Dihentikan.");
+  await expect(page.locator(".msg-bot .prose em")).toHaveText("Dihentikan.");
   await expect(page.locator(".err-banner")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Kirim" })).toBeVisible();
 });
