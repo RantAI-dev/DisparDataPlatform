@@ -23,6 +23,11 @@ oleh middleware `RejectPatch`), juga tidak ada PUT/DELETE. `POST` hanya untuk ak
 `admin` untuk `sistem/*`; `sistem/kesehatan` publik. Token dibuat `php artisan portal:token`.
 Tanpa token → 401, ability salah → 403. Rincian: [../flowchart/autentikasi.md](../flowchart/autentikasi.md).
 
+**Akses.** API ini tidak dibuka untuk umum: pemakainya Nuxt (token `frontend`) dan operator (token
+`admin`), dan port backend hanya terikat ke `127.0.0.1` (`deploy/README.md`). Bila Dinas memberi
+akses ke pihak lain, operator membuat token baca per pemakai (`php artisan portal:token <nama> read`)
+dan membuka `/api/` lewat reverse proxy; halaman `/docs` menyebut hal ini kepada pembacanya.
+
 **Parameter berulang** ditulis `f[]=a&f[]=b` (PHP menelan `f=` berulang). Laravel meneruskannya ke
 Data API sebagai `f=a&f=b`. Parameter di luar kontrak (nilai di luar daftar, `size` terlalu besar,
 format tanggal salah) → 422 tanpa memanggil Data API.
