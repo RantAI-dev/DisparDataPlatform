@@ -40,14 +40,16 @@ services:
 
   backend:
     build: ./backend
-    image: dispar-portal-php:dev
+    image: ${PORTAL_PHP_DEV_IMAGE:-dispar-portal-php:dev}
     environment:
       DATA_API_URL: ${DATA_API_URL:-http://fixture-server:8080}
       DATA_API_TOKEN: ${DATA_API_TOKEN:-token-fixture}
       # Dev: Nuxt dan nginx berada di subnet Docker; produksi memakai alamat server Nuxt.
       PORTAL_PROXY_TEPERCAYA: ${PORTAL_PROXY_TEPERCAYA:-172.16.0.0/12}
-      # e2e memanggil jauh di atas 120/menit dari satu klien; naikkan lewat env saat menjalankannya.
+      # e2e memanggil jauh di atas batas ini dari satu klien; naikkan lewat env saat menjalankannya.
       PORTAL_BATAS_PER_MENIT: ${PORTAL_BATAS_PER_MENIT:-120}
+      AI_BATAS_PER_MENIT: ${AI_BATAS_PER_MENIT:-6}
+      AI_BATAS_PER_HARI: ${AI_BATAS_PER_HARI:-60}
       DB_CONNECTION: oracle
       DB_HOST: oracle
       DB_PORT: 1521

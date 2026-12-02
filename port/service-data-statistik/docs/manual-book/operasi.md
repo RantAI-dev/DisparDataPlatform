@@ -1,8 +1,8 @@
 # Panduan operasi
 
-Untuk tim yang menjalankan portal di server. Paket deploy (compose, nginx, php-fpm, langkah pindah
-GitLab) ada di [`deploy/README.md`](../../deploy/README.md); halaman ini membahas konfigurasi dan
-pemulihan.
+Untuk tim yang menjalankan portal di server. Paket deploy (compose, nginx, php-fpm) ada di
+[`deploy/README.md`](../../deploy/README.md), langkah pindah GitLab di
+[`docs/ci-gitlab.md`](../ci-gitlab.md); halaman ini membahas konfigurasi dan pemulihan.
 
 ## Env
 
@@ -21,7 +21,7 @@ deploy (lihat [`deploy/README.md`](../../deploy/README.md)); untuk pengembangan 
 | `DATA_API_TIMEOUT_LAMBAT` | atlas, gmti/spasial/hotel-scraped, indikator (satu percobaan) | 60 |
 | `DATA_API_TIMEOUT_STREAM` | ekspor | 300 |
 | `DATA_API_TIMEOUT_KESEHATAN` | cek kesehatan | 3 |
-| `PORTAL_PROXY_TEPERCAYA` | IP/CIDR dipisah koma: server Nuxt **dan** semua reverse proxy/LB di depannya; dengan compose, subnet network compose. Tanpa ini `LOG_HISTORY.IP` berisi IP proxy, bukan pengunjung | `127.0.0.1` |
+| `PORTAL_PROXY_TEPERCAYA` | IP/CIDR dipisah koma: server Nuxt **dan** semua reverse proxy/LB di depannya; dengan compose, subnet network compose. Tanpa ini `LOG_HISTORY.IP` berisi IP proxy, bukan pengunjung. Reverse proxy wajib mengisi `X-Forwarded-For`, kalau tidak IP bisa dipalsukan (`deploy/README.md` §IP asli) | `127.0.0.1` |
 | `PORTAL_BATAS_PER_MENIT` | batas laju per klien + IP | 120 |
 | `PORTAL_SNAPSHOT_BASI_JAM` | snapshot lebih tua dari ini dianggap basi dan disegarkan saat dibaca | 36 |
 | `PORTAL_SEGARKAN_JEDA_MENIT` | jeda antar-percobaan penyegaran snapshot basi per kunci | 5 |
@@ -71,8 +71,8 @@ Portal dirancang tetap tampil sebagian:
 | Kelas endpoint | Contoh | Perilaku saat Data API mati |
 |---|---|---|
 | T (tetap) | beranda, katalog, dashboard utama, indikator, atlas, gmti ringkasan, spasial | dilayani dari **snapshot** terakhir. Snapshot ≤ 36 jam dikirim seperti biasa. Snapshot basi dicoba disegarkan oleh satu request per 5 menit per kunci; bila gagal, snapshot lama dikirim dengan `meta.stale = true`, dan request lain selama jeda langsung mendapat snapshot lama tanpa menunggu timeout |
-| P (berparameter) | baris dataset, filter dashboard, daftar tempat GMTI | dilayani dari cache selama TTL (15 menit), lalu **503** `UPSTREAM_UNAVAILABLE` |
-| S (aliran) | ekspor CSV/XLSX | langsung **503** |
+| P (berparameter) | baris dataset, filter dashboard, daftar tempat GMTI | dilayani dari cache selama TTL (15 menit), lalu **502/503** `UPSTREAM_UNAVAILABLE` (status galat Data API diteruskan; 503 bila Data API tak terjangkau) |
+| S (aliran) | ekspor CSV/XLSX | langsung **502/503** |
 
 Langkah:
 
@@ -91,8 +91,8 @@ Data API yang hidup tetapi query sumbernya gagal menjawab 200 dengan `meta.perin
 kosong (Q21). Jawaban itu tidak pernah disimpan: snapshot lama tetap dipakai (ber-`stale` bila
 basi), sinkron menghitungnya gagal, dan halaman tanpa snapshot menampilkan "Tidak ada data."
 
-Halaman yang belum pernah punya snapshot (mis. setelah database baru) akan 503 sampai Data API
-pulih. Jalankan sinkron sekali setelah deploy pertama.
+Halaman yang belum pernah punya snapshot (mis. setelah database baru) akan 502/503 sampai Data API
+pulih. Jalankan sinkron sekali setelah deploy pertama (`deploy/README.md` langkah 10).
 
 ## Rotasi token
 

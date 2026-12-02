@@ -1,7 +1,7 @@
 # ADR 0001 — Arsitektur portal, keputusan K-1..K-12, dan risiko versi
 
-Status: diterima (plan 10, 28 Okt 2026). Sumber rancangan: `plans/2026-10-21-portal-SPEC.md`
-dan `plans/2026-10-21-portal-KONTRAK.md` di repo DisparDataPlatform.
+Status: diterima (plan 10, 28 Okt 2026). Sumber rancangan: [`docs/spesifikasi.md`](../spesifikasi.md)
+(Bagian A); daftar endpoint: kontrak OpenAPI `docs/api/data-api.openapi.yaml`.
 
 ## Konteks
 

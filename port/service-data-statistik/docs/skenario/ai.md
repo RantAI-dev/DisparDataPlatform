@@ -1,7 +1,7 @@
 # Skenario fitur Jakpar AI
 
 Satu tes per ID. Nama tes diawali ID-nya. Pola penulisan: `docs/pola-fitur.md`. Rancangan:
-`plans/2026-12-01-portal-jakpar-ai-SPEC.md` di repo DisparDataPlatform. Agen, penjaga SQL, dan
+[`docs/spesifikasi.md`](../spesifikasi.md) Bagian B. Agen, penjaga SQL, dan
 pemilihan LLM ada di Data API (`/v1/ai/*`); tesnya tercatat di `docs/data-api/skenario-tes.md`.
 
 ## Backend — Pest Feature (`backend/tests/Feature/Ai`)

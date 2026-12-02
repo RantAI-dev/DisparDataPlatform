@@ -52,11 +52,18 @@ npx vitest run          # project unit, nuxt, nitro
 **e2e** (`tests/e2e`, Playwright) butuh Laravel + Oracle + Data API palsu dari repo
 `service-data-statistik`. Dengan checkout repo itu di sebelah (atau di `SERVICE_REPO`) dan Oracle
 yang bisa dijangkau lewat `DB_*`, `bash scripts/ci/e2e.sh` menjalankan semuanya seperti CI (Laravel
-butuh PHP + oci8; tanpa itu, jalankan lewat image PHP dengan `LARAVEL_JALAN`). Cara yang lebih
-mudah, melawan stack dev `compose.dev.yaml` yang sudah jalan, ada di `CONTRIBUTING.md` repo service.
+butuh PHP + oci8; tanpa itu, jalankan lewat image PHP dengan `LARAVEL_JALAN`). Skrip itu memakai
+port 18090 (fixture-server) dan 18000 (Laravel); bila bentrok, ganti lewat `E2E_FIXTURE_PORT` dan
+`E2E_LARAVEL_PORT`. Cara lain, melawan stack dev `compose.dev.yaml` yang sudah jalan, ada di
+`CONTRIBUTING.md` repo service. Di luar skrip, pasang browser dulu:
+`npx playwright install --with-deps chromium`. Jalankan e2e melawan Nuxt hasil build (bawaan
+Playwright), bukan `nuxt dev`.
 
 `tests/parity` (dibandingkan dengan versi sebelumnya) dan `tests/tangkapan` (gambar manual book)
 dijalankan manual saja; hasilnya ditulis ke `docs/` repo service.
+
+Rujukan `SPEC §n` dan `SPEC Jakpar AI §n` di kode dan tes menunjuk `docs/spesifikasi.md` di repo
+service.
 
 ## CI
 
