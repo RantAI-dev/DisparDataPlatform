@@ -52,4 +52,6 @@ def baris_dataset(k: Konteks, slug: str) -> list[dict[str, Any]]:
     tabel = tabel_untuk(k, slug)
     if not tabel or tabel not in silver_ada(k):
         return []
-    return queries.baris_silver(k, tabel)
+    # Di-cache per tabel: indikator GCI/GPCI memuat dataset yang sama (hingga ~97 ribu baris) dari
+    # banyak endpoint; tanpa cache tiap permintaan memuat salinannya sendiri ke memori.
+    return k.cache.ambil(("baris_dataset", tabel), k.konf.cache_ttl_default, lambda: queries.baris_silver(k, tabel))
