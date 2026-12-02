@@ -126,5 +126,20 @@ Lalu buka portal lewat domainnya dan periksa `/` dan `/dashboard/wisman`.
 | Jakpar AI: "LLM belum dikonfigurasi" | `AI_MODE=mandiri` tetapi `AI_LLM_*` belum lengkap | lengkapi, atau kembali ke `AI_MODE=dataapi` |
 | banyak pengunjung kena 429 | reverse proxy tidak mengisi `X-Forwarded-For`, semua tercatat satu IP | perbaiki konfigurasi proxy (bagian 5) |
 
+## 9. CI GitLab: pengaturan sekali (Maintainer)
+
+Lakukan berurutan; rinciannya di `docs/ci-gitlab.md`.
+
+1. **Container Registry** aktif di kedua proyek (Settings → General → Visibility, project
+   features). Job `image-php` repo service mendorong image CI ke sana.
+2. **Allowlist job token** di repo service (Settings → CI/CD → Job token permissions): tambahkan
+   `front-end-data-statistik`. Tanpa ini job `ambil-service` dan `e2e` di repo frontend gagal
+   dengan 403/404.
+3. **Repo service lebih dulu**: pipeline di branch default-nya harus lulus (membuat image
+   `php-ci:main`). Setelah itu jalankan ulang pipeline repo frontend.
+
+Runner sendiri: executor Docker `privileged = true`, RAM ≥ 8 GB, disk ≥ 40 GB, dan akses keluar ke
+Docker Hub, npm, packagist, nodejs.org, CDN Playwright, serta download.oracle.com.
+
 Rincian semua env, bare metal, dump SQL Oracle, dan pemulihan: `deploy/README.md` dan
 `docs/manual-book/operasi.md`.
