@@ -109,3 +109,13 @@ test("GM-E05 /scraped-hotels: data Bronze tampil, baris dibuka memperlihatkan ti
   }
   throw new Error("tidak ada hotel dengan tipe kamar");
 });
+
+test("GM-E06 /spatial: tanpa peringatan hidrasi, teks memuat sama di HTML server dan browser", async ({ page }) => {
+  const hidrasi: string[] = [];
+  page.on("console", (m) => {
+    if (/hydrat/i.test(m.text())) hidrasi.push(m.text());
+  });
+  await buka(page, "/spatial");
+  await expect((await stripFilter(page)).getByRole("status")).toContainText(/titik/);
+  expect(hidrasi).toEqual([]);
+});

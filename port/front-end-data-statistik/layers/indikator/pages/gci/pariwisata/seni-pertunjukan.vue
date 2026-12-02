@@ -9,7 +9,9 @@ import { CHART_ARTIS, PENDUKUNG_SENI } from "../../../constants";
 const route = useRoute();
 const tahun = computed(() => (typeof route.query.tahun === "string" ? route.query.tahun : undefined));
 const { seniPertunjukan } = useIndikator();
-const { data } = await useAsyncData("pariwisata-seni", () => seniPertunjukan(tahun.value), { watch: [tahun] });
+const { data, error } = await useAsyncData("pariwisata-seni", () => seniPertunjukan(tahun.value), { watch: [tahun] });
+// Data API gagal dan snapshot belum ada: halaman galat 503, bukan halaman kosong tanpa pesan.
+if (error.value) throw createError({ statusCode: 503, statusMessage: "Service Unavailable", fatal: true });
 
 const ACCENT = "#ed6b23";
 type Titik = { label: string; value: number };
@@ -72,7 +74,7 @@ const venues = computed(() => data.value?.komponen.VenueMapClient?.venues ?? [])
                     <td class="px-3 py-2 tabular-nums text-slate-700">{{ r[2] }}</td>
                     <td class="px-3 py-2 text-slate-700">{{ r[3] }}</td>
                     <td class="px-3 py-2">
-                      <a v-if="urlAman(tampil.tautan?.[i])" :href="urlAman(tampil.tautan[i])" target="_blank" rel="noreferrer" class="font-medium hover:underline" style="color: #2563eb">{{
+                      <a v-if="urlAman(tampil.tautan?.[i])" :href="urlAman(tampil.tautan?.[i])" target="_blank" rel="noreferrer" class="font-medium hover:underline" style="color: #2563eb">{{
                         r[4]
                       }}</a>
                       <span v-else class="text-slate-400" title="Tercatat pada data event Dispar; belum diverifikasi dengan sumber publik lain">{{ r[4] }}</span>

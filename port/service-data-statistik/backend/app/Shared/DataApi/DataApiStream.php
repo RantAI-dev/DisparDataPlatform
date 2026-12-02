@@ -22,11 +22,11 @@ class DataApiStream
                 ->timeout((int) config('dataapi.timeout_stream'))
                 ->withOptions(['stream' => true])
                 ->get($this->klien->url($path, $query));
-        } catch (ConnectionException) {
-            throw DataApiException::tidakTersedia();
+        } catch (ConnectionException $e) {
+            throw DataApiException::tidakTersedia('/'.ltrim($path, '/'), $e->getMessage());
         }
         if (! $res->successful()) {
-            throw DataApiClient::exceptionDari($res);
+            throw DataApiClient::exceptionDari($res, jalurHulu: $path);
         }
 
         return $res->toPsrResponse();
@@ -47,11 +47,11 @@ class DataApiStream
                 ->withHeaders($header)
                 ->withOptions(['stream' => true])
                 ->post($this->klien->url($path), $body);
-        } catch (ConnectionException) {
-            throw DataApiException::tidakTersedia();
+        } catch (ConnectionException $e) {
+            throw DataApiException::tidakTersedia('/'.ltrim($path, '/'), $e->getMessage());
         }
         if (! $res->successful()) {
-            throw DataApiClient::exceptionDari($res, teruskan: true);
+            throw DataApiClient::exceptionDari($res, teruskan: true, jalurHulu: $path);
         }
 
         return $res->toPsrResponse();

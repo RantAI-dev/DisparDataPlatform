@@ -160,3 +160,59 @@ def test_cache_dibatasi():
     for i in range(5):
         c.ambil(("x", i), 10, lambda i=i: i)
     assert len(c._isi) <= 3
+
+
+def test_cache_satu_pemuat_untuk_kunci_yang_sama():
+    # Beberapa permintaan bersamaan untuk kunci yang belum ada menunggu satu pemuatan, bukan memuat
+    # sendiri-sendiri (dataset 97 ribu baris yang dimuat paralel membuat proses kehabisan memori).
+    import threading
+
+    c = Cache()
+    mulai, lanjut = threading.Event(), threading.Event()
+    n = [0]
+
+    def buat():
+        n[0] += 1
+        mulai.set()
+        lanjut.wait(5)
+        return "isi"
+
+    hasil: list[str] = []
+    t = [threading.Thread(target=lambda: hasil.append(c.ambil("k", 10, buat))) for _ in range(4)]
+    t[0].start()
+    mulai.wait(5)
+    for x in t[1:]:
+        x.start()
+    lanjut.set()
+    for x in t:
+        x.join(5)
+    assert n[0] == 1 and hasil == ["isi"] * 4
+
+
+def test_cache_pemuat_gagal_tidak_disimpan():
+    c = Cache()
+
+    def gagal():
+        raise Upstream("x")
+
+    with pytest.raises(Upstream):
+        c.ambil("k", 10, gagal)
+    assert c.ambil("k", 10, lambda: 2) == 2
+
+
+def test_baris_dataset_di_cache_per_tabel(monkeypatch):
+    from data_api.shared import lake, queries
+    from data_api.shared.konteks import Konteks
+
+    muat_n = [0]
+
+    def baris_silver(k, tabel):
+        muat_n[0] += 1
+        return [{"a": 1}]
+
+    monkeypatch.setattr(queries, "tabel_untuk", lambda k, slug: "silver_x")
+    monkeypatch.setattr(queries, "daftar_tabel", lambda k, skema: {"silver_x"})
+    monkeypatch.setattr(queries, "baris_silver", baris_silver)
+    k = Konteks(None, Cache(), muat({"DATA_API_TOKENS": "a:" + "0" * 64}), "uji")  # type: ignore[arg-type]
+    assert lake.baris_dataset(k, "s") == lake.baris_dataset(k, "s") == [{"a": 1}]
+    assert muat_n[0] == 1

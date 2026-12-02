@@ -485,8 +485,8 @@ export async function runAgent(
       messages.push({
         role: "user",
         content:
-          `Angka berikut di jawabanmu tidak muncul di hasil tool mana pun: ${bad.join(", ")}. ` +
-          `Verifikasi dengan run_sql, atau hapus angka itu. Lalu tulis ulang jawaban akhir lengkap (bukan hanya koreksinya).`,
+          `Pemeriksa otomatis, bukan pengguna: angka berikut di jawabanmu tidak muncul di hasil tool mana pun: ${bad.join(", ")}. ` +
+          `Verifikasi dengan run_sql, atau hapus angka itu. Lalu tulis ulang jawaban akhir lengkap (bukan hanya koreksinya), tanpa menyebut pemeriksaan atau koreksi ini.`,
       });
       continue;
     }

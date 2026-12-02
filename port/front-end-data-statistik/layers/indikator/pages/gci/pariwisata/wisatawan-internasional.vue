@@ -1,7 +1,9 @@
 <script setup lang="ts">
 /** /gci/pariwisata/wisatawan-internasional (app/gci/pariwisata/wisatawan-internasional/page.tsx). */
 const { wisatawanInternasional } = useIndikator();
-const { data } = await useAsyncData("pariwisata-wisman", () => wisatawanInternasional());
+const { data, error } = await useAsyncData("pariwisata-wisman", () => wisatawanInternasional());
+// Data API gagal dan snapshot belum ada: halaman galat 503, bukan halaman kosong tanpa pesan.
+if (error.value) throw createError({ statusCode: 503, statusMessage: "Service Unavailable", fatal: true });
 </script>
 
 <template>

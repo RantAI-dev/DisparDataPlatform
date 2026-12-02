@@ -46,7 +46,7 @@ keadaan gagal yang sama dengan Next.js. Dibuktikan `front-end-data-statistik/tes
 | `/gci/[code]`, `/gpci/[code]` | utuh | — |
 | `/gci/pariwisata/wisatawan-internasional` | sebagian | tiga tabel dataset SDI di bawah ringkasan: "Sumber data sedang tidak tersedia. Coba buka di portal SDI ↗." |
 | `/gci/pariwisata/kuliner-michelin` | sebagian | tiga tabel dataset SDI di bawah ringkasan: "Sumber data sedang tidak tersedia. Coba buka di portal SDI ↗." |
-| `/gci/pariwisata/seni-pertunjukan` | tidak tersedia | seluruh isi kosong di bawah navigasi (halaman merender isinya hanya bila data ada) |
+| `/gci/pariwisata/seni-pertunjukan` | halaman galat 503 | halaman galat "503 · Service Unavailable." (dulu isi kosong tanpa pesan); berlaku juga untuk halaman pariwisata GCI lain yang belum punya snapshot |
 | `/gci/pariwisata/restoran-gci` | utuh | — |
 | `/gci/pariwisata/direktori-restoran` | utuh | — |
 | `/gci/pariwisata/pertunjukan-budaya` | utuh | — |

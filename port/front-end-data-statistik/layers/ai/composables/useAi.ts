@@ -156,7 +156,8 @@ export function useAi() {
       cur.streaming = false;
       cur.status = undefined;
       cur.failed = !ac.signal.aborted;
-      if (!cur.content) cur.content = ac.signal.aborted ? "_Dihentikan._" : e instanceof GalatRamah ? msg : `Maaf, terjadi kesalahan: ${msg}`;
+      // Penekanan memakai *…*: mini-markdown hanya mengenal bintang (garis bawah tampil mentah).
+      if (!cur.content) cur.content = ac.signal.aborted ? "*Dihentikan.*" : e instanceof GalatRamah ? msg : `Maaf, terjadi kesalahan: ${msg}`;
       if (!ac.signal.aborted) error.value = msg;
     } finally {
       abort = null;

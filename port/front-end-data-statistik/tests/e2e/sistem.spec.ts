@@ -33,7 +33,7 @@ const TABEL: Baris[] = [
   { rute: "/gpci/CE1", perilaku: "utuh" },
   { rute: "/gci/pariwisata/wisatawan-internasional", perilaku: "sebagian", teks: { [SDI]: 3 } },
   { rute: "/gci/pariwisata/kuliner-michelin", perilaku: "sebagian", teks: { [SDI]: 3 } },
-  { rute: "/gci/pariwisata/seni-pertunjukan", perilaku: "tidak tersedia" },
+  { rute: "/gci/pariwisata/seni-pertunjukan", perilaku: "halaman galat 503" },
   { rute: "/gci/pariwisata/restoran-gci", perilaku: "utuh" },
   { rute: "/gci/pariwisata/direktori-restoran", perilaku: "utuh" },
   { rute: "/gci/pariwisata/pertunjukan-budaya", perilaku: "utuh" },
@@ -82,8 +82,9 @@ for (const b of TABEL) {
     await buka(page, b.rute);
     const isi = page.locator("main, body").first();
     if (b.rute === "/gci/pariwisata/seni-pertunjukan") {
-      // Isi halaman hanya dirender bila data ada (v-if), jadi tidak ada judul di bawah navigasi.
-      await expect(page.locator("h1")).toHaveCount(0);
+      // Tanpa snapshot (kelas P) dan Data API mati: halaman galat 503, bukan isi kosong tanpa pesan.
+      await expect(page.locator("h1.next-error-h1")).toHaveText("503");
+      await expect(page.getByText("Service Unavailable.")).toBeVisible();
       return;
     }
     if (b.rute === "/spatial") {

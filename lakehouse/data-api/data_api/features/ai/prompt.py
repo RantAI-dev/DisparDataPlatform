@@ -92,8 +92,8 @@ KEPALA_DETAIL_RELEVAN = "\n\nDATA MAP DETAIL (tabel Silver yang paling mungkin r
 MINTA_JAWABAN_AKHIR = "Berikan jawaban akhir sekarang secara ringkas dari hasil di atas."
 BALASAN_KOSONG = "Balasanmu kosong. Jawab pertanyaan pengguna, panggil tool bila perlu."
 ANGKA_TIDAK_DITEMUKAN = (
-    "Angka berikut di jawabanmu tidak muncul di hasil tool mana pun: {daftar}. "
-    "Verifikasi dengan run_sql, atau hapus angka itu. Lalu tulis ulang jawaban akhir lengkap (bukan hanya koreksinya)."
+    "Pemeriksa otomatis, bukan pengguna: angka berikut di jawabanmu tidak muncul di hasil tool mana pun: {daftar}. "
+    "Verifikasi dengan run_sql, atau hapus angka itu. Lalu tulis ulang jawaban akhir lengkap (bukan hanya koreksinya), tanpa menyebut pemeriksaan atau koreksi ini."
 )
 
 TOOLS: list[dict[str, Any]] = [

@@ -433,6 +433,9 @@ Dihasilkan dari `lakehouse/data-api/tests` repo lakehouse (fungsi `test_*` dan b
 | `test_ch_coba_ulang_sekali_saat_timeout` | — |
 | `test_ch_escape_seperti_clickhouse_client` | — |
 | `test_cache_dibatasi` | — |
+| `test_cache_satu_pemuat_untuk_kunci_yang_sama` | — |
+| `test_cache_pemuat_gagal_tidak_disimpan` | — |
+| `test_baris_dataset_di_cache_per_tabel` | — |
 
 ## `tests/unit/shared/test_filters.py`
 

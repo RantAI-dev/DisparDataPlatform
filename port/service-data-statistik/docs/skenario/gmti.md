@@ -23,6 +23,7 @@ Satu tes per ID. Nama tes diawali ID-nya. Pola penulisan: `docs/pola-fitur.md`.
 | GM-E03 | `/spatial`: toggle kepadatan, chip Hotel, reset, wilayah, cari satu tempat, popup |
 | GM-E04 | `/spatial`: API gagal → "Titik lakehouse belum dapat dimuat." dan "Coba lagi" memuat ulang (satu-satunya rute browser yang dipalsukan) |
 | GM-E05 | `/scraped-hotels`: data Bronze tampil; membuka baris memperlihatkan tabel tipe kamar |
+| GM-E06 | `/spatial`: tanpa peringatan hidrasi; teks memuat sama di HTML server dan saat hidrasi |
 
 ## Paritas (`front-end-data-statistik/tests/parity/gmti.spec.ts`)
 

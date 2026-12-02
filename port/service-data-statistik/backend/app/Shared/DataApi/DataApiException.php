@@ -20,12 +20,29 @@ final class DataApiException extends RuntimeException
         public readonly int $status,
         ?string $pesan = null,
         public readonly mixed $detail = null,
+        public readonly ?string $jalurHulu = null,
+        public readonly ?int $statusHulu = null,
+        public readonly ?string $sebab = null,
     ) {
         parent::__construct($pesan ?? self::PESAN[$kode] ?? 'Terjadi kesalahan pada sumber data.');
     }
 
-    public static function tidakTersedia(): self
+    /** Data API tidak terjangkau (koneksi gagal atau timeout). */
+    public static function tidakTersedia(?string $jalurHulu = null, ?string $sebab = null): self
     {
-        return new self('UPSTREAM_UNAVAILABLE', 503);
+        return new self('UPSTREAM_UNAVAILABLE', 503, jalurHulu: $jalurHulu, sebab: $sebab);
+    }
+
+    /**
+     * Konteks log Laravel (dibaca handler saat melaporkan galat): jalur Data API tanpa query,
+     * status yang dijawab Data API, dan sebab kegagalan koneksi. Tanpa token maupun parameter.
+     *
+     * @return array<string, mixed>
+     */
+    public function context(): array
+    {
+        $isi = ['kode' => $this->kode, 'status_hulu' => $this->statusHulu, 'jalur_hulu' => $this->jalurHulu];
+
+        return $this->sebab === null ? $isi : [...$isi, 'sebab' => $this->sebab];
     }
 }
