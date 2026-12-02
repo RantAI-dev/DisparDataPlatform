@@ -143,6 +143,8 @@ Dihasilkan dari `lakehouse/data-api/tests` repo lakehouse (fungsi `test_*` dan b
 | `test_database_lain_ditolak_dengan_daftar_dari_clickhouse` | — |
 | `test_show_databases_gagal_semua_query_ditolak` | — |
 | `test_daftar_database_di_cache` | — |
+| `test_isi_queries_riwayat_dipotong` | Tiap entri `queries` dipotong 4.000 karakter seperti `content` (riwayat ikut dikirim ke LLM). |
+| `test_verifikasi_angka_berhenti_pada_batas` | Jawaban raksasa (mis. LLM mode mandiri) tidak membuat verifikasi angka memeriksa tanpa batas. |
 
 ## `tests/unit/ai/test_llm.py`
 

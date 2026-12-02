@@ -1,4 +1,4 @@
-# SALINAN dari repo DisparDataPlatform `lakehouse/data-api/openapi.yaml` @ 01d17c5eda73744f3b11658f022a6b8abb27c5a7.
+# SALINAN dari repo DisparDataPlatform `lakehouse/data-api/openapi.yaml` @ 6ae0629c8caf21b362143bfd860605d1e8ea1b45.
 # Jangan diedit di sini: ubah sumbernya, lalu salin ulang (scripts/salin-openapi.sh).
 # Kontrak Data API — ditulis plan 01 portal; dirawat tangan sesudahnya. Jangan dibangkitkan dari kode FastAPI.
 openapi: 3.1.0
@@ -16,8 +16,8 @@ info:
     `x-kelas`: T = tetap (snapshot), P = berparameter (cache TTL), S = aliran. `x-sumber`: tabel ClickHouse yang
     dibaca. `x-catatan`: keputusan dan penyimpangan dari usulan inventaris.'
 servers:
-- url: https://data-api.rantai.dev
-  description: Produksi (hostname K-2; aktif setelah plan 06)
+- url: https://dispar-api.epemdi.ai.id
+  description: Produksi (hostname K-2)
 - url: http://localhost:8000
   description: Lokal
 security:
