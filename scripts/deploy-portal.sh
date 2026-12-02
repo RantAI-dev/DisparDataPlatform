@@ -19,6 +19,7 @@
 #   scripts/deploy-portal.sh --cek
 #   scripts/deploy-portal.sh                                   # deploy pertama / update
 #   PORTAL_URL=https://<hostname> scripts/deploy-portal.sh     # setelah hostname publik ada
+#   API_BASE_URL=https://<alamat-api> scripts/deploy-portal.sh # hanya bila API Laravel dibuka ke luar
 # Deploy pertama butuh token Data API mentah di ~/.dispar-rahasia/data-api-portal (plan 06,
 # "Token"); berikutnya env diambil dari container lama. Migrasi tidak ikut di-rollback.
 #
@@ -215,6 +216,10 @@ be_lama = api("GET", f"/containers/{BE}/json", ok=(404,))
 fe_lama = api("GET", f"/containers/{FE}/json", ok=(404,))
 pertama = be_lama is None
 url = os.environ.get("PORTAL_URL") or ""
+# Base URL di contoh /docs. API Laravel tidak dibuka ke luar (hanya Nuxt dan operator), jadi bawaannya
+# placeholder; alamat frontend (nilai lama) justru menjawab 404 untuk /api/v1.
+BASE_API_PLACEHOLDER = "https://<alamat-api-portal>"
+base_api = os.environ.get("API_BASE_URL") or BASE_API_PLACEHOLDER
 net = api("GET", f"/networks/{NET}")
 subnet = net["IPAM"]["Config"][0]["Subnet"]
 
@@ -289,17 +294,17 @@ if pertama:
         f.write(token_admin + "\n")
     print(f"akun layanan dibuat; token admin disimpan di {berkas}")
     env_fe = {"NUXT_LARAVEL_URL": f"http://{BE}:8080", "NUXT_FRONTEND_TOKEN": token_fe,
-              "NUXT_PUBLIC_API_BASE_URL": url or f"http://{HOST}:13041"}
+              "NUXT_PUBLIC_API_BASE_URL": base_api}
 else:
     lama = env_dari(fe_lama)
-    env_fe = {"NUXT_LARAVEL_URL": f"http://{BE}:8080", "NUXT_PUBLIC_API_BASE_URL": f"http://{HOST}:13041"}
+    env_fe = {"NUXT_LARAVEL_URL": f"http://{BE}:8080", "NUXT_PUBLIC_API_BASE_URL": base_api}
     env_fe.update({k: lama[k] for k in env_fe.keys() | {"NUXT_FRONTEND_TOKEN"} if k in lama})
+    if "API_BASE_URL" in os.environ or env_fe["NUXT_PUBLIC_API_BASE_URL"] == f"http://{HOST}:13041":
+        env_fe["NUXT_PUBLIC_API_BASE_URL"] = base_api
     if "NUXT_FRONTEND_TOKEN" not in env_fe:
         # container frontend lama hilang/tidak lengkap: buat token frontend baru
         env_fe["NUXT_FRONTEND_TOKEN"] = token(tugas(["php", "artisan", "portal:token", "frontend", "read"], "dispar-portal-tugas"))
         print("token frontend dibuat ulang (frontend lama tidak membawanya)")
-    if url:
-        env_fe["NUXT_PUBLIC_API_BASE_URL"] = url
 print("env frontend:", ", ".join(sorted(env_fe)))
 
 # ---------- 6. swap ----------

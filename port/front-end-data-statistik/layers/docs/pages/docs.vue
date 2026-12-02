@@ -142,8 +142,8 @@ const contohTercepat = `curl -H "Authorization: Bearer $TOKEN" ${BASE_URL}/api/v
               <code class="rounded px-1 py-0.5 text-[13px]" style="font-family: var(--font-mono); background: var(--paper-deep)">Authorization: Bearer</code>.
             </p>
             <p>
-              API ini <strong class="text-ink">tidak dibuka untuk umum</strong>. Token layanan dan akses ke alamat API diberikan pengelola
-              portal (Dinas) kepada pemakai yang disetujui; tanpa itu, contoh di halaman ini tidak dapat dijalankan.
+              API ini <strong class="text-ink">tidak dibuka untuk umum</strong>; saat ini hanya dipakai oleh portal ini sendiri. Akses untuk
+              pihak lain hanya bila disediakan pengelola portal (Dinas), jadi contoh di halaman ini tidak dapat dijalankan tanpa itu.
             </p>
             <p>
               Setiap respons dibungkus envelope <code class="text-[13px]" style="font-family: var(--font-mono)">{ success, message, data, meta }</code>.
