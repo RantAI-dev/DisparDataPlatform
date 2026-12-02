@@ -126,4 +126,13 @@ paritas="$(ls docs/paritas/laporan-*.md 2>/dev/null | sort | tail -1)"
 pandoc "$BUILD/tmp/manual-book.mmd.md" -f gfm --toc --resource-path="docs/manual-book:$BUILD/tmp" \
   --metadata title="Manual book portal" --metadata lang=id -o "$BUILD/manual-book.docx"
 echo "ditulis: docs/_build/manual-book.docx"
+# Panduan singkat: tanpa daftar isi; judul dari H1 berkasnya (pagetitle hanya untuk <title>).
+pandoc deploy/PANDUAN-SINGKAT.md -f gfm -s --embed-resources --css scripts/dokumen/cetak.css \
+  --metadata pagetitle="Panduan singkat deploy portal" --metadata lang=id -o "$BUILD/tmp/panduan-singkat-deploy.html"
+"$CHROME_BIN" --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer \
+  --print-to-pdf="$BUILD/panduan-singkat-deploy.pdf" "file://$BUILD/tmp/panduan-singkat-deploy.html" 2>/dev/null
+echo "ditulis: docs/_build/panduan-singkat-deploy.pdf"
+pandoc deploy/PANDUAN-SINGKAT.md -f gfm --metadata pagetitle="Panduan singkat deploy portal" --metadata lang=id \
+  -o "$BUILD/panduan-singkat-deploy.docx"
+echo "ditulis: docs/_build/panduan-singkat-deploy.docx"
 rm -rf "$BUILD/tmp"

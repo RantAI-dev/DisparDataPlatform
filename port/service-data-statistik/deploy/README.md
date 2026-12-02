@@ -1,5 +1,7 @@
 # deploy/ — paket deploy portal
 
+Versi ringkas untuk tim server: [`PANDUAN-SINGKAT.md`](PANDUAN-SINGKAT.md).
+
 Paket untuk server Kominfo (SPEC §9). Paket ini netral: **container** (`compose.yaml`) atau
 **bare metal**. Untuk pengembangan lokal pakai `../compose.dev.yaml`, bukan isi folder ini.
 
