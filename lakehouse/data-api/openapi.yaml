@@ -7563,7 +7563,7 @@ paths:
       - lake.bronze_meta.dataset_catalog
       - lake.bronze_meta_sec.dataset_catalog
       x-catatan:
-      - Port `platform-v2/app/api/ai/chat/route.ts` (plans/2026-12-01-portal-jakpar-ai-SPEC.md §3.2). Satu event per baris,
+      - Port `platform-v2/app/api/ai/chat/route.ts` (SPEC Jakpar AI §3.2). Satu event per baris,
         bentuk identik `AgentEvent` v2, plus `error` dan `ping` (tiap 15 detik).
       - Galat sebelum aliran dimulai memakai status HTTP; galat sesudahnya dikirim sebagai event `error`.
       - Batas per klien token (§3.3) — 4 percakapan serentak di kedua mode; 300 pertanyaan per hari WIB hanya mode `dataapi`.

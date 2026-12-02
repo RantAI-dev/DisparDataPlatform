@@ -45,23 +45,32 @@ Dengan checkout kedua repo bersebelahan dalam satu folder (`service-data-statist
 `front-end-data-statistik/`; letak lain diatur lewat `FRONTEND_REPO`):
 
 ```bash
+export UID GID="$(id -g)"                                # php-fpm dan Nuxt berjalan sebagai user ini
 cp backend/.env.example backend/.env                     # sekali; lalu:
 docker compose -f compose.dev.yaml run --rm backend php artisan key:generate
 docker compose -f compose.dev.yaml up -d oracle fixture-server backend nginx   # Oracle ±1 menit sampai healthy
 docker compose -f compose.dev.yaml exec backend php artisan migrate:fresh --seed --force
 (cd ../front-end-data-statistik && npm ci)
-# token frontend dicetak sekali; berikan ke Nuxt lewat env, jangan ditulis ke berkas repo
-NUXT_FRONTEND_TOKEN="$(docker compose -f compose.dev.yaml exec -T backend php artisan portal:token frontend read | head -1)" \
-  docker compose -f compose.dev.yaml up -d frontend      # http://localhost:3000, Laravel di :18000
+# token frontend dicetak sekali; simpan di .env akar repo (di-ignore git) supaya `up` berikutnya
+# tidak membuat ulang frontend dengan token kosong (semua /_api lalu menjawab 401)
+echo "NUXT_FRONTEND_TOKEN=$(docker compose -f compose.dev.yaml exec -T backend php artisan portal:token frontend read | head -1)" >> .env
+docker compose -f compose.dev.yaml up -d frontend      # http://localhost:3000, Laravel di :18000
 ```
 
 Rantai dev: Nuxt (:3000, proxy `/_api`) → nginx (:18000) → php-fpm Laravel → Oracle + fixture-server.
 Dev tidak memanggil Data API sungguhan.
 
+`compose.dev.yaml` memakai nama project `dispar-portal` dan image `dispar-portal-php:dev`. Untuk
+menjalankan salinan kedua di host yang sama, beri nama lain lewat `.env` akar repo (atau `export`):
+`COMPOSE_PROJECT_NAME=<nama>`, `PORTAL_PHP_DEV_IMAGE=<nama>-php:dev`, dan port bebas
+(`ORACLE_PORT`, `FIXTURE_PORT`, `BACKEND_PORT`, `FRONTEND_PORT`). Skrip di `scripts/` ikut membaca
+nama project itu.
+
 ## Tes
 
 ```bash
-# Oracle harus jalan; tes memakai Oracle, bukan sqlite
+# Oracle harus jalan; tes memakai Oracle, bukan sqlite. Butuh backend/.env + APP_KEY (dua perintah
+# pertama "Menjalankan lokal"); tanpa itu tes LOG_HISTORY gagal dengan MissingAppKeyException.
 docker compose -f compose.dev.yaml run --rm backend sh -c 'composer install && vendor/bin/pint --test && vendor/bin/pest'
 node --test tools/fixture-server/*.test.mjs
 scripts/oracle-dump.sh --cek && scripts/cek-oracle-terlarang.sh   # dump bisa diterapkan ke skema kosong
@@ -101,6 +110,7 @@ Kontrak Data API disalin ke `docs/api/data-api.openapi.yaml` lewat `scripts/sali
 | Skenario dan unit testing | `docs/skenario/`, `docs/unit-testing.md` |
 | Manual book (pengguna, admin, operasi) | `docs/manual-book/` |
 | Dokumentasi API | `docs/api/` (OpenAPI Laravel dan Data API); Swagger UI `/docs/api` hanya di `APP_ENV=local`; halaman `/docs` di frontend |
+| Spesifikasi desain (rujukan `SPEC §n` dan `SPEC Jakpar AI §n`) | `docs/spesifikasi.md` |
 | Keputusan arsitektur | `docs/adr/` |
 | Laporan paritas dengan versi sebelumnya | `docs/paritas/` |
 

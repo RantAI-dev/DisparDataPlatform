@@ -1,0 +1,33 @@
+# Oracle uji coba untuk compose.yaml: HANYA untuk mencoba atau staging selagi Oracle server klien
+# belum tersedia (deploy/README.md §Uji coba tanpa Oracle server). Produksi memakai Oracle 19c klien.
+#
+#   docker compose -f compose.yaml -f compose.oracle-uji.yaml <perintah>
+#
+# Sandi diisi di deploy/.env (di-ignore git): ORACLE_UJI_SYS_PASSWORD dan ORACLE_UJI_PASSWORD, huruf
+# dan angka saja, paling panjang 30 karakter (batas Oracle). backend.env: DB_HOST=oracle, DB_PORT=1521,
+# DB_SERVICE_NAME=XEPDB1, DB_USERNAME=portal (atau ORACLE_UJI_USER), DB_PASSWORD=<ORACLE_UJI_PASSWORD>.
+services:
+  oracle:
+    image: gvenzl/oracle-xe:18-slim
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_UJI_SYS_PASSWORD:?isi ORACLE_UJI_SYS_PASSWORD di deploy/.env}
+      APP_USER: ${ORACLE_UJI_USER:-portal}
+      APP_USER_PASSWORD: ${ORACLE_UJI_PASSWORD:?isi ORACLE_UJI_PASSWORD di deploy/.env}
+    volumes:
+      - oracle-uji-data:/opt/oracle/oradata
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 90
+      start_period: 120s
+
+  # `docker compose run --rm backend …` (langkah 3–6) ikut menyalakan Oracle dan menunggunya sehat.
+  backend:
+    depends_on:
+      oracle:
+        condition: service_healthy
+
+volumes:
+  oracle-uji-data:

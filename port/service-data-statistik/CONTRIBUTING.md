@@ -18,8 +18,11 @@ Pesan commit dan dokumen dalam Bahasa Indonesia, bentuk `type(scope): ringkasan`
 ## Gate lokal
 
 ```bash
-# backend (Oracle harus jalan; tes memakai Oracle, bukan sqlite)
+# backend (Oracle harus jalan; tes memakai Oracle, bukan sqlite). Sekali: backend/.env + APP_KEY,
+# tanpa itu tes LOG_HISTORY gagal dengan MissingAppKeyException.
+cp -n backend/.env.example backend/.env
 docker compose -f compose.dev.yaml up -d oracle fixture-server
+docker compose -f compose.dev.yaml run --rm backend php artisan key:generate
 docker compose -f compose.dev.yaml run --rm backend sh -c \
   'composer install && vendor/bin/pint --test && vendor/bin/pest'
 
@@ -32,12 +35,20 @@ scripts/oracle-dump.sh --cek && scripts/cek-oracle-terlarang.sh
 # frontend (repo front-end-data-statistik)
 cd ../front-end-data-statistik && npm ci && npm run lint && npx nuxt typecheck && npx vitest run
 
-# e2e (Laravel + fixture-server dari repo ini; skrip yang sama dengan CI, dijalankan dari repo frontend)
+# e2e (Laravel + fixture-server dari repo ini; skrip yang sama dengan CI, dijalankan dari repo frontend).
+# Butuh Oracle (DB_* ke Oracle compose.dev.yaml) dan port 18090/18000 bebas; bila bentrok, ganti
+# lewat E2E_FIXTURE_PORT / E2E_LARAVEL_PORT.
 (cd ../front-end-data-statistik && bash scripts/ci/e2e.sh)
-# atau melawan compose.dev.yaml yang sudah jalan (backend diarahkan ke fixture-server, dinaikkan dengan
-# PORTAL_BATAS_PER_MENIT=100000). Project `sistem` (jalan terakhir) butuh token admin dan
-# mematikan fixture-server sementara lewat sakelar /__uji/mati.
-cd ../front-end-data-statistik && E2E_BASE_URL=http://127.0.0.1:3000 E2E_ADMIN_TOKEN=<token admin> \
+# atau melawan backend compose.dev.yaml yang sudah jalan. Batas laju harus dinaikkan dulu lewat .env
+# akar repo (dibaca setiap `docker compose up`; env satu perintah saja akan hilang begitu `up`
+# berikutnya membuat ulang backend, lalu e2e kena 429), dan Playwright menjalankan Nuxt HASIL BUILD
+# sendiri. Project `sistem` (jalan terakhir) butuh token admin dan mematikan fixture-server
+# sementara lewat sakelar /__uji/mati. Hapus ketiga baris itu dari .env setelah selesai.
+printf 'PORTAL_BATAS_PER_MENIT=100000\nAI_BATAS_PER_MENIT=100000\nAI_BATAS_PER_HARI=100000\n' >> .env
+docker compose -f compose.dev.yaml up -d backend
+cd ../front-end-data-statistik && npx playwright install --with-deps chromium && npx nuxt build
+NUXT_LARAVEL_URL=http://127.0.0.1:18000 E2E_LARAVEL_URL=http://127.0.0.1:18000 \
+  NUXT_FRONTEND_TOKEN=<token frontend> E2E_ADMIN_TOKEN=<token admin> \
   E2E_FIXTURE_URL=http://127.0.0.1:18090 npx playwright test
 
 # paritas dengan dispar.rantai.dev (lokal saja; portal memakai Data API lokal berdata hidup)

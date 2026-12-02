@@ -5,10 +5,27 @@ import { expect, test, type Page } from "@playwright/test";
 
 const JUDUL_GRAFIK = "Jumlah Kunjungan Wisman ke Jakarta per Tahun";
 
+// Teks yang diketik sebelum Vue selesai hidrasi ditimpa kosong (terasa di `nuxt dev`), dan tombol
+// Kirim baru aktif setelah v-model hidup. Isi ulang sampai Kirim aktif, baru kirim sekali.
 async function tanya(page: Page, teks: string) {
   const kotak = page.getByLabel("Pesan untuk Jakpar AI");
-  await kotak.fill(teks);
+  const kirim = page.getByRole("button", { name: "Kirim" });
+  await expect(async () => {
+    await kotak.fill(teks);
+    await expect(kirim).toBeEnabled({ timeout: 1000 });
+  }).toPass();
   await kotak.press("Enter");
+}
+
+// Klik sebelum hidrasi tidak membuka dock; ulangi sampai panel tampil.
+async function bukaDock(page: Page) {
+  const panel = page.locator(".ai-dock-panel");
+  await expect(async () => {
+    const tombol = page.getByRole("button", { name: "Buka Jakpar AI" });
+    if (await tombol.isVisible()) await tombol.click();
+    await expect(panel).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  return panel;
 }
 
 test("AI-E01 halaman /ai: status model, langkah muncul bertahap, grafik, tabel, dan jawaban", async ({ page }) => {
@@ -50,8 +67,7 @@ test("AI-E02 tombol berhenti menghentikan aliran", async ({ page }) => {
 
 test("AI-E03 dock: tampil di halaman lain dan menjawab di panel; nav Jakpar AI menyembunyikannya", async ({ page }) => {
   await page.goto("/docs");
-  await page.getByRole("button", { name: "Buka Jakpar AI" }).click();
-  const panel = page.locator(".ai-dock-panel");
+  const panel = await bukaDock(page);
   await expect(panel.locator(".chat-empty h2")).toHaveText("Halo, aye Jakpar AI! 👋");
   await tanya(page, "Wisman per tahun");
   await expect(panel.locator(".msg-bot .prose").first()).toContainText("2.754.220", { timeout: 30_000 });

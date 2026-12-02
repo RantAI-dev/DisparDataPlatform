@@ -5,7 +5,7 @@
 | `laravel-openapi.json` | ekspor Scramble dari kode (`php artisan scramble:export`). CI backend gagal bila berbeda dengan kode |
 | `openapi.json` | versi **beku** untuk serah terima/rilis: salinan `laravel-openapi.json` saat `scripts/ekspor-dokumen.sh` dijalankan |
 | `laravel-openapi.draft.yaml` | draf awal dari repo lakehouse (plan 01); sejarah, bukan acuan |
-| `data-api.openapi.yaml` | kontrak Data API, salinan dari repo lakehouse (`scripts/salin-openapi.sh`, SHA di baris pertama) |
+| `data-api.openapi.yaml` | kontrak Data API, salinan dari repo lakehouse (`scripts/salin-openapi.sh`, SHA di baris pertama). `docs/data-api/openapi.yaml` adalah salinan berkas ini untuk paket dokumen; ubah yang di sini |
 
 Tampilan:
 
@@ -17,7 +17,7 @@ Tampilan:
 
 **Alamat.** Semua rute di `/api/v1/…`. Hanya `GET` dan `POST`; **tidak ada PATCH** (dijawab 405
 oleh middleware `RejectPatch`), juga tidak ada PUT/DELETE. `POST` hanya untuk aksi admin
-(`sistem/job/sinkron`, `sistem/cache/kosongkan`).
+(`sistem/job/sinkron`, `sistem/cache/kosongkan`) dan pertanyaan Jakpar AI (`ai/chat`, token `read`).
 
 **Autentikasi.** Bearer token Sanctum di header `Authorization`. Ability `read` untuk rute fitur,
 `admin` untuk `sistem/*`; `sistem/kesehatan` publik. Token dibuat `php artisan portal:token`.

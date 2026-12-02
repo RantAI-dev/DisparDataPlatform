@@ -55,6 +55,18 @@ it('memakai IP asli dari X-Forwarded-For hanya bila datang dari proxy tepercaya'
     expect(LogHistory::orderBy('id')->pluck('ip')->all())->toBe(['203.0.113.9', '198.51.100.7']);
 });
 
+it('memakai alamat paling kanan yang tidak tepercaya, jadi XFF palsu di depan rantai diabaikan', function () {
+    // Rantai compose (deploy/README.md §IP asli): pengunjung mengirim XFF palsu, reverse proxy di
+    // host menambahkan IP aslinya, Nuxt menambahkan alamat gateway Docker; Nuxt memanggil dari subnet.
+    config(['portal.proxy_tepercaya' => ['172.23.0.0/16']]);
+
+    $this->withServerVariables(['REMOTE_ADDR' => '172.23.0.4'])
+        ->getJson('/api/v1/uji/dataapi', [...tokenAkun(), 'X-Forwarded-For' => '203.0.113.77, 198.51.100.7, 172.23.0.1'])
+        ->assertOk();
+
+    expect(LogHistory::first()->ip)->toBe('198.51.100.7');
+});
+
 it('tidak menggagalkan respons bila log gagal ditulis', function () {
     Log::spy();
     LogHistory::creating(fn () => throw new RuntimeException('Oracle penuh'));

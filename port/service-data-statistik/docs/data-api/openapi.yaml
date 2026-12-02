@@ -1,4 +1,4 @@
-# SALINAN dari repo DisparDataPlatform `lakehouse/data-api/openapi.yaml` @ 6ae0629c8caf21b362143bfd860605d1e8ea1b45.
+# SALINAN dari repo DisparDataPlatform `lakehouse/data-api/openapi.yaml` @ f5f1426de642b44fc499950c5a99845e45670b5d.
 # Jangan diedit di sini: ubah sumbernya, lalu salin ulang (scripts/salin-openapi.sh).
 # Kontrak Data API — ditulis plan 01 portal; dirawat tangan sesudahnya. Jangan dibangkitkan dari kode FastAPI.
 openapi: 3.1.0
@@ -7565,7 +7565,7 @@ paths:
       - lake.bronze_meta.dataset_catalog
       - lake.bronze_meta_sec.dataset_catalog
       x-catatan:
-      - Port `platform-v2/app/api/ai/chat/route.ts` (plans/2026-12-01-portal-jakpar-ai-SPEC.md §3.2). Satu event per baris,
+      - Port `platform-v2/app/api/ai/chat/route.ts` (SPEC Jakpar AI §3.2). Satu event per baris,
         bentuk identik `AgentEvent` v2, plus `error` dan `ping` (tiap 15 detik).
       - Galat sebelum aliran dimulai memakai status HTTP; galat sesudahnya dikirim sebagai event `error`.
       - Batas per klien token (§3.3) — 4 percakapan serentak di kedua mode; 300 pertanyaan per hari WIB hanya mode `dataapi`.

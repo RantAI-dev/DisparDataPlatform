@@ -9,8 +9,7 @@ Reviewer memakai bagian "Checklist" di akhir dokumen ini.
 
 ## 1. Urutan kerja
 
-1. **Kontrak.** Baca baris fitur di `plans/2026-10-21-portal-KONTRAK.md` §2 dan bentuk JSON-nya di
-   `docs/api/data-api.openapi.yaml`. Path Laravel = path Data API dengan awalan `/api`.
+1. **Kontrak.** Baca endpoint fitur dan bentuk JSON-nya di `docs/api/data-api.openapi.yaml`. Path Laravel = path Data API dengan awalan `/api`.
 2. **Skenario.** Tulis `docs/skenario/<fitur>.md`: daftar ID (`XX-B01` backend, `XX-F01`
    frontend, `XX-E01` e2e, `XX-P01` paritas). Satu tes per ID, nama tes diawali ID-nya.
 3. **Fixture.** Tambahkan URL Data API yang dipakai tes dan e2e ke
