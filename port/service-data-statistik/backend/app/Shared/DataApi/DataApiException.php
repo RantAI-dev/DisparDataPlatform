@@ -30,7 +30,10 @@ final class DataApiException extends RuntimeException
     /** Data API tidak terjangkau (koneksi gagal atau timeout). */
     public static function tidakTersedia(?string $jalurHulu = null, ?string $sebab = null): self
     {
-        return new self('UPSTREAM_UNAVAILABLE', 503, jalurHulu: $jalurHulu, sebab: $sebab);
+        // Pesan cURL/Guzzle memuat URL lengkap (termasuk query, mis. kata cari pengguna): dibuang.
+        $sebab = $sebab === null ? null : trim((string) preg_replace('~\s*(for\s+)?https?://\S+~i', '', $sebab));
+
+        return new self('UPSTREAM_UNAVAILABLE', 503, jalurHulu: $jalurHulu, sebab: $sebab === '' ? null : $sebab);
     }
 
     /**

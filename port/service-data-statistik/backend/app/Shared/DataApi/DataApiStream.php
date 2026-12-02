@@ -23,7 +23,7 @@ class DataApiStream
                 ->withOptions(['stream' => true])
                 ->get($this->klien->url($path, $query));
         } catch (ConnectionException $e) {
-            throw DataApiException::tidakTersedia('/'.ltrim($path, '/'), $e->getMessage());
+            throw DataApiException::tidakTersedia(DataApiClient::jalur($path), $e->getMessage());
         }
         if (! $res->successful()) {
             throw DataApiClient::exceptionDari($res, jalurHulu: $path);
@@ -48,7 +48,7 @@ class DataApiStream
                 ->withOptions(['stream' => true])
                 ->post($this->klien->url($path), $body);
         } catch (ConnectionException $e) {
-            throw DataApiException::tidakTersedia('/'.ltrim($path, '/'), $e->getMessage());
+            throw DataApiException::tidakTersedia(DataApiClient::jalur($path), $e->getMessage());
         }
         if (! $res->successful()) {
             throw DataApiClient::exceptionDari($res, teruskan: true, jalurHulu: $path);

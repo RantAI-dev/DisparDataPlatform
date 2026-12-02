@@ -91,7 +91,8 @@ it('mencatat jalur hulu, status, dan sebab di konteks log galat Data API', funct
         ->toThrow(fn (DataApiException $e) => expect($e->context())
             ->toBe(['kode' => 'UPSTREAM_UNAVAILABLE', 'status_hulu' => 502, 'jalur_hulu' => '/v1/indikator/CE1']));
 
-    Http::fake(fn () => throw new ConnectionException('cURL error 28: Operation timed out'));
+    // Pesan cURL asli memuat URL lengkap beserta query (kata cari pengguna); hanya sebabnya yang dicatat.
+    Http::fake(fn () => throw new ConnectionException('cURL error 28: Operation timed out for http://data-api.test/v1/katalog?cari=rahasia'));
     expect(fn () => app(DataApiClient::class)->get('/v1/katalog'))
         ->toThrow(fn (DataApiException $e) => expect($e->context())->toBe([
             'kode' => 'UPSTREAM_UNAVAILABLE', 'status_hulu' => null, 'jalur_hulu' => '/v1/katalog',

@@ -110,7 +110,7 @@ class DataApiClient
     }
 
     /** Jalur Data API untuk log: diawali `/`, tanpa query (bisa memuat kata cari pengguna). */
-    private static function jalur(string $path): string
+    public static function jalur(string $path): string
     {
         return '/'.ltrim((string) strtok($path, '?'), '/');
     }
