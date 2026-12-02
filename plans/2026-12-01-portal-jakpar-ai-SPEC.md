@@ -135,7 +135,7 @@ sebagian yang terkirim, responsnya 400.
 Aturan di Data API:
 
 - **Hanya klien yang terdaftar** di env `AI_KLIEN_MANDIRI` (daftar nama klien token, mis.
-  `kominfo`) yang boleh mengirim header ini; klien lain mendapat 403.
+  `dispar-server`) yang boleh mengirim header ini; klien lain mendapat 403.
 - **Cegah SSRF**: server 148 ada di jaringan kantor, jadi URL dari klien tidak boleh dipakai
   untuk menjangkau jaringan dalam. URL wajib `https`, dan setiap alamat hasil resolusi DNS
   harus publik: bukan loopback, privat, link-local, CGNAT, atau multicast, baik IPv4 maupun
