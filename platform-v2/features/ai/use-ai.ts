@@ -159,7 +159,8 @@ function useAiState() {
         cur.streaming = false;
         cur.status = undefined;
         cur.failed = !ac.signal.aborted;
-        if (!cur.content) cur.content = ac.signal.aborted ? "_Dihentikan._" : `Maaf, terjadi kesalahan: ${msg}`;
+        // Penekanan memakai *…*: mini-markdown hanya mengenal bintang (garis bawah tampil mentah).
+        if (!cur.content) cur.content = ac.signal.aborted ? "*Dihentikan.*" : `Maaf, terjadi kesalahan: ${msg}`;
         commit();
         if (!ac.signal.aborted) setError(msg);
       } finally {
