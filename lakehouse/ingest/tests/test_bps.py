@@ -11,9 +11,11 @@ from dispar_ingest.bps import (
     BpsError,
     ingest_bps,
     merge_wisman_pintu,
+    merge_wisnus_kota,
     parse_hotel_tpk,
     parse_wisman_pintu_dki,
     parse_wisman_soetta_nasional,
+    parse_wisnus_dki_nasional,
     parse_wisnus_kota_tujuan,
     parse_years,
 )
@@ -81,6 +83,46 @@ def test_parse_wisnus_kota_tujuan_tolak_total_tak_cocok():
     }
     with pytest.raises(BpsError, match="Konsistensi wisnus"):
         parse_wisnus_kota_tujuan(payload)
+
+
+def test_parse_wisnus_dki_nasional_dan_merge():
+    dki_rows = [
+        {"tahun": "2026", "bulan": "8", "periode": "2026-08", "kota_tujuan": "Jakarta Pusat", "jumlah_perjalanan": 2005010},
+    ]
+    nas_payload = {
+        "status": "OK",
+        "data-availability": "available",
+        "var": [{"val": 2201}],
+        "turvar": [{"val": 0}],
+        "tahun": [{"val": 126, "label": "2026"}],
+        "turtahun": [
+            {"val": 8, "label": "Agustus"},
+            {"val": 9, "label": "September"},
+            {"val": 10, "label": "Oktober"},
+        ],
+        "vervar": [
+            {"val": 3100, "label": "DKI JAKARTA"},
+            {"val": 3200, "label": "JAWA BARAT"},
+        ],
+        "datacontent": {
+            "3100220101268": 9139186,
+            "3100220101269": 8575371,
+            "31002201012610": 8697586,
+            "3200220101269": 12345678,
+        },
+    }
+    nas_rows = parse_wisnus_dki_nasional(nas_payload)
+    assert len(nas_rows) == 3
+    merged = merge_wisnus_kota(dki_rows, nas_rows)
+    # 2026-08 tetap pakai rincian kota DKI (tidak didobel); 2026-09 & 2026-10 masuk dari BPS Pusat.
+    assert [r["periode"] for r in merged] == ["2026-08", "2026-09", "2026-10"]
+    assert merged[-1] == {
+        "tahun": "2026",
+        "bulan": "10",
+        "periode": "2026-10",
+        "kota_tujuan": "DKI Jakarta",
+        "jumlah_perjalanan": 8697586,
+    }
 
 
 def test_parse_wisman_pintu_dki_dan_merge_nasional():

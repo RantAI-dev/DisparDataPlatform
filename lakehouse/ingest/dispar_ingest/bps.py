@@ -47,6 +47,7 @@ DOMAIN_DKI = "3100"
 DOMAIN_NASIONAL = "0000"
 
 VAR_WISNUS_KOTA = 1330
+VAR_WISNUS_PROVINSI_NASIONAL = 2201
 VAR_WISMAN_PINTU_DKI = 238
 VAR_WISMAN_PINTU_NASIONAL = 1150
 VAR_HOTEL_TPK_BINTANG = 1186
@@ -227,6 +228,70 @@ def parse_wisnus_kota_tujuan(payload: dict[str, Any]) -> list[dict[str, Any]]:
             rows.extend(month_rows)
 
     return sorted(rows, key=lambda r: (r["periode"], r["kota_tujuan"]))
+
+
+def parse_wisnus_dki_nasional(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Urai respons BPS Pusat var 2201 — khusus baris provinsi DKI JAKARTA.
+
+    Dipakai untuk melengkapi bulan terbaru yang sudah rilis di BPS Pusat tetapi
+    belum dipecah per 6 kab/kota di BPS DKI var 1330. Nilai `kota_tujuan`
+    diset 'DKI Jakarta' agar lolos kontrak `konform.dim_wilayah_kunci` (kode 31).
+    """
+    if payload.get("status") != "OK" or payload.get("data-availability") != "available":
+        return []
+
+    var_id = _ambil_var_id(payload, VAR_WISNUS_PROVINSI_NASIONAL)
+    dc: dict[str, Any] = payload.get("datacontent") or {}
+    turvar_list = payload.get("turvar") or [{"val": 0}]
+    turvar_val = turvar_list[0]["val"]
+    tahun_list = _ambil_tahun_list(payload)
+
+    dki_val: Any = None
+    for vv in payload.get("vervar") or []:
+        lbl = re.sub(r"\s+", " ", str(vv.get("label", "")).strip()).lower()
+        if lbl == "dki jakarta":
+            dki_val = vv["val"]
+            break
+    if dki_val is None:
+        return []
+
+    bulan_items: list[tuple[Any, int]] = []
+    for tt in payload.get("turtahun") or []:
+        no = _bulan_ke_nomor(str(tt.get("label", "")))
+        if no is not None:
+            bulan_items.append((tt["val"], no))
+
+    rows: list[dict[str, Any]] = []
+    for th_val, tahun in tahun_list:
+        for tt_val, bulan in bulan_items:
+            k = _dc_key(dki_val, var_id, turvar_val, th_val, tt_val)
+            val = _as_int_or_none(dc.get(k))
+            if val is None:
+                continue
+            rows.append(
+                {
+                    "tahun": str(tahun),
+                    "bulan": str(bulan),
+                    "periode": f"{tahun}-{bulan:02d}",
+                    "kota_tujuan": "DKI Jakarta",
+                    "jumlah_perjalanan": val,
+                }
+            )
+    return sorted(rows, key=lambda r: (r["periode"], r["kota_tujuan"]))
+
+
+def merge_wisnus_kota(
+    dki_rows: list[dict[str, Any]],
+    nasional_dki_rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Gabungkan rincian 6 kota BPS DKI (prioritas) dengan total DKI BPS Pusat
+    untuk periode terbaru yang belum tersedia di BPS DKI."""
+    covered_periods = {r["periode"] for r in dki_rows}
+    merged = list(dki_rows)
+    for r in nasional_dki_rows:
+        if r["periode"] not in covered_periods:
+            merged.append(r)
+    return sorted(merged, key=lambda r: (r["periode"], r["kota_tujuan"]))
 
 
 def parse_wisman_pintu_dki(payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -478,10 +543,19 @@ class BpsClient:
         return self._get_json(f"model/data/lang/ind/domain/{domain}/var/{var_id}/th/{th_id}")
 
     def fetch_wisnus_kota_tujuan(self, min_year: int = MIN_YEAR_WISNUS) -> list[dict[str, Any]]:
-        rows: list[dict[str, Any]] = []
+        dki_rows: list[dict[str, Any]] = []
         for th_id, _yr in self.list_years(DOMAIN_DKI, VAR_WISNUS_KOTA, min_year=min_year):
-            rows.extend(parse_wisnus_kota_tujuan(self.get_data(DOMAIN_DKI, VAR_WISNUS_KOTA, th_id)))
-        return sorted(rows, key=lambda r: (r["periode"], r["kota_tujuan"]))
+            dki_rows.extend(parse_wisnus_kota_tujuan(self.get_data(DOMAIN_DKI, VAR_WISNUS_KOTA, th_id)))
+
+        # Tarik BPS Pusat var 2201 hanya dari tahun terakhir yang ada di BPS DKI ke atas
+        # (cukup 1–2 panggilan) untuk mengisi bulan terbaru yang belum dipecah per kota.
+        min_nas_year = max((int(r["tahun"]) for r in dki_rows), default=min_year)
+        nasional_rows: list[dict[str, Any]] = []
+        for th_id, _yr in self.list_years(DOMAIN_NASIONAL, VAR_WISNUS_PROVINSI_NASIONAL, min_year=min_nas_year):
+            nasional_rows.extend(
+                parse_wisnus_dki_nasional(self.get_data(DOMAIN_NASIONAL, VAR_WISNUS_PROVINSI_NASIONAL, th_id))
+            )
+        return merge_wisnus_kota(dki_rows, nasional_rows)
 
     def fetch_wisman_pintu_masuk(self, min_year: int = MIN_YEAR_WISMAN) -> list[dict[str, Any]]:
         dki_rows: list[dict[str, Any]] = []
