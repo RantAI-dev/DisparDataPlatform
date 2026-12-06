@@ -18,12 +18,12 @@ Baris = list[dict[str, Any]]
 
 def wisman_bulanan(k: Konteks) -> Baris:
     return k.q(
-        """SELECT concat(toString(w.tahun), '-', leftPad(toString(w.bulan_no), 2, '0')) AS periode,
-                toString(w.tahun) AS tahun,
-                toString(w.bulan_no) AS bulan,
-                toString(sum(w.jumlah)) AS jumlah
-         FROM serving.mart_wisman w
-         WHERE w.tahun >= 2024
+        """SELECT formatDateTime(w.periode, '%Y-%m') AS periode,
+                toString(toYear(w.periode)) AS tahun,
+                toString(toMonth(w.periode)) AS bulan,
+                toString(sum(w.jumlah_kunjungan)) AS jumlah
+         FROM silver.wisman_per_pintu_masuk_bulanan_bps w
+         WHERE w.periode IS NOT NULL AND toYear(w.periode) >= 2024
          GROUP BY periode, tahun, bulan ORDER BY periode"""
     )
 
