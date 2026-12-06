@@ -156,6 +156,8 @@ services:
       TENANT: ${TENANT:-dispar-dki}
       CH_HOST: lake-clickhouse
       CH_PASSWORD: ${CH_PASSWORD:-disparch}
+      # WebAPI BPS (nilai asli HANYA di Portainer stack Env — repo ini public).
+      BPS_API_KEY: ${BPS_API_KEY:-}
     volumes:
       # Repo di-mount read-only sebagai sumber berkas sekunder.
       - ../:/repo:ro
@@ -189,6 +191,8 @@ services:
       BACKUP_S3_SECRET_KEY: ${BACKUP_S3_SECRET_KEY:-}
       # Alerting: webhook Slack/Discord/generic (kosong = hanya log).
       ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      # WebAPI BPS (nilai asli HANYA di Portainer stack Env — repo ini public).
+      BPS_API_KEY: ${BPS_API_KEY:-}
     volumes:
       - lake_dagster:/opt/dagster
     ports:

@@ -257,10 +257,18 @@ def main(argv: list[str] | None = None) -> int:
     p_file = sub.add_parser("files", help="tarik berkas lokal")
     p_file.add_argument("--root", default=None)
 
+    sub.add_parser("bps", help="tarik deret waktu resmi dari WebAPI BPS")
+
     args = p.parse_args(argv)
     if args.perintah == "sdi":
         laporan = ingest_sdi(limit=args.limit, only=args.only)
         return 1 if laporan["berhasil"] == 0 else 0
+    if args.perintah == "bps":
+        from .bps import ingest_bps
+
+        laporan = ingest_bps()
+        print(json.dumps(laporan, indent=2, ensure_ascii=False), flush=True)
+        return 1 if laporan.get("gagal") else 0
     laporan = ingest_files(root=args.root)
     return 1 if laporan["gagal"] > 0 else 0
 

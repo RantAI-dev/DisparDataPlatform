@@ -1,1 +1,1441 @@
-{"slug": "wisman-per-pintu-masuk-bulanan-bps", "title": "Wisatawan Mancanegara yang Datang ke DKI Jakarta Menurut Pintu Masuk dan Bulan", "description": "Kunjungan wisman bulanan per pintu masuk DKI Jakarta (Soekarno-Hatta, Halim Perdana Kusuma, Tanjung Priok). Sumber: tabel statistik BPS Provinsi DKI Jakarta. Periode tersedia: 2024.", "columns": [{"key": "tahun", "label": "Tahun", "type": "string", "description": null}, {"key": "bulan", "label": "Bulan", "type": "string", "description": null}, {"key": "periode", "label": "Periode", "type": "string", "description": "YYYY-MM"}, {"key": "pintu_masuk", "label": "Pintu Masuk", "type": "string", "description": null}, {"key": "jumlah_kunjungan", "label": "Jumlah Kunjungan", "type": "number", "description": "kunjungan"}], "rows": [{"tahun": "2024", "bulan": "1", "periode": "2024-01", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 63}, {"tahun": "2024", "bulan": "1", "periode": "2024-01", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 157979}, {"tahun": "2024", "bulan": "1", "periode": "2024-01", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 6}, {"tahun": "2024", "bulan": "2", "periode": "2024-02", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 94}, {"tahun": "2024", "bulan": "2", "periode": "2024-02", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 187641}, {"tahun": "2024", "bulan": "2", "periode": "2024-02", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 2286}, {"tahun": "2024", "bulan": "3", "periode": "2024-03", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 91}, {"tahun": "2024", "bulan": "3", "periode": "2024-03", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 160917}, {"tahun": "2024", "bulan": "3", "periode": "2024-03", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 0}, {"tahun": "2024", "bulan": "4", "periode": "2024-04", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 121}, {"tahun": "2024", "bulan": "4", "periode": "2024-04", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 157409}, {"tahun": "2024", "bulan": "4", "periode": "2024-04", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 0}, {"tahun": "2024", "bulan": "5", "periode": "2024-05", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 86}, {"tahun": "2024", "bulan": "5", "periode": "2024-05", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 201574}, {"tahun": "2024", "bulan": "5", "periode": "2024-05", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 4}, {"tahun": "2024", "bulan": "6", "periode": "2024-06", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 336}, {"tahun": "2024", "bulan": "6", "periode": "2024-06", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 225985}, {"tahun": "2024", "bulan": "6", "periode": "2024-06", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 1023}, {"tahun": "2024", "bulan": "7", "periode": "2024-07", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 247}, {"tahun": "2024", "bulan": "7", "periode": "2024-07", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 271680}, {"tahun": "2024", "bulan": "7", "periode": "2024-07", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 718}, {"tahun": "2024", "bulan": "8", "periode": "2024-08", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 324}, {"tahun": "2024", "bulan": "8", "periode": "2024-08", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 272849}, {"tahun": "2024", "bulan": "8", "periode": "2024-08", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 2830}, {"tahun": "2024", "bulan": "9", "periode": "2024-09", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 96}, {"tahun": "2024", "bulan": "9", "periode": "2024-09", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 250852}, {"tahun": "2024", "bulan": "9", "periode": "2024-09", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 0}, {"tahun": "2024", "bulan": "10", "periode": "2024-10", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 140}, {"tahun": "2024", "bulan": "10", "periode": "2024-10", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 218170}, {"tahun": "2024", "bulan": "10", "periode": "2024-10", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 0}, {"tahun": "2024", "bulan": "11", "periode": "2024-11", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 171}, {"tahun": "2024", "bulan": "11", "periode": "2024-11", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 212178}, {"tahun": "2024", "bulan": "11", "periode": "2024-11", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 1743}, {"tahun": "2024", "bulan": "12", "periode": "2024-12", "pintu_masuk": "Bandara Halim Perdana Kusuma", "jumlah_kunjungan": 74}, {"tahun": "2024", "bulan": "12", "periode": "2024-12", "pintu_masuk": "Bandara Soekarno-Hatta", "jumlah_kunjungan": 207019}, {"tahun": "2024", "bulan": "12", "periode": "2024-12", "pintu_masuk": "Pelabuhan Tanjung Priok", "jumlah_kunjungan": 863}]}
+{
+  "slug": "wisman-per-pintu-masuk-bulanan-bps",
+  "title": "Wisatawan Mancanegara ke DKI Jakarta Menurut Pintu Masuk dan Bulan (BPS)",
+  "description": "Kunjungan wisman bulanan menurut pintu masuk dari WebAPI BPS: 3 pintu DKI (Soekarno-Hatta, Halim Perdana Kusuma, Tanjung Priok; BPS DKI var 238) dilengkapi Soekarno-Hatta (BPS Pusat var 1150) untuk tahun terbaru. Cakupan 2019-01 s.d. 2026-10.",
+  "columns": [
+    {
+      "key": "tahun",
+      "label": "Tahun",
+      "type": "number"
+    },
+    {
+      "key": "bulan",
+      "label": "Bulan",
+      "type": "number"
+    },
+    {
+      "key": "periode",
+      "label": "Periode",
+      "type": "text"
+    },
+    {
+      "key": "pintu_masuk",
+      "label": "Pintu Masuk",
+      "type": "text"
+    },
+    {
+      "key": "jumlah_kunjungan",
+      "label": "Jumlah Kunjungan",
+      "type": "number"
+    }
+  ],
+  "rows": [
+    {
+      "tahun": "2019",
+      "bulan": "1",
+      "periode": "2019-01",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 196
+    },
+    {
+      "tahun": "2019",
+      "bulan": "1",
+      "periode": "2019-01",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 174963
+    },
+    {
+      "tahun": "2019",
+      "bulan": "1",
+      "periode": "2019-01",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2019",
+      "bulan": "2",
+      "periode": "2019-02",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 112
+    },
+    {
+      "tahun": "2019",
+      "bulan": "2",
+      "periode": "2019-02",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 196183
+    },
+    {
+      "tahun": "2019",
+      "bulan": "2",
+      "periode": "2019-02",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2019",
+      "bulan": "3",
+      "periode": "2019-03",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 205
+    },
+    {
+      "tahun": "2019",
+      "bulan": "3",
+      "periode": "2019-03",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 214161
+    },
+    {
+      "tahun": "2019",
+      "bulan": "3",
+      "periode": "2019-03",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2019",
+      "bulan": "4",
+      "periode": "2019-04",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 135
+    },
+    {
+      "tahun": "2019",
+      "bulan": "4",
+      "periode": "2019-04",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 196977
+    },
+    {
+      "tahun": "2019",
+      "bulan": "4",
+      "periode": "2019-04",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2019",
+      "bulan": "5",
+      "periode": "2019-05",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 142
+    },
+    {
+      "tahun": "2019",
+      "bulan": "5",
+      "periode": "2019-05",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 156654
+    },
+    {
+      "tahun": "2019",
+      "bulan": "5",
+      "periode": "2019-05",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2019",
+      "bulan": "6",
+      "periode": "2019-06",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 89
+    },
+    {
+      "tahun": "2019",
+      "bulan": "6",
+      "periode": "2019-06",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 190031
+    },
+    {
+      "tahun": "2019",
+      "bulan": "6",
+      "periode": "2019-06",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2019",
+      "bulan": "7",
+      "periode": "2019-07",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 365
+    },
+    {
+      "tahun": "2019",
+      "bulan": "7",
+      "periode": "2019-07",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 267143
+    },
+    {
+      "tahun": "2019",
+      "bulan": "7",
+      "periode": "2019-07",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2019",
+      "bulan": "8",
+      "periode": "2019-08",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 212
+    },
+    {
+      "tahun": "2019",
+      "bulan": "8",
+      "periode": "2019-08",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 251596
+    },
+    {
+      "tahun": "2019",
+      "bulan": "8",
+      "periode": "2019-08",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2019",
+      "bulan": "9",
+      "periode": "2019-09",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 181
+    },
+    {
+      "tahun": "2019",
+      "bulan": "9",
+      "periode": "2019-09",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 211775
+    },
+    {
+      "tahun": "2019",
+      "bulan": "9",
+      "periode": "2019-09",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2019",
+      "bulan": "10",
+      "periode": "2019-10",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 195
+    },
+    {
+      "tahun": "2019",
+      "bulan": "10",
+      "periode": "2019-10",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 189759
+    },
+    {
+      "tahun": "2019",
+      "bulan": "10",
+      "periode": "2019-10",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2019",
+      "bulan": "11",
+      "periode": "2019-11",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 9
+    },
+    {
+      "tahun": "2019",
+      "bulan": "11",
+      "periode": "2019-11",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 183759
+    },
+    {
+      "tahun": "2019",
+      "bulan": "11",
+      "periode": "2019-11",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2019",
+      "bulan": "12",
+      "periode": "2019-12",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 87
+    },
+    {
+      "tahun": "2019",
+      "bulan": "12",
+      "periode": "2019-12",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 186723
+    },
+    {
+      "tahun": "2019",
+      "bulan": "12",
+      "periode": "2019-12",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2020",
+      "bulan": "1",
+      "periode": "2020-01",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 161
+    },
+    {
+      "tahun": "2020",
+      "bulan": "1",
+      "periode": "2020-01",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 173453
+    },
+    {
+      "tahun": "2020",
+      "bulan": "2",
+      "periode": "2020-02",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 205
+    },
+    {
+      "tahun": "2020",
+      "bulan": "2",
+      "periode": "2020-02",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 131032
+    },
+    {
+      "tahun": "2020",
+      "bulan": "3",
+      "periode": "2020-03",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 90
+    },
+    {
+      "tahun": "2020",
+      "bulan": "3",
+      "periode": "2020-03",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 52631
+    },
+    {
+      "tahun": "2020",
+      "bulan": "4",
+      "periode": "2020-04",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 7
+    },
+    {
+      "tahun": "2020",
+      "bulan": "4",
+      "periode": "2020-04",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 417
+    },
+    {
+      "tahun": "2020",
+      "bulan": "5",
+      "periode": "2020-05",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 19
+    },
+    {
+      "tahun": "2020",
+      "bulan": "5",
+      "periode": "2020-05",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 395
+    },
+    {
+      "tahun": "2020",
+      "bulan": "6",
+      "periode": "2020-06",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 15
+    },
+    {
+      "tahun": "2020",
+      "bulan": "6",
+      "periode": "2020-06",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 909
+    },
+    {
+      "tahun": "2020",
+      "bulan": "7",
+      "periode": "2020-07",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 27
+    },
+    {
+      "tahun": "2020",
+      "bulan": "7",
+      "periode": "2020-07",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 3119
+    },
+    {
+      "tahun": "2020",
+      "bulan": "8",
+      "periode": "2020-08",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 18
+    },
+    {
+      "tahun": "2020",
+      "bulan": "8",
+      "periode": "2020-08",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 4469
+    },
+    {
+      "tahun": "2020",
+      "bulan": "9",
+      "periode": "2020-09",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 60
+    },
+    {
+      "tahun": "2020",
+      "bulan": "9",
+      "periode": "2020-09",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 7468
+    },
+    {
+      "tahun": "2020",
+      "bulan": "10",
+      "periode": "2020-10",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 37
+    },
+    {
+      "tahun": "2020",
+      "bulan": "10",
+      "periode": "2020-10",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 10492
+    },
+    {
+      "tahun": "2020",
+      "bulan": "11",
+      "periode": "2020-11",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 56
+    },
+    {
+      "tahun": "2020",
+      "bulan": "11",
+      "periode": "2020-11",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 14309
+    },
+    {
+      "tahun": "2020",
+      "bulan": "12",
+      "periode": "2020-12",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 46
+    },
+    {
+      "tahun": "2020",
+      "bulan": "12",
+      "periode": "2020-12",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 21812
+    },
+    {
+      "tahun": "2021",
+      "bulan": "1",
+      "periode": "2021-01",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 10
+    },
+    {
+      "tahun": "2021",
+      "bulan": "1",
+      "periode": "2021-01",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 1238
+    },
+    {
+      "tahun": "2021",
+      "bulan": "2",
+      "periode": "2021-02",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 8
+    },
+    {
+      "tahun": "2021",
+      "bulan": "2",
+      "periode": "2021-02",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 5958
+    },
+    {
+      "tahun": "2021",
+      "bulan": "3",
+      "periode": "2021-03",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 10
+    },
+    {
+      "tahun": "2021",
+      "bulan": "3",
+      "periode": "2021-03",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 10188
+    },
+    {
+      "tahun": "2021",
+      "bulan": "4",
+      "periode": "2021-04",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 11
+    },
+    {
+      "tahun": "2021",
+      "bulan": "4",
+      "periode": "2021-04",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 15471
+    },
+    {
+      "tahun": "2021",
+      "bulan": "5",
+      "periode": "2021-05",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 7
+    },
+    {
+      "tahun": "2021",
+      "bulan": "5",
+      "periode": "2021-05",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 12775
+    },
+    {
+      "tahun": "2021",
+      "bulan": "6",
+      "periode": "2021-06",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 35
+    },
+    {
+      "tahun": "2021",
+      "bulan": "6",
+      "periode": "2021-06",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 13448
+    },
+    {
+      "tahun": "2021",
+      "bulan": "7",
+      "periode": "2021-07",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 5
+    },
+    {
+      "tahun": "2021",
+      "bulan": "7",
+      "periode": "2021-07",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 5466
+    },
+    {
+      "tahun": "2021",
+      "bulan": "8",
+      "periode": "2021-08",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 1071
+    },
+    {
+      "tahun": "2021",
+      "bulan": "9",
+      "periode": "2021-09",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 54
+    },
+    {
+      "tahun": "2021",
+      "bulan": "9",
+      "periode": "2021-09",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 4081
+    },
+    {
+      "tahun": "2021",
+      "bulan": "10",
+      "periode": "2021-10",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 31
+    },
+    {
+      "tahun": "2021",
+      "bulan": "10",
+      "periode": "2021-10",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 13700
+    },
+    {
+      "tahun": "2021",
+      "bulan": "11",
+      "periode": "2021-11",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 75
+    },
+    {
+      "tahun": "2021",
+      "bulan": "11",
+      "periode": "2021-11",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 18971
+    },
+    {
+      "tahun": "2021",
+      "bulan": "12",
+      "periode": "2021-12",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 53
+    },
+    {
+      "tahun": "2021",
+      "bulan": "12",
+      "periode": "2021-12",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 16696
+    },
+    {
+      "tahun": "2022",
+      "bulan": "1",
+      "periode": "2022-01",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 16
+    },
+    {
+      "tahun": "2022",
+      "bulan": "1",
+      "periode": "2022-01",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 14073
+    },
+    {
+      "tahun": "2022",
+      "bulan": "2",
+      "periode": "2022-02",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2022",
+      "bulan": "2",
+      "periode": "2022-02",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 15406
+    },
+    {
+      "tahun": "2022",
+      "bulan": "3",
+      "periode": "2022-03",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2022",
+      "bulan": "3",
+      "periode": "2022-03",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 23320
+    },
+    {
+      "tahun": "2022",
+      "bulan": "4",
+      "periode": "2022-04",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2022",
+      "bulan": "4",
+      "periode": "2022-04",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 36061
+    },
+    {
+      "tahun": "2022",
+      "bulan": "5",
+      "periode": "2022-05",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2022",
+      "bulan": "5",
+      "periode": "2022-05",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 57844
+    },
+    {
+      "tahun": "2022",
+      "bulan": "6",
+      "periode": "2022-06",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2022",
+      "bulan": "6",
+      "periode": "2022-06",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 85587
+    },
+    {
+      "tahun": "2022",
+      "bulan": "7",
+      "periode": "2022-07",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 18
+    },
+    {
+      "tahun": "2022",
+      "bulan": "7",
+      "periode": "2022-07",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 119179
+    },
+    {
+      "tahun": "2022",
+      "bulan": "8",
+      "periode": "2022-08",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 11
+    },
+    {
+      "tahun": "2022",
+      "bulan": "8",
+      "periode": "2022-08",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 121427
+    },
+    {
+      "tahun": "2022",
+      "bulan": "9",
+      "periode": "2022-09",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 106
+    },
+    {
+      "tahun": "2022",
+      "bulan": "9",
+      "periode": "2022-09",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 111033
+    },
+    {
+      "tahun": "2022",
+      "bulan": "10",
+      "periode": "2022-10",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 61
+    },
+    {
+      "tahun": "2022",
+      "bulan": "10",
+      "periode": "2022-10",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 112527
+    },
+    {
+      "tahun": "2022",
+      "bulan": "11",
+      "periode": "2022-11",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 229
+    },
+    {
+      "tahun": "2022",
+      "bulan": "11",
+      "periode": "2022-11",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 113729
+    },
+    {
+      "tahun": "2022",
+      "bulan": "12",
+      "periode": "2022-12",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 80
+    },
+    {
+      "tahun": "2022",
+      "bulan": "12",
+      "periode": "2022-12",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 124475
+    },
+    {
+      "tahun": "2023",
+      "bulan": "1",
+      "periode": "2023-01",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 76
+    },
+    {
+      "tahun": "2023",
+      "bulan": "1",
+      "periode": "2023-01",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 115101
+    },
+    {
+      "tahun": "2023",
+      "bulan": "1",
+      "periode": "2023-01",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2023",
+      "bulan": "2",
+      "periode": "2023-02",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 70
+    },
+    {
+      "tahun": "2023",
+      "bulan": "2",
+      "periode": "2023-02",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 124803
+    },
+    {
+      "tahun": "2023",
+      "bulan": "2",
+      "periode": "2023-02",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 1894
+    },
+    {
+      "tahun": "2023",
+      "bulan": "3",
+      "periode": "2023-03",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 63
+    },
+    {
+      "tahun": "2023",
+      "bulan": "3",
+      "periode": "2023-03",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 140859
+    },
+    {
+      "tahun": "2023",
+      "bulan": "3",
+      "periode": "2023-03",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 34
+    },
+    {
+      "tahun": "2023",
+      "bulan": "4",
+      "periode": "2023-04",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 75
+    },
+    {
+      "tahun": "2023",
+      "bulan": "4",
+      "periode": "2023-04",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 99289
+    },
+    {
+      "tahun": "2023",
+      "bulan": "4",
+      "periode": "2023-04",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2023",
+      "bulan": "5",
+      "periode": "2023-05",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 142
+    },
+    {
+      "tahun": "2023",
+      "bulan": "5",
+      "periode": "2023-05",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 158550
+    },
+    {
+      "tahun": "2023",
+      "bulan": "5",
+      "periode": "2023-05",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 31
+    },
+    {
+      "tahun": "2023",
+      "bulan": "6",
+      "periode": "2023-06",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 67
+    },
+    {
+      "tahun": "2023",
+      "bulan": "6",
+      "periode": "2023-06",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 161114
+    },
+    {
+      "tahun": "2023",
+      "bulan": "6",
+      "periode": "2023-06",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 12
+    },
+    {
+      "tahun": "2023",
+      "bulan": "7",
+      "periode": "2023-07",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 698
+    },
+    {
+      "tahun": "2023",
+      "bulan": "7",
+      "periode": "2023-07",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 204000
+    },
+    {
+      "tahun": "2023",
+      "bulan": "7",
+      "periode": "2023-07",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 20
+    },
+    {
+      "tahun": "2023",
+      "bulan": "8",
+      "periode": "2023-08",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 169
+    },
+    {
+      "tahun": "2023",
+      "bulan": "8",
+      "periode": "2023-08",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 218512
+    },
+    {
+      "tahun": "2023",
+      "bulan": "8",
+      "periode": "2023-08",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2023",
+      "bulan": "9",
+      "periode": "2023-09",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 134
+    },
+    {
+      "tahun": "2023",
+      "bulan": "9",
+      "periode": "2023-09",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 190058
+    },
+    {
+      "tahun": "2023",
+      "bulan": "9",
+      "periode": "2023-09",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2023",
+      "bulan": "10",
+      "periode": "2023-10",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 87
+    },
+    {
+      "tahun": "2023",
+      "bulan": "10",
+      "periode": "2023-10",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 181627
+    },
+    {
+      "tahun": "2023",
+      "bulan": "10",
+      "periode": "2023-10",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 2
+    },
+    {
+      "tahun": "2023",
+      "bulan": "11",
+      "periode": "2023-11",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 105
+    },
+    {
+      "tahun": "2023",
+      "bulan": "11",
+      "periode": "2023-11",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 186695
+    },
+    {
+      "tahun": "2023",
+      "bulan": "11",
+      "periode": "2023-11",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 4661
+    },
+    {
+      "tahun": "2023",
+      "bulan": "12",
+      "periode": "2023-12",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 58
+    },
+    {
+      "tahun": "2023",
+      "bulan": "12",
+      "periode": "2023-12",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 172397
+    },
+    {
+      "tahun": "2023",
+      "bulan": "12",
+      "periode": "2023-12",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 1656
+    },
+    {
+      "tahun": "2024",
+      "bulan": "1",
+      "periode": "2024-01",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 63
+    },
+    {
+      "tahun": "2024",
+      "bulan": "1",
+      "periode": "2024-01",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 157979
+    },
+    {
+      "tahun": "2024",
+      "bulan": "1",
+      "periode": "2024-01",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 6
+    },
+    {
+      "tahun": "2024",
+      "bulan": "2",
+      "periode": "2024-02",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 94
+    },
+    {
+      "tahun": "2024",
+      "bulan": "2",
+      "periode": "2024-02",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 187641
+    },
+    {
+      "tahun": "2024",
+      "bulan": "2",
+      "periode": "2024-02",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 2286
+    },
+    {
+      "tahun": "2024",
+      "bulan": "3",
+      "periode": "2024-03",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 91
+    },
+    {
+      "tahun": "2024",
+      "bulan": "3",
+      "periode": "2024-03",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 160917
+    },
+    {
+      "tahun": "2024",
+      "bulan": "3",
+      "periode": "2024-03",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2024",
+      "bulan": "4",
+      "periode": "2024-04",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 121
+    },
+    {
+      "tahun": "2024",
+      "bulan": "4",
+      "periode": "2024-04",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 157409
+    },
+    {
+      "tahun": "2024",
+      "bulan": "4",
+      "periode": "2024-04",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2024",
+      "bulan": "5",
+      "periode": "2024-05",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 86
+    },
+    {
+      "tahun": "2024",
+      "bulan": "5",
+      "periode": "2024-05",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 201574
+    },
+    {
+      "tahun": "2024",
+      "bulan": "5",
+      "periode": "2024-05",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 4
+    },
+    {
+      "tahun": "2024",
+      "bulan": "6",
+      "periode": "2024-06",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 336
+    },
+    {
+      "tahun": "2024",
+      "bulan": "6",
+      "periode": "2024-06",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 225985
+    },
+    {
+      "tahun": "2024",
+      "bulan": "6",
+      "periode": "2024-06",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 1023
+    },
+    {
+      "tahun": "2024",
+      "bulan": "7",
+      "periode": "2024-07",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 247
+    },
+    {
+      "tahun": "2024",
+      "bulan": "7",
+      "periode": "2024-07",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 271680
+    },
+    {
+      "tahun": "2024",
+      "bulan": "7",
+      "periode": "2024-07",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 718
+    },
+    {
+      "tahun": "2024",
+      "bulan": "8",
+      "periode": "2024-08",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 324
+    },
+    {
+      "tahun": "2024",
+      "bulan": "8",
+      "periode": "2024-08",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 272849
+    },
+    {
+      "tahun": "2024",
+      "bulan": "8",
+      "periode": "2024-08",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 2830
+    },
+    {
+      "tahun": "2024",
+      "bulan": "9",
+      "periode": "2024-09",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 96
+    },
+    {
+      "tahun": "2024",
+      "bulan": "9",
+      "periode": "2024-09",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 250852
+    },
+    {
+      "tahun": "2024",
+      "bulan": "9",
+      "periode": "2024-09",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2024",
+      "bulan": "10",
+      "periode": "2024-10",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 140
+    },
+    {
+      "tahun": "2024",
+      "bulan": "10",
+      "periode": "2024-10",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 218170
+    },
+    {
+      "tahun": "2024",
+      "bulan": "10",
+      "periode": "2024-10",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 0
+    },
+    {
+      "tahun": "2024",
+      "bulan": "11",
+      "periode": "2024-11",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 171
+    },
+    {
+      "tahun": "2024",
+      "bulan": "11",
+      "periode": "2024-11",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 212178
+    },
+    {
+      "tahun": "2024",
+      "bulan": "11",
+      "periode": "2024-11",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 1743
+    },
+    {
+      "tahun": "2024",
+      "bulan": "12",
+      "periode": "2024-12",
+      "pintu_masuk": "Bandara Halim Perdana Kusuma",
+      "jumlah_kunjungan": 74
+    },
+    {
+      "tahun": "2024",
+      "bulan": "12",
+      "periode": "2024-12",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 207019
+    },
+    {
+      "tahun": "2024",
+      "bulan": "12",
+      "periode": "2024-12",
+      "pintu_masuk": "Pelabuhan Tanjung Priok",
+      "jumlah_kunjungan": 863
+    },
+    {
+      "tahun": "2025",
+      "bulan": "1",
+      "periode": "2025-01",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 193433
+    },
+    {
+      "tahun": "2025",
+      "bulan": "2",
+      "periode": "2025-02",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 199306
+    },
+    {
+      "tahun": "2025",
+      "bulan": "3",
+      "periode": "2025-03",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 146390
+    },
+    {
+      "tahun": "2025",
+      "bulan": "4",
+      "periode": "2025-04",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 186523
+    },
+    {
+      "tahun": "2025",
+      "bulan": "5",
+      "periode": "2025-05",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 233751
+    },
+    {
+      "tahun": "2025",
+      "bulan": "6",
+      "periode": "2025-06",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 236013
+    },
+    {
+      "tahun": "2025",
+      "bulan": "7",
+      "periode": "2025-07",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 290369
+    },
+    {
+      "tahun": "2025",
+      "bulan": "8",
+      "periode": "2025-08",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 304970
+    },
+    {
+      "tahun": "2025",
+      "bulan": "9",
+      "periode": "2025-09",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 244404
+    },
+    {
+      "tahun": "2025",
+      "bulan": "10",
+      "periode": "2025-10",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 254968
+    },
+    {
+      "tahun": "2025",
+      "bulan": "11",
+      "periode": "2025-11",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 240330
+    },
+    {
+      "tahun": "2025",
+      "bulan": "12",
+      "periode": "2025-12",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 230381
+    },
+    {
+      "tahun": "2026",
+      "bulan": "1",
+      "periode": "2026-01",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 212826
+    },
+    {
+      "tahun": "2026",
+      "bulan": "2",
+      "periode": "2026-02",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 205165
+    },
+    {
+      "tahun": "2026",
+      "bulan": "3",
+      "periode": "2026-03",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 157262
+    },
+    {
+      "tahun": "2026",
+      "bulan": "4",
+      "periode": "2026-04",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 227830
+    },
+    {
+      "tahun": "2026",
+      "bulan": "5",
+      "periode": "2026-05",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 235207
+    },
+    {
+      "tahun": "2026",
+      "bulan": "6",
+      "periode": "2026-06",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 240681
+    },
+    {
+      "tahun": "2026",
+      "bulan": "7",
+      "periode": "2026-07",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 307051
+    },
+    {
+      "tahun": "2026",
+      "bulan": "8",
+      "periode": "2026-08",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 323880
+    },
+    {
+      "tahun": "2026",
+      "bulan": "9",
+      "periode": "2026-09",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 256248
+    },
+    {
+      "tahun": "2026",
+      "bulan": "10",
+      "periode": "2026-10",
+      "pintu_masuk": "Bandara Soekarno-Hatta",
+      "jumlah_kunjungan": 256392
+    }
+  ]
+}
