@@ -25,15 +25,17 @@ from dagster import (
 )
 
 from dispar_ingest import refresh
+from dispar_ingest.bps import ingest_bps
 from dispar_ingest.notify import notify
 from dispar_ingest.run_bronze import ingest_files, ingest_sdi
 from dispar_ingest.secondary_ingest import ingest_secondary
 from dispar_ingest.silver import generate_silver
 
 
-# Bronze ditulis berurutan (sdi -> files -> sekunder): ketiganya meng-append ke
-# tabel yang sama, bronze_meta.ingest_log, dan commit Iceberg paralel ke satu
-# tabel saling menggagalkan.
+# Bronze ditulis berurutan (sdi -> files -> sekunder -> bps): semuanya meng-append
+# ke tabel yang sama, bronze_meta.ingest_log, dan commit Iceberg paralel ke satu
+# tabel saling menggagalkan. bronze_bps jalan setelah bronze_sekunder supaya data
+# live WebAPI BPS selalu menimpa snapshot berkas fallback di repo.
 @asset(group_name="bronze", description="Tarik 183 dataset SDI ke Iceberg (all-string + audit)")
 def bronze_sdi(context) -> None:
     laporan = ingest_sdi()
@@ -66,6 +68,25 @@ def bronze_sekunder(context) -> None:
 
 @asset(
     group_name="bronze",
+    deps=[bronze_sekunder],
+    description="Tarik deret waktu resmi WebAPI BPS (wisnus kota, wisman pintu masuk, TPK hotel)",
+)
+def bronze_bps(context) -> None:
+    laporan = ingest_bps()
+    context.add_output_metadata({
+        "status": laporan["status"],
+        "diperbarui": laporan["diperbarui"],
+        "dilewati": laporan["dilewati"],
+        "baris": laporan["baris_total"],
+        "gagal": len(laporan["gagal"]),
+    })
+    if laporan["gagal"]:
+        ringkas = ", ".join(g["sumber_id"] for g in laporan["gagal"])
+        notify(f"bronze_bps parsial/gagal pada: {ringkas}", "warn")
+
+
+@asset(
+    group_name="bronze",
     deps=[bronze_sdi],
     description="Tangkap metadata katalog & definisi kolom SDI ke bronze_meta, lalu isi total",
 )
@@ -81,7 +102,7 @@ def sdi_meta(context) -> None:
     })
 
 
-@asset(group_name="silver", deps=[bronze_sdi, bronze_files, bronze_sekunder, sdi_meta],
+@asset(group_name="silver", deps=[bronze_sdi, bronze_files, bronze_sekunder, bronze_bps, sdi_meta],
        description="Sambungkan ClickHouse ke katalog Iceberg")
 def lake_db(context) -> None:
     context.log.info(refresh.recreate_lake_db() or "")
@@ -189,6 +210,7 @@ refresh_job = define_asset_job(
         bronze_sdi,
         bronze_files,
         bronze_sekunder,
+        bronze_bps,
         sdi_meta,
         lake_db,
         functions_dim,
@@ -207,12 +229,14 @@ ops_job = define_asset_job("ops_backup_maintenance", selection=[backup_lake, ice
 daily = ScheduleDefinition(
     job=refresh_job,
     cron_schedule="0 2 * * *",
+    execution_timezone="Asia/Jakarta",
     default_status=DefaultScheduleStatus.RUNNING,
 )
-# Backup + maintenance harian 04:00 (setelah refresh selesai).
+# Backup + maintenance harian 04:00 WIB (setelah refresh selesai).
 ops_daily = ScheduleDefinition(
     job=ops_job,
     cron_schedule="0 4 * * *",
+    execution_timezone="Asia/Jakarta",
     default_status=DefaultScheduleStatus.RUNNING,
 )
 
@@ -232,6 +256,7 @@ defs = Definitions(
         bronze_sdi,
         bronze_files,
         bronze_sekunder,
+        bronze_bps,
         sdi_meta,
         lake_db,
         functions_dim,

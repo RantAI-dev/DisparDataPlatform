@@ -140,6 +140,8 @@ def run_quality(fail_on_error: bool = False) -> dict:
 
         ch.insert("_silver_meta.rowcount_history", [[tabel, int(n)]], column_names=["tabel", "baris"])
 
+    _crosscheck_wisman_bps(ch)
+
     # Rekap verdict per tabel dari cek yang baru ditulis.
     verd = ch.query(
         """SELECT tabel, max(multiIf(verdict='fail',3,verdict='warn',2,1)) v
@@ -154,6 +156,44 @@ def run_quality(fail_on_error: bool = False) -> dict:
         print("QUALITY GATE FAIL:", "; ".join(hasil["fails"][:10]), file=sys.stderr, flush=True)
         return hasil
     return hasil
+
+
+def _crosscheck_wisman_bps(ch) -> None:
+    """Bandingkan total bulanan wisman SDI vs Soekarno-Hatta BPS.
+
+    SDI mencakup 3 pintu (Soetta + Halim + Tanjung Priok), jadi SDI < Soetta BPS
+    mustahil terjadi, dan selisih >5% di atas Soetta menandakan anomali.
+    Dicatat sebagai `warn` (non-blocking) di _silver_meta.quality.
+    """
+    try:
+        rows = ch.query(
+            """
+            WITH sdi AS (
+                SELECT formatDateTime(periode_data, '%Y-%m') AS ym, sum(jumlah_kunjungan) AS jml
+                FROM silver.data_jumlah_wisatawan_mancanegara_berdasarkan_kebangsaan
+                WHERE periode_data IS NOT NULL AND jumlah_kunjungan IS NOT NULL
+                GROUP BY ym
+            ), bps AS (
+                SELECT formatDateTime(periode, '%Y-%m') AS ym, sum(jumlah_kunjungan) AS jml
+                FROM silver.wisman_per_pintu_masuk_bulanan_bps
+                WHERE periode IS NOT NULL AND pintu_masuk = 'Bandara Soekarno-Hatta'
+                GROUP BY ym
+            )
+            SELECT sdi.ym, sdi.jml, bps.jml
+            FROM sdi INNER JOIN bps ON sdi.ym = bps.ym
+            WHERE sdi.jml < bps.jml OR sdi.jml > bps.jml * 1.05
+            ORDER BY sdi.ym
+            """
+        ).result_rows
+    except Exception:  # noqa: BLE001
+        return
+
+    tabel = "data_jumlah_wisatawan_mancanegara_berdasarkan_kebangsaan"
+    if not rows:
+        _record(ch, tabel, "crosscheck_bps", 0, "pass", "selaras dengan BPS Soekarno-Hatta")
+    else:
+        ringkas = ", ".join(f"{ym} (SDI {int(s)} vs BPS {int(b)})" for ym, s, b in rows[:8])
+        _record(ch, tabel, "crosscheck_bps", len(rows), "warn", f"{len(rows)} bulan menyimpang: {ringkas}")
 
 
 def _record(ch, tabel, cek, nilai, verdict, detail) -> None:

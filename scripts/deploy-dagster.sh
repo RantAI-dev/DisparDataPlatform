@@ -39,6 +39,7 @@ fi
 [[ -n "${PORTAINER_KEY:-}" ]] || { echo "PORTAINER_KEY tidak ada (env atau .env.portainer.local)"; exit 1; }
 export PORTAINER_URL ENDPOINT HOST SHA IMAGE PORTAINER_KEY CEK
 export NEW_FLUSH_TOKEN="${DATA_API_FLUSH_TOKEN:-}"
+export NEW_BPS_API_KEY="${BPS_API_KEY:-}"
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -96,7 +97,7 @@ lama = get("/containers/lake-dagster/json")
 if lama is None or not lama["State"]["Running"]:
     raise SystemExit("STOP: container lake-dagster tidak ada atau tidak jalan")
 kunci = {e.partition("=")[0] for e in lama["Config"]["Env"]}
-print("image lama:", lama["Config"]["Image"], "| DATA_API_FLUSH_TOKEN di container lama:", "ada" if "DATA_API_FLUSH_TOKEN" in kunci else "belum")
+print("image lama:", lama["Config"]["Image"], "| DATA_API_FLUSH_TOKEN:", "ada" if "DATA_API_FLUSH_TOKEN" in kunci else "belum", "| BPS_API_KEY:", "ada" if "BPS_API_KEY" in kunci else "belum")
 print("cek container OK")
 PY
 cek_run_aktif
@@ -146,14 +147,16 @@ def sehat():
 
 old = api("GET", "/containers/lake-dagster/json")
 old_image = old["Config"]["Image"]
-if old_image == IMAGE and not os.environ.get("NEW_FLUSH_TOKEN"):
+if old_image == IMAGE and not os.environ.get("NEW_FLUSH_TOKEN") and not os.environ.get("NEW_BPS_API_KEY"):
     sys.exit(f"lake-dagster sudah memakai {IMAGE} — tidak ada yang di-deploy")
 
-# Env aplikasi dari container lama (tanpa variabel bawaan image baru), lalu token flush baru bila ada.
+# Env aplikasi dari container lama (tanpa variabel bawaan image baru), lalu token baru bila ada.
 img_env = {e.partition("=")[0] for e in api("GET", f"/images/{IMAGE}/json")["Config"]["Env"]}
 env = {k: v for k, _, v in (e.partition("=") for e in old["Config"]["Env"]) if k not in img_env}
 if os.environ.get("NEW_FLUSH_TOKEN"):
     env["DATA_API_FLUSH_TOKEN"] = os.environ["NEW_FLUSH_TOKEN"]
+if os.environ.get("NEW_BPS_API_KEY"):
+    env["BPS_API_KEY"] = os.environ["NEW_BPS_API_KEY"]
 print("env dibawa:", ", ".join(sorted(env)))  # nama saja
 
 hc = old["HostConfig"]

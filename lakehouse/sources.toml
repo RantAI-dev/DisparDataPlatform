@@ -582,8 +582,8 @@ path = "data/statis/hotel-tpk.json"
 namespace = "bronze_file"
 tabel = "hotel_tpk"
 kelas_refresh = "snapshot"
-tanggal_ambil = "2026-09-09"
-asal = "Okupansi TPK bulanan hotel per klasifikasi bintang DKI Jakarta (BPS), scripts/build-hotel.ts"
+tanggal_ambil = "2026-12-06"
+asal = "WebAPI BPS DKI var 1186 (TPK Hotel Bintang), otomatis harian via bronze_bps"
 pembangun = "scripts/ekspor_data_statis.ts"
 
 [[sumber]]
@@ -1243,9 +1243,9 @@ path = "data/sekunder/wisman-per-pintu-masuk-bulanan-bps.json"
 namespace = "bronze_sec"
 tabel = "wisman_per_pintu_masuk_bulanan_bps"
 kelas_refresh = "saat_berubah"
-tanggal_ambil = "2026-09-28"
-asal = "Tabel statistik BPS Provinsi DKI Jakarta, lihat scripts/build_bps_wisnus_kota_tujuan.py"
-pembangun = "scripts/build_bps_wisnus_kota_tujuan.py"
+tanggal_ambil = "2026-12-06"
+asal = "WebAPI BPS DKI var 238 (3 pintu) + BPS Pusat var 1150 (Soetta), otomatis harian via bronze_bps"
+pembangun = "lakehouse/ingest/dispar_ingest/bps.py"
 
 [[sumber]]
 id = "wisman-per-pintu-masuk"
@@ -1265,9 +1265,9 @@ path = "data/sekunder/wisnus-perjalanan-per-kota-tujuan.json"
 namespace = "bronze_sec"
 tabel = "wisnus_perjalanan_per_kota_tujuan"
 kelas_refresh = "saat_berubah"
-tanggal_ambil = "2026-09-28"
-asal = "Tabel statistik BPS DKI var 1330 (mobile positioning), lihat scripts/build_bps_wisnus_kota_tujuan.py"
-pembangun = "scripts/build_bps_wisnus_kota_tujuan.py"
+tanggal_ambil = "2026-12-06"
+asal = "WebAPI BPS DKI var 1330 (mobile positioning), otomatis harian via bronze_bps"
+pembangun = "lakehouse/ingest/dispar_ingest/bps.py"
 
 # ── abaikan: berkas di data/ yang tidak dipakai Bronze ────────────────────────
 
