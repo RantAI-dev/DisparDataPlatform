@@ -123,3 +123,31 @@ def tabel_untuk(k: Konteks, slug: str) -> str | None:
 def baris_silver(k: Konteks, tabel: str) -> list[dict[str, Any]]:
     """`store.rowsForRaw`: seluruh baris Silver, tanpa ORDER BY (urutan simpan, sama dengan Next.js)."""
     return [buang_audit(r) for r in k.q(f"SELECT * FROM silver.`{ident(tabel)}`")]
+
+
+# ── wisman bulanan & per negara ───────────────────────────────────────────────
+# Satu sumber untuk dashboard wisman dan halaman GCI wisatawan internasional, supaya angka
+# keduanya selalu sama: total bulanan dari tabel BPS per pintu masuk (diperbarui harian),
+# rincian negara dari `serving.mart_wisman`.
+
+
+def wisman_bulanan(k: Konteks) -> list[dict[str, Any]]:
+    return k.q(
+        """SELECT formatDateTime(w.periode, '%Y-%m') AS periode,
+                toString(toYear(w.periode)) AS tahun,
+                toString(toMonth(w.periode)) AS bulan,
+                toString(sum(w.jumlah_kunjungan)) AS jumlah
+         FROM silver.wisman_per_pintu_masuk_bulanan_bps w
+         WHERE w.periode IS NOT NULL AND toYear(w.periode) >= 2024
+         GROUP BY periode, tahun, bulan ORDER BY periode"""
+    )
+
+
+def wisman_negara(k: Konteks) -> list[dict[str, Any]]:
+    return k.q(
+        """SELECT concat(toString(w.tahun), '-', leftPad(toString(w.bulan_no), 2, '0')) AS periode, w.negara AS negara,
+                toString(sum(w.jumlah)) AS jumlah
+         FROM serving.mart_wisman w
+         WHERE w.tahun >= 2024
+         GROUP BY periode, negara ORDER BY periode"""
+    )

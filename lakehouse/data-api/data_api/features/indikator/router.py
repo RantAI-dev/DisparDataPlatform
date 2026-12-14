@@ -59,9 +59,8 @@ def _halaman(k: Konteks, hasil: tuple[dict[str, Any], list[str]], source: list[s
 @router.get("/pariwisata/wisatawan-internasional", response_model=Amplop[models.HalamanPariwisata], **_OPS)
 def wisatawan_internasional(k: KonteksDep):
     sumber = [
-        "silver.wisman_jakarta_per_bulan",
-        "silver.wisman_jakarta_per_negara",
-        "silver.wisman_jakarta_per_pintu_masuk",
+        "silver.wisman_per_pintu_masuk_bulanan_bps",
+        "serving.mart_wisman",
         "lake.bronze_file.target_wisman",
         KEARNEY,
     ]
