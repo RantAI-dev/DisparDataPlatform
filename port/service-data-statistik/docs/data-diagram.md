@@ -948,7 +948,7 @@ Respons berkas/aliran (text/csv, application/vnd.openxmlformats-officedocument.s
 
 - Laravel: `GET /api/v1/pariwisata/wisatawan-internasional`
 - Kelas: T
-- Sumber lake: `silver.wisman_jakarta_per_bulan`, `silver.wisman_jakarta_per_negara`, `silver.wisman_jakarta_per_pintu_masuk`, `lake.bronze_file.target_wisman`, `lake.bronze_file.gci_kearney_resmi`
+- Sumber lake: `silver.wisman_per_pintu_masuk_bulanan_bps`, `serving.mart_wisman`, `lake.bronze_file.target_wisman`, `lake.bronze_file.gci_kearney_resmi`
 - Ringkas: Halaman wisatawan internasional
 
 | Field | Tipe | Arti | Contoh |
@@ -975,9 +975,9 @@ Respons berkas/aliran (text/csv, application/vnd.openxmlformats-officedocument.s
 | `data.kartu[].data.series[].data[].value` | integer | — |  |
 | `data.kartu[].data.categories` | array<string> | — |  |
 | `data.raw` | array<object> | — |  |
-| `data.raw[].slug` | string | — | `"wisman-jakarta-per-bulan"` |
-| `data.raw[].title` | string | — | `"Wisman per bulan (2024–2026)"` |
-| `data.raw[].count` | integer | — | `28` |
+| `data.raw[].slug` | string | — | `"wisman-per-pintu-masuk-bulanan-bps"` |
+| `data.raw[].title` | string | — | `"Wisman per pintu masuk per bulan (BPS)"` |
+| `data.raw[].count` | integer | — | `201` |
 | `data.komponen` | object | — |  |
 | `data.tabel` | array<object> | — |  |
 | `data.tabel[].header` | array<string> | — |  |
