@@ -257,6 +257,24 @@ def test_gci_resmi_angka_dari_bronze_teks_dari_app(klien, indikator):
     assert data(klien, "/v1/gci/resmi")["data"]["ranking"]["overall"] == {"y2024": 74, "y2025": 70}
 
 
+def test_wisatawan_internasional_sumber_sama_dengan_dashboard(klien, indikator):
+    from data_api.features.dashboard import queries as dq
+    from data_api.shared import queries as sq
+
+    # Query yang sama persis dengan dashboard wisman, bukan dataset sekunder terpisah.
+    assert dq.wisman_bulanan is sq.wisman_bulanan and dq.wisman_negara is sq.wisman_negara
+    d = data(klien, "/v1/pariwisata/wisatawan-internasional")
+    w = d["data"]["komponen"]["WismanDashboard"]
+    assert w["years"] == ["2024", "2025", "2026"]
+    y26 = w["byYear"]["2026"]
+    assert y26["total"] == sum(int(r["jumlah"]) for r in indikator["wisman_bulanan"] if r["tahun"] == "2026")
+    assert y26["partial"] and len(y26["monthly"]) == 10 and y26["monthly"][0]["label"] == "2026-01-01"
+    assert [p["label"] for p in y26["topNegara"]] == ["Tiongkok", "Malaysia", "Singapura"]
+    assert "Data bulanan BPS mencatat 7.812 untuk 2025" in d["data"]["shell"]["catatan"]
+    assert [r["slug"] for r in d["data"]["raw"]][0] == "wisman-per-pintu-masuk-bulanan-bps"
+    assert "serving.mart_wisman" in d["meta"]["source"]
+
+
 def test_dataset_tematik(klien, indikator, monkeypatch):
     from data_api.shared import hitungan
 

@@ -1,4 +1,4 @@
-# SALINAN dari repo DisparDataPlatform `lakehouse/data-api/openapi.yaml` @ f5f1426de642b44fc499950c5a99845e45670b5d.
+# SALINAN dari repo DisparDataPlatform `lakehouse/data-api/openapi.yaml` @ 9307ed00734c756b20697540619550bd82098b5c.
 # Jangan diedit di sini: ubah sumbernya, lalu salin ulang (scripts/salin-openapi.sh).
 # Kontrak Data API — ditulis plan 01 portal; dirawat tangan sesudahnya. Jangan dibangkitkan dari kode FastAPI.
 openapi: 3.1.0
@@ -4088,9 +4088,8 @@ paths:
       - bearer: []
       x-kelas: T
       x-sumber: &id028
-      - silver.wisman_jakarta_per_bulan
-      - silver.wisman_jakarta_per_negara
-      - silver.wisman_jakarta_per_pintu_masuk
+      - silver.wisman_per_pintu_masuk_bulanan_bps
+      - serving.mart_wisman
       - lake.bronze_file.target_wisman
       - lake.bronze_file.gci_kearney_resmi
       x-catatan:
@@ -4349,7 +4348,7 @@ paths:
                     nilai: 2.767.622
                     satuan: Wisatawan
                     tahun: '2025'
-                    catatan: Angka resmi 2.767.622 (BPS 2025). Data bulanan Dispar mencatat 2.754.220 untuk 2025
+                    catatan: Angka resmi 2.767.622 (BPS 2025). Data bulanan BPS mencatat 2.760.838 untuk 2025
                       — selaras. Pilih tahun untuk melihat detail; tren lintas-tahun ada di bawah.
                     sumber: jakarta.bps.go.id
                     sumberHref: https://jakarta.bps.go.id
@@ -4380,12 +4379,12 @@ paths:
                       - label: Malaysia
                         value: 469695
                   raw:
-                  - slug: wisman-jakarta-per-bulan
-                    title: Wisman per bulan (2024–2026)
-                    count: 28
-                  - slug: wisman-jakarta-per-negara
-                    title: Wisman per negara (s/d 2026)
-                    count: 604
+                  - slug: wisman-per-pintu-masuk-bulanan-bps
+                    title: Wisman per pintu masuk per bulan (BPS)
+                    count: 201
+                  - slug: data-jumlah-wisatawan-mancanegara-berdasarkan-kebangsaan
+                    title: Wisman berdasarkan kebangsaan
+                    count: 704
                   komponen:
                     WismanDashboard:
                       years:

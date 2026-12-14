@@ -17,7 +17,7 @@ import json
 import re
 from typing import Any
 
-from data_api.shared import lake
+from data_api.shared import hitungan, lake
 from data_api.shared.atlas_gabungan import kunci_kolasi
 from data_api.shared.errors import Upstream
 from data_api.shared.format import angka_json, id_num, lokal_id, to_fixed
@@ -57,6 +57,14 @@ class Halaman:
             return lake.baris_dataset(self.k, slug)
         except Upstream:
             self.peringatan.append(f"{slug} tidak dapat dibaca; ditampilkan kosong")
+            return []
+
+    def query(self, nama: str) -> list[Row]:
+        """Query bersama di `queries.py` (bukan dataset per slug); gagal → kosong + peringatan."""
+        try:
+            return getattr(queries, nama)(self.k)
+        except Upstream:
+            self.peringatan.append(f"{nama} tidak dapat dibaca; ditampilkan kosong")
             return []
 
     def resmi(self, indikator: str) -> dict[str, Any] | None:
@@ -150,9 +158,16 @@ def _sort_js(nilai: list[str]) -> list[str]:
 
 # ── wisatawan internasional ───────────────────────────────────────────────────
 
-SLUG_BULAN = "wisman-jakarta-per-bulan"
-SLUG_NEGARA = "wisman-jakarta-per-negara"
-SLUG_PINTU = "wisman-jakarta-per-pintu-masuk"
+# Sumber yang sama dengan dashboard wisman: total bulanan dari BPS per pintu masuk (diperbarui harian),
+# rincian negara dari `serving.mart_wisman` (gabungan dua dataset kebangsaan Satu Data Jakarta).
+RAW_WISMAN = (
+    ("wisman-per-pintu-masuk-bulanan-bps", "Wisman per pintu masuk per bulan (BPS)"),
+    ("data-jumlah-wisatawan-mancanegara-berdasarkan-kebangsaan", "Wisman berdasarkan kebangsaan"),
+    (
+        "data-jumlah-kunjungan-dan-ranking-wisatawan-mancanegara-ke-provinsi-dki-jakarta-melalui-pintu-soekarno-hatta-berdasarkan-kebangsaan",
+        "Wisman melalui Soekarno-Hatta berdasarkan kebangsaan",
+    ),
+)
 
 
 def _tahun_dari(r: Row) -> str:
@@ -180,7 +195,15 @@ def _kuartal(bulanan: list[Point]) -> list[Point]:
 
 def wisatawan_internasional(k: Konteks) -> tuple[dict[str, Any], list[str]]:
     h = Halaman(k)
-    bulan, negara, pintu = h.baris(SLUG_BULAN), h.baris(SLUG_NEGARA), h.baris(SLUG_PINTU)
+    # Baris query dibentuk ulang ke kolom dataset lama agar pengolahan di bawah tidak berubah.
+    bulan = [
+        {"tahun": r["tahun"], "periode_data": f"{r['periode']}-01", "jumlah_kunjungan": r["jumlah"]}
+        for r in h.query("wisman_bulanan")
+    ]
+    negara = [
+        {"periode_data": f"{r['periode']}-01", "negara": r["negara"], "jumlah_kunjungan": r["jumlah"]}
+        for r in h.query("wisman_negara")
+    ]
     years = _sort_js(list(dict.fromkeys(y for y in map(_tahun_dari, bulan) if y)))
     by_year: dict[str, dict[str, Any]] = {}
     for y in years:
@@ -209,27 +232,26 @@ def wisatawan_internasional(k: Konteks) -> tuple[dict[str, Any], list[str]]:
     yearly = [{"label": y, "value": by_year[y]["total"]} for y in years]
     default_year = "2025" if "2025" in years else (years[-1] if years else "")
     resmi = h.resmi("Wisatawan Internasional")
+    b25 = by_year.get("2025")
+    banding = f"Data bulanan BPS mencatat {id_num(b25['total'])} untuk 2025 — selaras. " if b25 else ""
     shell = {
         "eyebrow": "Cultural Experience · Wisatawan Internasional",
         "title": "Wisatawan Internasional",
         "nilai": _nilai_resmi(resmi),
         "satuan": "Wisatawan",
         "tahun": resmi["tahun"] if resmi else "2025",
-        "catatan": "Angka resmi 2.767.622 (BPS 2025). Data bulanan Dispar mencatat 2.754.220 untuk 2025 — selaras. "
+        "catatan": f"Angka resmi 2.767.622 (BPS 2025). {banding}"
         "Pilih tahun untuk melihat detail; tren lintas-tahun ada di bawah.",
         "sumber": "jakarta.bps.go.id",
         "sumberHref": "https://jakarta.bps.go.id",
     }
     kpis, kartu = _wisman_dashboard(k, years, by_year, yearly, default_year)
+    totals = hitungan.total_sync(k)
     data = {
         "shell": shell,
         "kpis": kpis,
         "kartu": kartu,
-        "raw": [
-            {"slug": SLUG_BULAN, "title": "Wisman per bulan (2024–2026)", "count": len(bulan)},
-            {"slug": SLUG_NEGARA, "title": "Wisman per negara (s/d 2026)", "count": len(negara)},
-            {"slug": SLUG_PINTU, "title": "Wisman per pintu masuk (arsip 2010/2014, nasional)", "count": len(pintu)},
-        ],
+        "raw": [{"slug": s, "title": t, "count": totals.get(s, 0)} for s, t in RAW_WISMAN],
         "komponen": {
             "WismanDashboard": {"years": years, "byYear": by_year, "yearlyTotals": yearly, "defaultYear": default_year}
         },

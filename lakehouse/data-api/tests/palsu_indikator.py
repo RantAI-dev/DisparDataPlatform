@@ -352,6 +352,16 @@ KEARNEY = [
     },
 ]
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "dashboard"
+WISMAN_BULANAN = [
+    {"periode": f"{t}-{b:02d}", "tahun": str(t), "bulan": str(b), "jumlah": str(100 * b + t - 2024)}
+    for t, bulan in ((2024, range(1, 13)), (2025, range(1, 13)), (2026, range(1, 11)))
+    for b in bulan
+]
+WISMAN_NEGARA = [
+    {"periode": r["periode"], "negara": n, "jumlah": str(int(r["jumlah"]) * f // 10)}
+    for r in WISMAN_BULANAN
+    for n, f in (("Tiongkok", 5), ("Malaysia", 3), ("Singapura", 2))
+]
 
 
 def pasang(monkeypatch) -> dict:
@@ -373,6 +383,9 @@ def pasang(monkeypatch) -> dict:
             "seni_venue": [],
             "artis_tampil_jakarta": [],
         },
+        # Bentuk keluaran `shared/queries.wisman_*` (angka sebagai teks), sama dengan dashboard.
+        "wisman_bulanan": [dict(r) for r in WISMAN_BULANAN],
+        "wisman_negara": [dict(r) for r in WISMAN_NEGARA],
     }
     monkeypatch.setattr(indikator_sumber, "daftar", lambda k: data["indikator"])
     monkeypatch.setattr(sq, "katalog", lambda k: data["katalog"])
@@ -386,4 +399,6 @@ def pasang(monkeypatch) -> dict:
         lake, "tier_dataset", lambda k, slugs: {d["slug"]: d["tier"] for d in data["katalog"] if d["slug"] in slugs}
     )
     monkeypatch.setattr(queries, "bronze", lambda k, tabel: data["bronze"][tabel])
+    monkeypatch.setattr(queries, "wisman_bulanan", lambda k: data["wisman_bulanan"])
+    monkeypatch.setattr(queries, "wisman_negara", lambda k: data["wisman_negara"])
     return data
